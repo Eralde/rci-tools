@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 
 /**
@@ -8,7 +8,7 @@ import {BaseField, type FieldOptions} from '../_base.field';
  */
 export class BooleanField extends BaseField<boolean> {
   constructor(
-    public override entity: BaseTrait,
+    entity: EntityCore,
     public override writePath: string,
     public override readonly options: FieldOptions<boolean> = {defaultValue: false},
   ) {

@@ -1,21 +1,30 @@
 {
+  "$static": {
+    "lifecycle.makeCreationQueries": {
+      "name": "GigabitEthernet1/Clat1",
+      "queries": [
+        {
+          "data": {
+            "name": "GigabitEthernet1/Clat1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    }
+  },
   "GigabitEthernet1/Clat0": {
-    "name": "GigabitEthernet1/Clat0",
-    "type": "Clat",
-    "rename": "",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getCurrentDestination()": "",
+    "getCurrentSource()": "",
     "getGroup": "",
     "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet1/Clat0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Clat"
-      ]
     },
     "getStatus": {
       "extraInfo": {
@@ -25,11 +34,26 @@
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Clat"
+      ]
+    },
+    "getUptime": 0,
+    "isConnected()": false,
+    "isPublic": false,
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/Clat0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "name": "GigabitEthernet1/Clat0",
+    "rename": "",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -42,27 +66,17 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
     "schedule.writeConfig(default)": [],
-    "lifecycle.makeDeletionQueries": [
-      {
-        "data": {
-          "name": "GigabitEthernet1/Clat0",
-          "no": true
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "isConnected()": false,
-    "getCurrentSource()": "",
-    "getCurrentDestination()": ""
+    "schedule.writeConfig(same)": [],
+    "type": "Clat",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   }
 }

@@ -1,5 +1,5 @@
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import * as _ from 'lodash-es';
@@ -7,7 +7,7 @@ import {type GenericObject, NO_COMMAND} from '../../rci';
 
 export class ObjectField extends BaseField<GenericObject> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
     public override writePath: string,
     public override options: FieldOptions<GenericObject> = {},
   ) {

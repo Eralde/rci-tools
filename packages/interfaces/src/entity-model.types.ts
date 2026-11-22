@@ -75,31 +75,6 @@ export const CUSTOM_INTERFACE_TYPE = {
 
 export type CustomInterfaceType = Values<typeof CUSTOM_INTERFACE_TYPE>;
 
-/*
- * This class is a simple repository for JS functions.
- * Its main purpose is to store functions
- * to be called __after__ the model entity is created.
- * Passing calls to an instance of DelayedInitActions
- * is a workaround that allows us to work with the entity
- * in its final form, instead of losing context (`this`)
- * as it happens in trait constructors.
- */
-export class DelayedInitActions<T> {
-  protected calls: Array<(ref: T) => unknown> = [];
-
-  public push(fn: (ref: T) => unknown): void {
-    this.calls.push(fn);
-  }
-
-  public execute(ref: T): void {
-    // A call may push another one (e.g. a field created inside a delayed action),
-    // so the array iterator sees it
-    for (const call of this.calls) {
-      call(ref);
-    }
-  }
-}
-
 export interface NdmRciIpoeListItem extends InterfaceIpoeReadConfiguration {
   id: string;
 }
@@ -201,16 +176,18 @@ export type InterlayerEntityType =
 
 // can't be created or removed
 export type IndestructibleEntityType =
-  | DslEntity
   | PortEntity
   | WifiMasterEntity
   | AccessPointEntity
   | WifiStationEntity
   | GigabitEthernetEntity
-  | XGigabitEthernetEntity
-  | CommonEntity; // we can't create an <unknown type> interface instance
+  | XGigabitEthernetEntity;
+
+// These entities can be removed, but cannot be created manually.
+export type DeletableOnlyEntityType = CommonEntity | DslEntity;
 
 export type InterfaceEntityType =
   | IndestructibleEntityType
+  | DeletableOnlyEntityType
   | CreatableEntityType
   | InterlayerEntityType;

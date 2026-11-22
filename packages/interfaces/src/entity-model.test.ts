@@ -44,14 +44,14 @@ describe('EntityModel.createEntity', () => {
     const vlan = model.createEntity(collection, VlanEntity, {parent});
 
     expect(vlan.name).toBe('GigabitEthernet0/Vlan2');
-    expect(vlan.makeInsertionQueries()).toEqual([
+    expect(vlan.lifecycle.makeCreationQueries()).toEqual([
       {
         path: 'interface',
         data: {name: 'GigabitEthernet0/Vlan2'},
         extractData: false,
       },
     ]);
-    expect(vlan.makeDeletionQueries()).toEqual([
+    expect(vlan.lifecycle.makeDeletionQueries()).toEqual([
       {
         path: 'interface',
         data: {...NO_COMMAND, name: 'GigabitEthernet0/Vlan2'},

@@ -1,5 +1,5 @@
 import type {ModelTranslator} from '../rci';
-import {BaseTrait} from '../traits/base/base.trait';
+import {InterfaceEntity} from '../entity/interface.entity';
 
 export const STUB_TRANSLATOR: ModelTranslator = {
   instant: (key, params) => `t(${key}${params ? ` ${JSON.stringify(params)}` : ''})`,
@@ -10,7 +10,7 @@ export function serialize(value: unknown): unknown {
     return {$undefined: true};
   }
 
-  if (value instanceof BaseTrait) {
+  if (value instanceof InterfaceEntity) {
     return {$entity: value.name};
   }
 

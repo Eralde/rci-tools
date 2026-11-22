@@ -12,9 +12,10 @@ import {
 } from '../entity-status/layer-processor';
 import type {LayerProcessor} from '../entity-status/status.types';
 import {CONCRETE_CLASSES} from './classes';
-import {buildScenario, runProbes, type ClassProbes} from './harness';
-import {SCENARIOS, ALL_PROBES} from './probes';
+import {type ClassProbes, buildScenario, runProbes} from './harness';
+import {ALL_PROBES, SCENARIOS} from './probes';
 import {serialize} from './serialize';
+import {sortKeysDeep} from './snapshot-diff';
 
 function required<T>(value: T | undefined): T {
   if (value === undefined) {
@@ -42,7 +43,12 @@ describe('serialize', () => {
 
 describe('runProbes', () => {
   it('records a throwing probe', () => {
-    const result = runProbes(['ethernet'], [{ctor: VlanEntity, entity: {boom: () => {throw new Error('x');}}}]);
+    const result = runProbes(['ethernet'], [{
+      ctor: VlanEntity,
+      entity: () => ({boom: () => {
+        throw new Error('x');
+      }}),
+    }]);
 
     expect(result['ethernet']?.['VlanEntity']?.['GigabitEthernet0/Vlan1']?.['boom']).toEqual({$throws: 'x'});
   });
@@ -50,10 +56,10 @@ describe('runProbes', () => {
   it('isolates probes from each other (fresh collection per probe)', () => {
     const probes: ClassProbes[] = [{
       ctor: VlanEntity,
-      entity: {
-        a_delete: (entity) => (entity as VlanEntity).dnsV4.deleteAll(),
-        b_read: (entity) => (entity as VlanEntity).dnsV4.getScalarList(),
-      },
+      entity: () => ({
+        a_delete: (entity) => (entity as VlanEntity).ip.dns.deleteAll(),
+        b_read: (entity) => (entity as VlanEntity).ip.dns.getScalarList(),
+      }),
     }];
     const originalEntity = buildScenario('ethernet').find((entity) => entity.name === 'GigabitEthernet0/Vlan1');
 
@@ -61,13 +67,19 @@ describe('runProbes', () => {
       throw new Error('Ethernet fixture is missing VlanEntity');
     }
 
-    const original = originalEntity.dnsV4.getScalarList();
-    const forward = required(required(required(runProbes(['ethernet'], probes)['ethernet'])['VlanEntity'])[
-      'GigabitEthernet0/Vlan1'
-    ]);
-    const backward = required(required(required(runProbes(['ethernet'], probes, {reverse: true})['ethernet'])[
-      'VlanEntity'
-    ])['GigabitEthernet0/Vlan1']);
+    const original = originalEntity.ip.dns.getScalarList();
+    const forward = required(
+      required(required(runProbes(['ethernet'], probes)['ethernet'])['VlanEntity'])[
+        'GigabitEthernet0/Vlan1'
+      ],
+    );
+    const backward = required(
+      required(
+        required(runProbes(['ethernet'], probes, {reverse: true})['ethernet'])[
+          'VlanEntity'
+        ],
+      )['GigabitEthernet0/Vlan1'],
+    );
 
     expect(original.length).toBe(2);
     expect(forward['b_read']).toEqual(original);
@@ -93,7 +105,7 @@ describe('characterization snapshots', () => {
 
     for (const scenario of SCENARIOS) {
       for (const [className, classResult] of Object.entries(result[scenario] ?? {})) {
-        const snapshot = `${JSON.stringify(classResult, null, 2)}\n`;
+        const snapshot = `${JSON.stringify(sortKeysDeep(classResult), null, 2)}\n`;
 
         await expect(snapshot).toMatchFileSnapshot(`./__snapshots__/${scenario}/${className}.json`);
       }
@@ -102,8 +114,12 @@ describe('characterization snapshots', () => {
 
   it('covers every concrete class', () => {
     const result = runProbes(SCENARIOS, ALL_PROBES);
-    const covered = new Set(Object.values(result).flatMap((byClass) => Object.keys(byClass)
-      .filter((cls) => Object.keys(required(byClass[cls])).some((key) => key !== '$static'))));
+    const covered = new Set(
+      Object.values(result).flatMap((byClass) =>
+        Object.keys(byClass)
+          .filter((cls) => Object.keys(required(byClass[cls])).some((key) => key !== '$static'))
+      ),
+    );
     const missing = CONCRETE_CLASSES.map((c) => c.name).filter((name) => !covered.has(name));
 
     expect(missing).toEqual([]);
@@ -124,7 +140,7 @@ describe('characterization snapshots', () => {
     const spies = processors.map((P) => {
       const original = P.prototype.processLayer;
 
-      return vi.spyOn(P.prototype, 'processLayer').mockImplementation(function (this: LayerProcessor, arg) {
+      return vi.spyOn(P.prototype, 'processLayer').mockImplementation(function(this: LayerProcessor, arg) {
         const status = original.call(this, arg);
 
         if (status) {

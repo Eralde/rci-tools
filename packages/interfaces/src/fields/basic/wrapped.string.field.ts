@@ -1,7 +1,7 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 import {NO_COMMAND} from '../../rci';
 
@@ -53,10 +53,10 @@ import {NO_COMMAND} from '../../rci';
  */
 export class WrappedStringField extends BaseField<string> {
   constructor(
-    protected override entity: BaseTrait,
-    public override writePath: string,
-    public wrapperPropertyName: string,
-    public override options: FieldOptions<string> = {},
+    entity: EntityCore,
+    writePath: string,
+    public readonly wrapperPropertyName: string,
+    options: FieldOptions<string> = {},
   ) {
     super(entity, writePath, {
       ...options,

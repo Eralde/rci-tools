@@ -4,14 +4,12 @@ import {corePlugin} from './core-plugin';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
 import {
   type CreatableEntityType,
-  DelayedInitActions,
   type EntityDto,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
   type NdmRciIpoeListItem,
   type NdmRciIpvcListItem,
 } from './entity-model.types';
-import type {BaseTrait} from './traits';
 import type {NdmTrait} from './ndm-trait';
 import {getNextName} from './helpers';
 import type {Constructable, GenericObject} from './rci';
@@ -119,16 +117,14 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
       throw new Error(`model: no resolver found for "${_.get(dto, 'show.id')}"`);
     }
 
-    return new resolver.ctor(dto, context, new DelayedInitActions<BaseTrait>());
+    return new resolver.ctor(dto, context);
   };
 
-  const initCollection = (collection: InterfaceEntityType[]): InterfaceEntityType[] => {
+  const attachCollection = (collection: InterfaceEntityType[]): InterfaceEntityType[] => {
     // We add a reference to the entire collection to each entity.
     // This makes finding related entities much more convenient.
     collection.forEach((entity) => {
-      entity.collection = collection;
-
-      entity.onInit();
+      entity.attach(collection);
     });
 
     return collection;
@@ -137,7 +133,7 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
   const fromResponses: EntityModel['fromResponses'] = (responses, {trait} = {}) => {
     const entities = toDtoList(responses).map(fromDto);
 
-    return initCollection(trait ? entities.filter((entity) => entity.hasNdmTrait(trait)) : entities);
+    return attachCollection(trait ? entities.filter((entity) => entity.hasNdmTrait(trait)) : entities);
   };
 
   const createEntity: EntityModel['createEntity'] = (collection, entityClass, {parent = null, index = null} = {}) => {
@@ -170,13 +166,11 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
     // Minimal proper DTO object
     const dto = {sc: {}, show: {type, id}, allIpoe, allIpvc};
 
-    const instance = new entityClass(dto, context, new DelayedInitActions<BaseTrait>());
+    const instance = new entityClass(dto, context);
 
     collection.push(instance);
 
-    instance.collection = collection;
-
-    instance.onInit();
+    instance.attach(collection);
 
     return instance;
   };

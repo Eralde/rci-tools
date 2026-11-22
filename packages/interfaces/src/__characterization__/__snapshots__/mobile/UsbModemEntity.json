@@ -1,139 +1,48 @@
 {
-  "UsbModem0": {
-    "name": "UsbModem0",
-    "type": "UsbModem",
-    "rename": "",
-    "getGroup": "",
-    "getIndex": -1,
-    "getUptime": 0,
-    "isPublic": false,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "UsbModem0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "UsbModem"
+  "$static": {
+    "lifecycle.makeCreationQueries": {
+      "name": "UsbModem4",
+      "queries": [
+        {
+          "data": {
+            "name": "UsbModem4"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
       ]
-    },
-    "getStatus": {
-      "kind": "running",
-      "status": "CONNECTED",
-      "type": "SUCCESS"
-    },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "UsbModem0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
+    }
+  },
+  "UsbModem0": {
+    "atCommands.deleteAll": [],
+    "atCommands.deleteAll>writeConfig(default)": [
+      [],
+      []
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
+    "atCommands.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "atCommands.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.getScalarList": [],
+    "atCommands.readConfig": [],
+    "atCommands.writeConfig(default)": [],
+    "atCommands.writeConfig(same)": [],
     "auth.readConfig": {
       "identity": "",
       "password": "",
       "type": "auto"
     },
-    "auth.writeConfig(same)": [],
     "auth.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
-    "ip.dns.deleteAll": [],
-    "ip.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ip.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "UsbModem0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "mobile.apn.readConfig": {
-      "apn": "",
-      "comment": ""
-    },
-    "mobile.apn.writeConfig(same)": [],
-    "mobile.apn.writeConfig(default)": [],
-    "mobile.acq.readConfig": "auto",
-    "mobile.acq.writeConfig(same)": [],
-    "mobile.acq.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
     "connect.readConfig": true,
-    "connect.writeConfig(same)": [
-      {
-        "data": {
-          "connect": {
-            "no": false
-          },
-          "name": "UsbModem0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
     "connect.writeConfig(default)": [
       {
         "data": {
@@ -146,8 +55,134 @@
         "path": "interface"
       }
     ],
+    "connect.writeConfig(same)": [
+      {
+        "data": {
+          "connect": {
+            "no": false
+          },
+          "name": "UsbModem0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": -1,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "UsbModem0"
+    },
+    "getStatus": {
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "UsbModem"
+      ]
+    },
+    "getUptime": 0,
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "isPublic": false,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(default)": [],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "UsbModem0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(default)": [],
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.getCurrentApn()": "modem",
+    "mobile.getCurrentImei()": "000000000000005",
+    "mobile.getCurrentModemName()": "USB modem",
+    "mobile.getCurrentOperatorName()": "Example Mobile",
+    "mobile.getCurrentSignalLevel()": 2,
+    "mobile.getCurrentStandard()": "4G",
+    "mobile.isPlugged()": true,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "UsbModem0",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "name": "UsbModem0",
     "phone.readConfig": "+10000000005",
-    "phone.writeConfig(same)": [],
     "phone.writeConfig(default)": [
       {
         "data": {
@@ -164,97 +199,12 @@
         "path": "interface"
       }
     ],
-    "atCommands.readConfig": [],
-    "atCommands.writeConfig(same)": [],
-    "atCommands.writeConfig(default)": [],
-    "atCommands.getScalarList": [],
-    "atCommands.deleteAll": [],
-    "atCommands.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "atCommands.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "lifecycle.makeDeletionQueries": [
-      {
-        "data": {
-          "name": "UsbModem0",
-          "no": true
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "mobile.isPlugged()": true,
-    "mobile.getCurrentImei()": "000000000000005",
-    "mobile.getCurrentModemName()": "USB modem",
-    "mobile.getCurrentStandard()": "4G",
-    "mobile.getCurrentApn()": "modem",
-    "mobile.getCurrentOperatorName()": "Example Mobile",
-    "mobile.getCurrentSignalLevel()": 2,
-    "mobile.rebootUsbDevice(5)": [
-      {
-        "data": {
-          "name": "UsbModem0",
-          "usb": {
-            "power-cycle": {
-              "pause": 5
-            }
-          }
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "isp.global.isEnabled": false
-  },
-  "UsbModem1": {
-    "name": "UsbModem1",
-    "type": "UsbModem",
+    "phone.writeConfig(same)": [],
     "rename": "",
-    "getGroup": "",
-    "getIndex": -1,
-    "getUptime": 0,
-    "isPublic": false,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "UsbModem1"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "UsbModem"
-      ]
-    },
-    "getStatus": {
-      "kind": "detached",
-      "status": "UNPLUGGED",
-      "type": "WARNING"
-    },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
-          "name": "UsbModem1",
+          "name": "UsbModem0",
           "role": [
             "inet"
           ]
@@ -263,101 +213,49 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
     "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "UsbModem",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
+  },
+  "UsbModem1": {
+    "atCommands.deleteAll": [],
+    "atCommands.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "atCommands.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "atCommands.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.getScalarList": [],
+    "atCommands.readConfig": [],
+    "atCommands.writeConfig(default)": [],
+    "atCommands.writeConfig(same)": [],
     "auth.readConfig": {
       "identity": "",
       "password": "",
       "type": "auto"
     },
-    "auth.writeConfig(same)": [],
     "auth.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
-    "ip.dns.deleteAll": [],
-    "ip.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ip.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "UsbModem1"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "mobile.apn.readConfig": {
-      "apn": "",
-      "comment": ""
-    },
-    "mobile.apn.writeConfig(same)": [],
-    "mobile.apn.writeConfig(default)": [],
-    "mobile.acq.readConfig": "auto",
-    "mobile.acq.writeConfig(same)": [],
-    "mobile.acq.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
     "connect.readConfig": true,
-    "connect.writeConfig(same)": [
-      {
-        "data": {
-          "connect": {
-            "no": false
-          },
-          "name": "UsbModem1"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
     "connect.writeConfig(default)": [
       {
         "data": {
@@ -370,35 +268,92 @@
         "path": "interface"
       }
     ],
-    "phone.readConfig": "",
-    "phone.writeConfig(same)": [],
-    "phone.writeConfig(default)": [],
-    "atCommands.readConfig": [],
-    "atCommands.writeConfig(same)": [],
-    "atCommands.writeConfig(default)": [],
-    "atCommands.getScalarList": [],
-    "atCommands.deleteAll": [],
-    "atCommands.deleteOne(first)+getScalarList": {
+    "connect.writeConfig(same)": [
+      {
+        "data": {
+          "connect": {
+            "no": false
+          },
+          "name": "UsbModem1"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": -1,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "UsbModem1"
+    },
+    "getStatus": {
+      "kind": "detached",
+      "status": "UNPLUGGED",
+      "type": "WARNING"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "UsbModem"
+      ]
+    },
+    "getUptime": 0,
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
     },
-    "atCommands.deleteOne(first)>writeConfig(original)": [
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
       [],
       []
     ],
-    "atCommands.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
     "ip.getCurrentAddress": "",
     "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "isPublic": false,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(default)": [],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -409,13 +364,22 @@
         "path": "interface"
       }
     ],
-    "mobile.isPlugged()": true,
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(default)": [],
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.getCurrentApn()": "",
     "mobile.getCurrentImei()": "",
     "mobile.getCurrentModemName()": "",
-    "mobile.getCurrentStandard()": "",
-    "mobile.getCurrentApn()": "",
     "mobile.getCurrentOperatorName()": "",
     "mobile.getCurrentSignalLevel()": -1,
+    "mobile.getCurrentStandard()": "",
+    "mobile.isPlugged()": true,
     "mobile.rebootUsbDevice(5)": [
       {
         "data": {
@@ -430,25 +394,99 @@
         "path": "interface"
       }
     ],
-    "isp.global.isEnabled": false
+    "name": "UsbModem1",
+    "phone.readConfig": "",
+    "phone.writeConfig(default)": [],
+    "phone.writeConfig(same)": [],
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "UsbModem1",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "UsbModem",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "UsbModem2": {
-    "name": "UsbModem2",
-    "type": "UsbModem",
-    "rename": "",
+    "atCommands.deleteAll": [],
+    "atCommands.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "atCommands.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "atCommands.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.getScalarList": [],
+    "atCommands.readConfig": [],
+    "atCommands.writeConfig(default)": [],
+    "atCommands.writeConfig(same)": [],
+    "auth.readConfig": {
+      "identity": "",
+      "password": "",
+      "type": "auto"
+    },
+    "auth.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
+    "connect.readConfig": true,
+    "connect.writeConfig(default)": [
+      {
+        "data": {
+          "connect": {
+            "no": true
+          },
+          "name": "UsbModem2"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "connect.writeConfig(same)": [
+      {
+        "data": {
+          "connect": {
+            "no": false
+          },
+          "name": "UsbModem2"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": -1,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "UsbModem2"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "UsbModem"
-      ]
     },
     "getStatus": {
       "extraInfo": {
@@ -458,44 +496,31 @@
       "status": "FAIL_VIA",
       "type": "INFO"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "UsbModem2",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
-    "auth.readConfig": {
-      "identity": "",
-      "password": "",
-      "type": "auto"
+    "getTypeInfo": {
+      "parts": [
+        "UsbModem"
+      ]
     },
-    "auth.writeConfig(same)": [],
-    "auth.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
+    "getUptime": 0,
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
     "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -504,113 +529,32 @@
       [],
       []
     ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
     "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
     "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "isPublic": false,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
     "isp.global.readConfig": {
       "isEnabled": false,
       "order": -1
     },
+    "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "UsbModem2"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "mobile.apn.readConfig": {
-      "apn": "",
-      "comment": ""
-    },
-    "mobile.apn.writeConfig(same)": [],
-    "mobile.apn.writeConfig(default)": [],
-    "mobile.acq.readConfig": "auto",
-    "mobile.acq.writeConfig(same)": [],
-    "mobile.acq.writeConfig(default)": [],
-    "connect.readConfig": true,
-    "connect.writeConfig(same)": [
-      {
-        "data": {
-          "connect": {
-            "no": false
-          },
-          "name": "UsbModem2"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "connect.writeConfig(default)": [
-      {
-        "data": {
-          "connect": {
-            "no": true
-          },
-          "name": "UsbModem2"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "phone.readConfig": "",
-    "phone.writeConfig(same)": [],
-    "phone.writeConfig(default)": [],
-    "atCommands.readConfig": [],
-    "atCommands.writeConfig(same)": [],
-    "atCommands.writeConfig(default)": [],
-    "atCommands.getScalarList": [],
-    "atCommands.deleteAll": [],
-    "atCommands.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "atCommands.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
+    "isp.isDefaultGateway": false,
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -621,13 +565,22 @@
         "path": "interface"
       }
     ],
-    "mobile.isPlugged()": true,
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(default)": [],
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.getCurrentApn()": "",
     "mobile.getCurrentImei()": "",
     "mobile.getCurrentModemName()": "",
-    "mobile.getCurrentStandard()": "",
-    "mobile.getCurrentApn()": "",
     "mobile.getCurrentOperatorName()": "",
     "mobile.getCurrentSignalLevel()": -1,
+    "mobile.getCurrentStandard()": "",
+    "mobile.isPlugged()": true,
     "mobile.rebootUsbDevice(5)": [
       {
         "data": {
@@ -642,69 +595,130 @@
         "path": "interface"
       }
     ],
-    "isp.global.isEnabled": false
+    "name": "UsbModem2",
+    "phone.readConfig": "",
+    "phone.writeConfig(default)": [],
+    "phone.writeConfig(same)": [],
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "UsbModem2",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "UsbModem",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "UsbModem3": {
-    "name": "UsbModem3",
-    "type": "UsbModem",
-    "rename": "",
+    "atCommands.deleteAll": [],
+    "atCommands.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "atCommands.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "atCommands.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "atCommands.getScalarList": [],
+    "atCommands.readConfig": [],
+    "atCommands.writeConfig(default)": [],
+    "atCommands.writeConfig(same)": [],
+    "auth.readConfig": {
+      "identity": "",
+      "password": "",
+      "type": "auto"
+    },
+    "auth.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
+    "connect.readConfig": true,
+    "connect.writeConfig(default)": [
+      {
+        "data": {
+          "connect": {
+            "no": true
+          },
+          "name": "UsbModem3"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "connect.writeConfig(same)": [
+      {
+        "data": {
+          "connect": {
+            "no": false
+          },
+          "name": "UsbModem3"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": -1,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "UsbModem3"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "UsbModem"
-      ]
     },
     "getStatus": {
       "kind": "detached",
       "status": "UNPLUGGED",
       "type": "WARNING"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "UsbModem3",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
-    "auth.readConfig": {
-      "identity": "",
-      "password": "",
-      "type": "auto"
+    "getTypeInfo": {
+      "parts": [
+        "UsbModem"
+      ]
     },
-    "auth.writeConfig(same)": [],
-    "auth.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
+    "getUptime": 0,
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
     "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -713,113 +727,32 @@
       [],
       []
     ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
     "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
     "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "isPublic": false,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
     "isp.global.readConfig": {
       "isEnabled": false,
       "order": -1
     },
+    "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "UsbModem3"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "mobile.apn.readConfig": {
-      "apn": "",
-      "comment": ""
-    },
-    "mobile.apn.writeConfig(same)": [],
-    "mobile.apn.writeConfig(default)": [],
-    "mobile.acq.readConfig": "auto",
-    "mobile.acq.writeConfig(same)": [],
-    "mobile.acq.writeConfig(default)": [],
-    "connect.readConfig": true,
-    "connect.writeConfig(same)": [
-      {
-        "data": {
-          "connect": {
-            "no": false
-          },
-          "name": "UsbModem3"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "connect.writeConfig(default)": [
-      {
-        "data": {
-          "connect": {
-            "no": true
-          },
-          "name": "UsbModem3"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "phone.readConfig": "",
-    "phone.writeConfig(same)": [],
-    "phone.writeConfig(default)": [],
-    "atCommands.readConfig": [],
-    "atCommands.writeConfig(same)": [],
-    "atCommands.writeConfig(default)": [],
-    "atCommands.getScalarList": [],
-    "atCommands.deleteAll": [],
-    "atCommands.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "atCommands.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "atCommands.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
+    "isp.isDefaultGateway": false,
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -830,13 +763,22 @@
         "path": "interface"
       }
     ],
-    "mobile.isPlugged()": true,
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(default)": [],
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.getCurrentApn()": "",
     "mobile.getCurrentImei()": "",
     "mobile.getCurrentModemName()": "",
-    "mobile.getCurrentStandard()": "",
-    "mobile.getCurrentApn()": "",
     "mobile.getCurrentOperatorName()": "",
     "mobile.getCurrentSignalLevel()": -1,
+    "mobile.getCurrentStandard()": "",
+    "mobile.isPlugged()": true,
     "mobile.rebootUsbDevice(5)": [
       {
         "data": {
@@ -851,6 +793,34 @@
         "path": "interface"
       }
     ],
-    "isp.global.isEnabled": false
+    "name": "UsbModem3",
+    "phone.readConfig": "",
+    "phone.writeConfig(default)": [],
+    "phone.writeConfig(same)": [],
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "UsbModem3",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "UsbModem",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   }
 }

@@ -1,11 +1,9 @@
 import * as _ from 'lodash-es';
-import type * as Traits from '../../traits';
 import {type InterfaceEntityType, NDM_INTERFACE_TYPE} from '../../entity-model.types';
 import {Ip46Entity} from './_ip46.entity';
+import {InterfaceEntity} from '../interface.entity';
 
-export interface MaptEntity extends Ip46Entity {}
-
-export class MaptEntity extends Ip46Entity implements MaptEntity {
+export class MaptEntity extends Ip46Entity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.MapT;
 
   public getCurrentSource(): string {
@@ -21,6 +19,6 @@ export class MaptEntity extends Ip46Entity implements MaptEntity {
   }
 }
 
-export const isMaptEntity = (entity: InterfaceEntityType | Traits.BaseTrait): entity is MaptEntity => {
+export const isMaptEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is MaptEntity => {
   return entity?.type === NDM_INTERFACE_TYPE.MapT;
 };

@@ -1,8 +1,7 @@
 import type {RciQuery} from '@rci-tools/core';
-import {type GenericObject} from '../rci';
 
 export interface ReadableField<ValueType> {
-  readConfig(options?: GenericObject): ValueType;
+  readConfig(): ValueType;
 
   getDefaultValue(): ValueType;
 }

@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../traits/base/base.trait';
+import type {EntityCore} from '../entity-core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {WritableField} from './_field.interface';
 import type {FieldRequirement} from './requirements';
@@ -15,13 +15,13 @@ export type FieldOptions<ValueType> = Partial<{
   requires: FieldRequirement[];
 }>;
 
-export abstract class BaseField<ValueType> implements WritableField<ValueType> {
+export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> implements WritableField<ValueType> {
   protected readonly readPath: string;
   #baseline: {value: ValueType} | undefined;
 
   constructor(
-    protected entity: BaseTrait,
-    public writePath: string,
+    protected readonly entity: E,
+    public readonly writePath: string,
     public readonly options: FieldOptions<ValueType> = {},
   ) {
     this.readPath = options.readPath ?? `sc.${writePath}`;
@@ -63,5 +63,4 @@ export abstract class BaseField<ValueType> implements WritableField<ValueType> {
   protected areValuesEqual(value1: Partial<ValueType>, value2: Partial<ValueType>): boolean {
     return _.isEqual(value1, value2);
   }
-
 }

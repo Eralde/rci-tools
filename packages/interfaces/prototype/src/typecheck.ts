@@ -56,6 +56,15 @@ all.filter((e): e is With<typeof Roles> => has(e, Roles) && e.roles.hasRole('ine
 
 // fields an entity did not declare do not exist
 vlan.mtu.readConfig();
+// @ts-expect-error — the key brand is not reachable by name
+vlan.ip.__key;
+// @ts-expect-error — capabilities with different keys are distinct
+const r: Roles = vlan.ip;
+class BadKey extends Capability<'ip'> {
+  public static readonly key = 'ipv4';
+}
+// @ts-expect-error — static key must match Capability<K>
+vlan.get(BadKey);
 // @ts-expect-error — OtherEntity has no `mtu`
 other.mtu;
 // @ts-expect-error — base type has no capabilities until narrowed

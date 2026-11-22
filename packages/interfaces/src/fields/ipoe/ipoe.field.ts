@@ -7,11 +7,11 @@ import {NDM_INTERLAYER_NAME, type NdmRciIpoeListItem} from '../../entity-model.t
 import {BaseField} from '../_base.field';
 import {type InterfaceIpoeConfiguration, NDM_NETWORK_ROLE, type NdmNetworkRole, StringHelper} from '../../rci';
 
-export class IpoeField extends BaseField<MinimalIpoeModel> {
+export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
   private readonly ipoeConfiguration: NdmRciIpoeListItem;
 
   constructor(
-    protected override entity: IpoeEntity,
+    entity: IpoeEntity,
   ) {
     super(entity, '');
 

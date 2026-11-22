@@ -1,0 +1,26 @@
+# isp.global у типов без isp (v4 §5, §13)
+- * :: CommonEntity :: * :: isp.global.*
+- * :: AccessPointEntity :: * :: isp.global.*
+- * :: SegmentEntity :: * :: isp.global.*
+# ip.mtu у common и ip.dns у access-point есть, но недоступны (v4 §5, §7)
++ * :: CommonEntity :: * :: ip.mtu.readConfig
++ * :: CommonEntity :: * :: ip.mtu.writeConfig(*) => []
++ * :: AccessPointEntity :: * :: ip.dns.readConfig
++ * :: AccessPointEntity :: * :: ip.dns.getScalarList
++ * :: AccessPointEntity :: * :: ip.dns.writeConfig(*) => []
++ * :: AccessPointEntity :: * :: ip.dns.deleteAll => []
++ * :: AccessPointEntity :: * :: ip.dns.deleteAll>writeConfig(*) => [[],[]]
++ * :: AccessPointEntity :: * :: ip.dns.deleteOne(first)>writeConfig(original) => [[],[]]
++ * :: AccessPointEntity :: * :: ip.dns.deleteOne(first)+getScalarList
+# ip global доступен только при show.global (v4 §7)
+~ * :: * :: * :: isp.global.writeConfig(*) => []
+# dsl, который не ipvc, не удаляется (v4 §5)
+- dsl :: DslEntity :: Dsl0 :: lifecycle.makeDeletionQueries
+- dsl :: DslEntity :: Dsl1 :: lifecycle.makeDeletionQueries
+- dsl :: DslEntity :: Dsl2 :: lifecycle.makeDeletionQueries
+- dsl :: DslEntity :: Dsl3 :: lifecycle.makeDeletionQueries
+- dsl :: DslEntity :: Dsl4 :: lifecycle.makeDeletionQueries
+- dsl :: DslEntity :: Dsl5 :: lifecycle.makeDeletionQueries
+- usbdsl :: DslEntity :: UsbDsl0 :: lifecycle.makeDeletionQueries
+- usbdsl-both :: DslEntity :: UsbDsl0 :: lifecycle.makeDeletionQueries
+- usbdsl-usb :: DslEntity :: UsbDsl0 :: lifecycle.makeDeletionQueries

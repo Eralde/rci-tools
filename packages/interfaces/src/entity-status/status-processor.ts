@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import type {BaseTrait} from '../traits';
+import type {EntityCore} from '../entity-core';
 import {
   ENTITY_STATUS,
   type EntityStatusInfo,
@@ -21,7 +21,7 @@ import {
 
 export class StatusProcessor {
   constructor(
-    protected entity: BaseTrait,
+    protected entity: EntityCore,
     protected layerProcessors: LayerProcessorConf = {},
   ) {
   }

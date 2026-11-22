@@ -1,0 +1,179 @@
+import * as _ from 'lodash-es';
+import {BooleanField, StringField} from '../fields';
+import type {ModelContext} from '../context';
+import {
+  ConfLayerProcessor,
+  ENTITY_STATUS,
+  type EntityStatusInfo,
+  type LayerProcessor,
+  StatusProcessor,
+} from '../entity-status';
+import {
+  type EntityDto,
+  type EntityLabelData,
+  type EntityTypeInfo,
+  type EntityTypePart,
+  type InterfaceEntityType,
+  type Ip46Entity,
+} from '../entity-model.types';
+import type {NdmTrait} from '../ndm-trait';
+import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
+import type {EntityCore} from '../entity-core';
+import {Capability, type CapabilityClass} from '../capability';
+import type {Roles} from '../capabilities/roles';
+
+export abstract class InterfaceEntity implements EntityCore {
+  public readonly dto: EntityDto;
+  public readonly NDM: ModelContext;
+  public readonly name: string;
+  public readonly type: EntityCore['type'];
+  public readonly rename: string;
+  public readonly description: StringField;
+  public readonly up: BooleanField;
+  public readonly schedule: StringField;
+  public readonly status: {link: boolean; up: boolean; connected: boolean};
+  public abstract readonly roles: Roles;
+  protected _collection: readonly InterfaceEntityType[] = [];
+  #statusProcessor: StatusProcessor | undefined;
+
+  public get collection(): readonly InterfaceEntityType[] {
+    return this._collection;
+  }
+
+  public get statusProcessor(): StatusProcessor {
+    this.#statusProcessor ??= new StatusProcessor(this);
+
+    return this.#statusProcessor;
+  }
+
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    this.dto = dto;
+    this.NDM = NDM;
+    this.name = _.get(dto, 'show.id', '');
+    this.type = _.get(dto, 'show.type', '') as EntityCore['type'];
+    this.rename = _.get(dto, 'sc.rename', '');
+    this.description = new StringField(this, 'description');
+    this.up = new BooleanField(this, 'up');
+    this.schedule = new StringField(this, 'schedule');
+    this.status = {
+      link: _.get(dto, 'show.link') === 'up',
+      up: _.get(dto, 'show.state') === 'up',
+      connected: _.get(dto, 'show.connected') !== 'no',
+    };
+    this.statusProcessor.plugProcessor(ConfLayerProcessor);
+  }
+
+  public attach(collection: readonly InterfaceEntityType[]): void {
+    this._collection = collection;
+  }
+
+  protected use<C extends Capability>(capability: C): C {
+    if (capability.processor) {
+      this.statusProcessor.plugProcessor(capability.processor);
+    }
+
+    return capability;
+  }
+
+  protected plugProcessor(processor: Constructable<LayerProcessor>): void {
+    this.statusProcessor.plugProcessor(processor);
+  }
+
+  public get<C extends Capability>(Cap: CapabilityClass<C>): C | undefined {
+    const value = (this as unknown as Record<string, unknown>)[Cap.key];
+
+    return value instanceof Cap ? value : undefined;
+  }
+
+  public getLabelData(): EntityLabelData {
+    return {label: this.description.readConfig() || this.name};
+  }
+
+  public getIndex(): number {
+    return Number(_.get(this.dto, 'show.index', -1));
+  }
+
+  public getGroup(): string {
+    return String(_.get(this.dto, 'show.group', ''));
+  }
+
+  public getEntityByName(name: string): InterfaceEntityType | null {
+    return this.collection.find((entity) => entity.name === name) || null;
+  }
+
+  public getUptime(): number {
+    return _.get(this.dto.show, 'uptime', 0) as number;
+  }
+
+  public isPublic(): boolean {
+    return _.get(this.dto, 'show.security-level', '') === SECURITY_LEVEL.PUBLIC;
+  }
+
+  public hasNdmTrait(trait: NdmTrait): boolean {
+    const traitList = _.get(this.dto, 'show.traits', []) as NdmTrait[];
+
+    return _.includes(traitList, trait);
+  }
+
+  public get usedby(): string[] {
+    return _.get(this.dto.show, 'usedby', []) as string[];
+  }
+
+  public getIp46Children(): Array<Ip46Entity> {
+    return this.collection
+      .filter((entity) => entity.name.startsWith(`${this.name}/`))
+      .filter((entity) => entity.hasNdmTrait('Ip46')) as Ip46Entity[];
+  }
+
+  public getConnectedIp46Child(): Ip46Entity | null {
+    const connectedChild = this.getIp46Children().find((ip46Child) => {
+      return ip46Child.getStatus().status === ENTITY_STATUS.CONNECTED;
+    });
+
+    return connectedChild || null;
+  }
+
+  public getIp46TypeParts(): EntityTypePart[] {
+    return this.getIp46Children()[0]?.getTypeInfo().parts ?? [];
+  }
+
+  public getTypeInfo(): EntityTypeInfo {
+    const parts: EntityTypePart[] = [_.get(this.constructor, 'NDM_TYPE', this.type)];
+
+    if (!this.hasNdmTrait('Ip6')) {
+      return {parts};
+    }
+
+    if (this.getIp46Children()[0]) {
+      parts.push(...this.getIp46TypeParts());
+    }
+
+    return {parts};
+  }
+
+  public getStatus(inheritUnderlyingFailures: boolean = false): EntityStatusInfo {
+    if (inheritUnderlyingFailures && _.has(this.dto.show, 'pending')) {
+      const pending = this.dto.show.pending as InterfacePendingBlock;
+      const blockingEntity = this.collection.find((item) => item.name === pending?.interface);
+
+      if (blockingEntity) {
+        return blockingEntity.getStatus(false);
+      }
+
+      const logMsg = [
+        'Unable to get entity from the "pending" block',
+        `"${this.name}" status will be returned as-is`,
+      ].join(';');
+
+      this.NDM.logger.warning(logMsg);
+    }
+
+    const statusInfo = this.statusProcessor.getStatus();
+
+    if (statusInfo.status === ENTITY_STATUS.CONNECTED_TO_IPV6 && this.getConnectedIp46Child()) {
+      statusInfo.status = ENTITY_STATUS.CONNECTED;
+    }
+
+    return statusInfo;
+  }
+}

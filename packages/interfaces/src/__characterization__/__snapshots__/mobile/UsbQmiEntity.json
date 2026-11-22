@@ -1,21 +1,35 @@
 {
+  "$static": {
+    "lifecycle.makeCreationQueries": {
+      "name": "UsbQmi1",
+      "queries": [
+        {
+          "data": {
+            "name": "UsbQmi1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    }
+  },
   "UsbQmi0": {
-    "name": "UsbQmi0",
-    "type": "UsbQmi",
-    "rename": "",
+    "auth.readConfig": {
+      "identity": "",
+      "password": "",
+      "type": "auto"
+    },
+    "auth.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": -1,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "UsbQmi0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "UsbQmi"
-      ]
     },
     "getStatus": {
       "extraInfo": {},
@@ -23,50 +37,37 @@
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "UsbQmi0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
-    "auth.readConfig": {
-      "identity": "",
-      "password": "",
-      "type": "auto"
+    "getTypeInfo": {
+      "parts": [
+        "UsbQmi"
+      ]
     },
-    "auth.writeConfig(same)": [],
-    "auth.writeConfig(default)": [],
-    "igmp.upstream.readConfig": false,
-    "igmp.upstream.writeConfig(same)": [],
-    "igmp.upstream.writeConfig(default)": [],
+    "getUptime": 0,
     "igmp.downstream.readConfig": false,
-    "igmp.downstream.writeConfig(same)": [],
     "igmp.downstream.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.upstream.writeConfig(same)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
     "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -75,55 +76,33 @@
       [],
       []
     ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "UsbQmi0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
     "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
     "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "ipv6.address.readConfig": [],
-    "ipv6.address.writeConfig(same)": [],
-    "ipv6.address.writeConfig(default)": [],
-    "ipv6.address.getScalarList": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
     "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ipv6.address.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -132,43 +111,19 @@
       [],
       []
     ],
-    "ipv6.address.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.address.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.readConfig": [],
-    "ipv6.prefix.writeConfig(same)": [],
-    "ipv6.prefix.writeConfig(default)": [],
-    "ipv6.prefix.getScalarList": [],
-    "ipv6.prefix.deleteAll": [],
-    "ipv6.prefix.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.gateway.readConfig": "",
-    "ipv6.gateway.writeConfig(same)": [],
-    "ipv6.gateway.writeConfig(default)": [],
-    "ipv6.dns.readConfig": [],
-    "ipv6.dns.writeConfig(same)": [],
-    "ipv6.dns.writeConfig(default)": [],
-    "ipv6.dns.getScalarList": [],
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.readConfig": [],
+    "ipv6.address.writeConfig(default)": [],
+    "ipv6.address.writeConfig(same)": [],
     "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ipv6.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -177,28 +132,60 @@
       [],
       []
     ],
-    "ipv6.dns.deleteAll>writeConfig(original)": [
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.getCurrentAddresses": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
       [],
       []
     ],
-    "ipv6.dns.deleteAll>writeConfig(default)": [
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
       [],
       []
     ],
-    "ipv6.acceptRemoteDns.readConfig": true,
-    "ipv6.acceptRemoteDns.writeConfig(same)": [],
-    "ipv6.acceptRemoteDns.writeConfig(default)": [],
-    "isRoamingEnabled.readConfig": false,
-    "isRoamingEnabled.writeConfig(same)": [],
-    "isRoamingEnabled.writeConfig(default)": [],
-    "mobile.apn.readConfig": {
-      "apn": "",
-      "comment": ""
+    "ipv6.prefix.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
     },
-    "mobile.apn.writeConfig(same)": [],
-    "mobile.apn.writeConfig(default)": [],
+    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.readConfig": [],
+    "ipv6.prefix.writeConfig(default)": [],
+    "ipv6.prefix.writeConfig(same)": [],
+    "isPublic": false,
+    "isRoamingEnabled.readConfig": false,
+    "isRoamingEnabled.writeConfig(default)": [],
+    "isRoamingEnabled.writeConfig(same)": [],
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(default)": [],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "UsbQmi0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
     "mobile.acq.readConfig": "nr5g",
-    "mobile.acq.writeConfig(same)": [],
     "mobile.acq.writeConfig(default)": [
       {
         "data": {
@@ -213,49 +200,35 @@
         "path": "interface"
       }
     ],
-    "plmn.readConfig": "00102",
-    "plmn.writeConfig(same)": [],
-    "plmn.writeConfig(default)": [
-      {
-        "data": {
-          "mobile": {
-            "operator": {
-              "no": true
-            }
-          },
-          "name": "UsbQmi0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "mobilePdp.readConfig": "ipv4",
-    "mobilePdp.writeConfig(same)": [],
-    "mobilePdp.writeConfig(default)": [],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "ipv6.getCurrentAddresses": [],
-    "lifecycle.makeDeletionQueries": [
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.getCurrentApn()": "qmi",
+    "mobile.getCurrentImei()": "000000000000004",
+    "mobile.getCurrentModemName()": "External QMI",
+    "mobile.getCurrentOperatorName()": "Example Mobile",
+    "mobile.getCurrentPhone()": "+10000000004",
+    "mobile.getCurrentSignalLevel()": 3,
+    "mobile.getCurrentStandard()": "5G",
+    "mobile.getPinAttemptsCount()": 2,
+    "mobile.getSetPinCodeQueries('1234')": [
       {
         "data": {
           "name": "UsbQmi0",
-          "no": true
+          "sim": {
+            "pin": "1234"
+          }
         },
         "extractData": false,
         "path": "interface"
       }
     ],
+    "mobile.getSimState()": "PIN_CODE_REQUIRED",
     "mobile.isPlugged()": true,
-    "mobile.getCurrentImei()": "000000000000004",
-    "mobile.getCurrentModemName()": "External QMI",
-    "mobile.getCurrentStandard()": "5G",
-    "mobile.getCurrentApn()": "qmi",
-    "mobile.getCurrentOperatorName()": "Example Mobile",
-    "mobile.getCurrentSignalLevel()": 3,
-    "mobile.getCurrentPhone()": "+10000000004",
     "mobile.rebootUsbDevice(5)": [
       {
         "data": {
@@ -270,20 +243,50 @@
         "path": "interface"
       }
     ],
-    "mobile.getSimState()": "PIN_CODE_REQUIRED",
-    "mobile.getPinAttemptsCount()": 2,
-    "mobile.getSetPinCodeQueries('1234')": [
+    "mobilePdp.readConfig": "ipv4",
+    "mobilePdp.writeConfig(default)": [],
+    "mobilePdp.writeConfig(same)": [],
+    "name": "UsbQmi0",
+    "plmn.readConfig": "00102",
+    "plmn.writeConfig(default)": [
       {
         "data": {
-          "name": "UsbQmi0",
-          "sim": {
-            "pin": "1234"
-          }
+          "mobile": {
+            "operator": {
+              "no": true
+            }
+          },
+          "name": "UsbQmi0"
         },
         "extractData": false,
         "path": "interface"
       }
     ],
-    "isp.global.isEnabled": false
+    "plmn.writeConfig(same)": [],
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "UsbQmi0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "UsbQmi",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   }
 }

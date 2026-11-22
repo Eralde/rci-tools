@@ -1,84 +1,47 @@
-import {Mixin, hasMixin} from 'ts-mixer';
 import type {ModelContext} from '../../context';
-import type {DelayedInitActions, EntityDto, EntityLabelData, EntityTypeInfo} from '../../entity-model.types';
-import {
-  BaseTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait,
-} from '../../traits';
+import {Igmp} from '../../capabilities/igmp';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Ipv6} from '../../capabilities/ipv6';
+import {Isp} from '../../capabilities/isp';
+import {Roles} from '../../capabilities/roles';
+import type {EntityDto, EntityLabelData, EntityTypeInfo} from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
-import {IpvcEntityMixin} from '../dsl/ipvc.entity';
+import {MacAddressField} from '../../fields';
+import {InterfaceEntity} from '../interface.entity';
+import {IpvcEntity} from '../dsl/ipvc.entity';
+import {getIpoeRoleLabelData, getIpvcRoleLabelData} from '../role-label';
 import {IpoeEntity} from './ipoe.entity';
 
-// dprint-ignore
-export interface EthernetSwitchEntity extends
-  BaseTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait
-{
-}
+export abstract class EthernetSwitchEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly ipv6 = this.use(new Ipv6(this));
+  public readonly mac = new MacAddressField(this);
 
-export const EthernetSwitchEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    IgmpTrait,
-    IpDnsTrait,
-    IpMtuTrait,
-    IpTrait,
-  ),
-  Mixin(
-    Ipv6Trait,
-    MacTrait,
-    RoleLabelTrait,
-    RolesTrait,
-  ),
-);
-
-export abstract class EthernetSwitchEntity extends EthernetSwitchEntityMixin implements EthernetSwitchEntity {
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(EthernetProcessor);
-    });
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(EthernetProcessor);
   }
 
   public override getLabelData(): EntityLabelData {
-    const roleOwner = this.getRoleOwner();
+    const roleOwner = this.roles.getRoleOwner();
 
     if (!roleOwner) {
       return super.getLabelData();
     }
 
-    if (hasMixin(roleOwner, IpvcEntityMixin)) {
-      return this.getIpvcRoleLabelData(roleOwner);
+    if (roleOwner instanceof IpvcEntity) {
+      return getIpvcRoleLabelData(this, roleOwner);
     }
 
-    return this.getIpoeRoleLabelData();
+    return getIpoeRoleLabelData(this);
   }
 
   public override getTypeInfo(): EntityTypeInfo {
     return {
-      parts: [
-        IpoeEntity.NDM_INTERLAYER,
-        ...this.getIp46TypeParts(),
-      ],
+      parts: [IpoeEntity.NDM_INTERLAYER, ...this.getIp46TypeParts()],
     };
   }
 }

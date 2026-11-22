@@ -1,88 +1,30 @@
 {
-  "GigabitEthernet1/0": {
-    "name": "GigabitEthernet1/0",
-    "type": "Port",
-    "rename": "WAN port",
-    "getGroup": "",
-    "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": false,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "GigabitEthernet1/0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
-    },
-    "getStatus": {
-      "extraInfo": {},
-      "kind": "running",
-      "status": "CONNECTED",
-      "type": "SUCCESS"
-    },
-    "roles.getRoles": [
-      "inet"
-    ],
-    "roles.hasAnyRole": true,
-    "roles.hasRole(inet)": true,
-    "roles.hasRoleOwner": true,
-    "roles.getRoleOwner": {
-      "$entity": "GigabitEthernet1"
-    },
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "GigabitEthernet1/0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
-  },
   "GigabitEthernet0/0": {
-    "name": "GigabitEthernet0/0",
-    "type": "Port",
-    "rename": "Desk port",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet0/0"
     },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet0/0",
+    "rename": "Desk port",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -95,33 +37,29 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
     "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "GigabitEthernet0/1": {
-    "name": "GigabitEthernet0/1",
-    "type": "Port",
-    "rename": "Office port",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": 1,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet0/1"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
     },
     "getStatus": {
       "extraInfo": {},
@@ -129,11 +67,15 @@
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet0/1",
+    "rename": "Office port",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -146,33 +88,29 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
     "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "GigabitEthernet0/2": {
-    "name": "GigabitEthernet0/2",
-    "type": "Port",
-    "rename": "Spare port",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": 2,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet0/2"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
     },
     "getStatus": {
       "extraInfo": {},
@@ -180,11 +118,15 @@
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet0/2",
+    "rename": "Spare port",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -197,33 +139,29 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
     "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "GigabitEthernet0/3": {
-    "name": "GigabitEthernet0/3",
-    "type": "Port",
-    "rename": "Lab port",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": 3,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet0/3"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
     },
     "getStatus": {
       "extraInfo": {},
@@ -231,11 +169,15 @@
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet0/3",
+    "rename": "Lab port",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -248,95 +190,44 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
-  },
-  "XGigabitEthernet0/0": {
-    "name": "XGigabitEthernet0/0",
-    "type": "Port",
-    "rename": "SFP port",
-    "getGroup": "",
-    "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": false,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "XGigabitEthernet0/0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
-    },
-    "getStatus": {
-      "extraInfo": {},
-      "kind": "running",
-      "status": "CONNECTED",
-      "type": "SUCCESS"
-    },
+    "roles.getRoleOwner": null,
     "roles.getRoles": [],
     "roles.hasAnyRole": false,
     "roles.hasRole(inet)": false,
     "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "XGigabitEthernet0/0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
     "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
     "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   },
   "GigabitEthernet0/6": {
-    "name": "GigabitEthernet0/6",
-    "type": "Port",
-    "rename": "Status probe port",
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
     "getGroup": "",
     "getIndex": 6,
-    "getUptime": 0,
-    "isPublic": false,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "label": "GigabitEthernet0/6"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "Port"
-      ]
     },
     "getStatus": {
       "kind": "pending",
       "status": "FAIL_LINK",
       "type": "WARNING"
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet0/6",
+    "rename": "Status probe port",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -349,14 +240,123 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
     "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": []
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
+  },
+  "GigabitEthernet1/0": {
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": 0,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "GigabitEthernet1/0"
+    },
+    "getStatus": {
+      "extraInfo": {},
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "GigabitEthernet1/0",
+    "rename": "WAN port",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": {
+      "$entity": "GigabitEthernet1"
+    },
+    "roles.getRoles": [
+      "inet"
+    ],
+    "roles.hasAnyRole": true,
+    "roles.hasRole(inet)": true,
+    "roles.hasRoleOwner": true,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
+  },
+  "XGigabitEthernet0/0": {
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": 0,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "XGigabitEthernet0/0"
+    },
+    "getStatus": {
+      "extraInfo": {},
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "Port"
+      ]
+    },
+    "getUptime": 0,
+    "isPublic": false,
+    "name": "XGigabitEthernet0/0",
+    "rename": "SFP port",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "XGigabitEthernet0/0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "Port",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": []
   }
 }

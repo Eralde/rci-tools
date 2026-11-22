@@ -2,7 +2,7 @@ import {SegmentEntity} from '../../entity/segment/segment.entity';
 import {AccessPointEntity, WifiMasterEntity, WifiStationEntity} from '../../entity/wifi';
 import {WIFI_ENCRYPTION} from '../../rci';
 import type {InterfaceEntityType} from '../../entity-model.types';
-import {buildScenario, type ClassProbes} from '../harness';
+import type {ClassProbes} from '../harness';
 import {baseEntityProbes} from './base.probes';
 
 const SEGMENT_CONFIG = {
@@ -32,15 +32,15 @@ function invoke(entity: unknown, name: string, ...args: unknown[]): unknown {
 
 function wifiTraitProbes(): Record<string, (entity: unknown) => unknown> {
   return {
-    'wifi.band()': (entity) => invoke(entity, 'band'),
-    'wifi.passkeyToShow()': (entity) => invoke(entity, 'passkeyToShow'),
-    'wifi.encryption()': (entity) => invoke(entity, 'encryption'),
-    'wifi.defaultWepKey()': (entity) => invoke(entity, 'defaultWepKey'),
-    'wifi.wepKeys()': (entity) => invoke(entity, 'wepKeys'),
-    'wifi.getMasterEntity()': (entity) => invoke(entity, 'getMasterEntity'),
+    'wifi.band()': (entity) => invoke(property(entity, 'wifi'), 'band'),
+    'wifi.passkeyToShow()': (entity) => invoke(property(entity, 'wifi'), 'passkeyToShow'),
+    'wifi.encryption()': (entity) => invoke(property(entity, 'wifi'), 'encryption'),
+    'wifi.defaultWepKey()': (entity) => invoke(property(entity, 'wifi'), 'defaultWepKey'),
+    'wifi.wepKeys()': (entity) => invoke(property(entity, 'wifi'), 'wepKeys'),
+    'wifi.getMasterEntity()': (entity) => invoke(property(entity, 'wifi'), 'getMasterEntity'),
     ...Object.values(WIFI_ENCRYPTION).reduce<Record<string, (entity: unknown) => unknown>>((probes, encryption) => {
       probes[`wifi.getEncryptionQueries(${encryption})`] = (entity) => {
-        return invoke(entity, 'getEncryptionQueries', encryption, 'REDACTED');
+        return invoke(property(entity, 'wifi'), 'getEncryptionQueries', encryption, 'REDACTED');
       };
 
       return probes;
@@ -51,36 +51,34 @@ function wifiTraitProbes(): Record<string, (entity: unknown) => unknown> {
 const CLASS_ORDER = [WifiMasterEntity, AccessPointEntity, WifiStationEntity, SegmentEntity];
 
 export function createWifiProbes(): ClassProbes[] {
-  const sampleCollection = buildScenario('wifi');
+  return CLASS_ORDER.map((ctor) => {
+    const classProbes: ClassProbes = {
+      ctor,
+      entity: (sample) => {
+        const entity = baseEntityProbes(sample as InterfaceEntityType);
 
-  return CLASS_ORDER.flatMap((ctor) => {
-    const sample = sampleCollection.find((entity) => entity.constructor === ctor);
+        if (ctor === WifiMasterEntity) {
+          entity['band()'] = (current) => invoke(current, 'band');
+          entity['getRemainingDfsCheckDuration()'] = (current) => invoke(current, 'getRemainingDfsCheckDuration');
+        }
 
-    if (!sample) {
-      return [];
+        if (ctor === AccessPointEntity || ctor === WifiStationEntity) {
+          Object.assign(entity, wifiTraitProbes());
+        }
+
+        if (ctor === WifiStationEntity) {
+          entity['getBand()'] = (current) => invoke(current, 'getBand');
+          entity['getCurrentSsid()'] = (current) => invoke(current, 'getCurrentSsid');
+        }
+
+        return entity;
+      },
+    };
+
+    if (ctor === SegmentEntity) {
+      classProbes.static = {'creation.makeQueries': () => SegmentEntity.creation.makeQueries(SEGMENT_CONFIG)};
     }
 
-    const entity = baseEntityProbes(sample as InterfaceEntityType);
-
-    if (ctor === WifiMasterEntity) {
-      entity['wifi.band()'] = (current) => invoke(current, 'band');
-      entity['getRemainingDfsCheckDuration()'] = (current) => invoke(current, 'getRemainingDfsCheckDuration');
-    }
-
-    if (ctor === AccessPointEntity || ctor === WifiStationEntity) {
-      Object.assign(entity, wifiTraitProbes());
-    }
-
-    if (ctor === WifiStationEntity) {
-      entity['mobile.getBand()'] = (current) => invoke(current, 'getBand');
-      entity['mobile.getCurrentSsid()'] = (current) => invoke(current, 'getCurrentSsid');
-      entity['isp.getPriority()'] = (current) => invoke(current, 'getPriority');
-      entity['isp.global.isAvailable'] = (current) => invoke(current, 'canBeGlobal');
-      entity['isp.global.isEnabled'] = (current) => invoke(current, 'isGlobal');
-    }
-
-    return ctor === SegmentEntity
-      ? [{ctor, entity, static: {'creation.makeQueries': () => SegmentEntity.makeInsertionQueries(SEGMENT_CONFIG)}}]
-      : [{ctor, entity}];
+    return classProbes;
   });
 }

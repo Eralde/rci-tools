@@ -1,7 +1,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createEntityModel, type DeviceResponses, type EntityModel} from '../entity-model';
+import {type DeviceResponses, type EntityModel, createEntityModel} from '../entity-model';
 import type {RuntimeInput} from '../context';
 import type {EntityDto, InterfaceEntityType} from '../entity-model.types';
 import {serialize} from './serialize';
@@ -34,8 +34,8 @@ export type EntityProbe = (entity: unknown, ctx: ProbeContext) => unknown;
 export type ClassProbe = (ctx: ProbeContext) => unknown;
 
 export interface ClassProbes {
-  ctor: abstract new (...args: never[]) => object;
-  entity: Record<string, EntityProbe>;
+  ctor: abstract new(...args: never[]) => object;
+  entity: (entity: object, ctx: ProbeContext) => Record<string, EntityProbe>;
   static?: Record<string, ClassProbe>;
 }
 
@@ -95,42 +95,36 @@ function asThrows(error: unknown): {$throws: string} {
 
 function runEntityProbes(
   scenario: string,
-  classProbes: ClassProbes,
-  entityNames: string[],
+  entityName: string,
+  entityProbes: Record<string, EntityProbe>,
   reverse: boolean,
 ): Record<string, Record<string, unknown>> {
-  const classResult: Record<string, Record<string, unknown>> = {};
-  const entityProbeEntries = Object.entries(classProbes.entity);
+  const entityProbeEntries = Object.entries(entityProbes);
   const orderedEntityProbes = reverse ? entityProbeEntries.reverse() : entityProbeEntries;
+  const entityResult: Record<string, unknown> = {};
 
-  for (const entityName of entityNames) {
-    const entityResult: Record<string, unknown> = {};
+  for (const [probeId, probe] of orderedEntityProbes) {
+    const fresh = makeScenario(scenario);
+    const freshCollection = fresh.collection;
+    const entity = freshCollection.find((candidate) => candidate.name === entityName);
 
-    for (const [probeId, probe] of orderedEntityProbes) {
-      const fresh = makeScenario(scenario);
-      const freshCollection = fresh.collection;
-      const entity = freshCollection.find((candidate) => candidate.name === entityName);
-
-      if (!entity) {
-        entityResult[probeId] = {$throws: `Scenario "${scenario}" has no entity "${entityName}"`};
-        continue;
-      }
-
-      try {
-        entityResult[probeId] = serialize(probe(entity, {
-          model: fresh.model,
-          collection: freshCollection,
-          scenario,
-        }));
-      } catch (error) {
-        entityResult[probeId] = asThrows(error);
-      }
+    if (!entity) {
+      entityResult[probeId] = {$throws: `Scenario "${scenario}" has no entity "${entityName}"`};
+      continue;
     }
 
-    classResult[entityName] = entityResult;
+    try {
+      entityResult[probeId] = serialize(probe(entity, {
+        model: fresh.model,
+        collection: freshCollection,
+        scenario,
+      }));
+    } catch (error) {
+      entityResult[probeId] = asThrows(error);
+    }
   }
 
-  return classResult;
+  return {[entityName]: entityResult};
 }
 
 function runStaticProbes(scenario: string, classProbes: ClassProbes, reverse: boolean): Record<string, unknown> {
@@ -164,19 +158,31 @@ export function runProbes(
 
   for (const scenario of scenarios) {
     const scenarioResult: Record<string, Record<string, Record<string, unknown>>> = {};
-    const sampleCollection = buildScenario(scenario);
+    const sample = makeScenario(scenario);
 
     for (const classProbes of probes) {
       const className = classProbes.ctor.name;
-      const entityNames = sampleCollection
-        .filter((entity) => entity.constructor === classProbes.ctor)
-        .map((entity) => entity.name);
+      const entities = sample.collection
+        .filter((entity) => entity.constructor === classProbes.ctor);
 
-      if (entityNames.length === 0) {
+      if (entities.length === 0) {
         continue;
       }
 
-      const classResult = runEntityProbes(scenario, classProbes, entityNames, options.reverse ?? false);
+      const classResult: Record<string, Record<string, unknown>> = {};
+
+      for (const entity of entities) {
+        const entityProbes = classProbes.entity(entity, {
+          model: sample.model,
+          collection: sample.collection,
+          scenario,
+        });
+
+        Object.assign(
+          classResult,
+          runEntityProbes(scenario, entity.name, entityProbes, options.reverse ?? false),
+        );
+      }
 
       if (classProbes.static) {
         classResult['$static'] = runStaticProbes(scenario, classProbes, options.reverse ?? false);

@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 import type {RciListType} from './list.types';
 import {NO_COMMAND} from '../../rci';
@@ -13,11 +13,11 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
   }
 
   constructor(
-    public override entity: BaseTrait,
-    public fromScalar: (o: S) => T,
-    public toScalar: (o: T) => S,
-    public override writePath: string,
-    public override options: FieldOptions<RciListType<T>> = {},
+    entity: EntityCore,
+    public readonly fromScalar: (o: S) => T,
+    public readonly toScalar: (o: T) => S,
+    writePath: string,
+    options: FieldOptions<RciListType<T>> = {},
   ) {
     super(entity, writePath, options);
   }

@@ -19,10 +19,10 @@ describe('BaseField baseline', () => {
 
   it('reads the baseline once', () => {
     const vlan = model.fromDto(dtoOf('GigabitEthernet0/Vlan1')) as VlanEntity;
-    const spy = vi.spyOn(vlan.mtu, 'readConfig');
+    const spy = vi.spyOn(vlan.ip.mtu, 'readConfig');
 
-    vlan.mtu.writeConfig('1');
-    vlan.mtu.writeConfig('2');
+    vlan.ip.mtu.writeConfig('1');
+    vlan.ip.mtu.writeConfig('2');
 
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -35,17 +35,17 @@ describe('BaseField baseline', () => {
 
   it('ObjectListField keeps deletions as working state', () => {
     const vlan = model.fromDto(dtoOf('GigabitEthernet0/Vlan1')) as VlanEntity;
-    const [first, second] = vlan.dnsV4.getScalarList();
-    const firstRecord = vlan.dnsV4.readConfig()[0];
+    const [first, second] = vlan.ip.dns.getScalarList();
+    const firstRecord = vlan.ip.dns.readConfig()[0];
 
     if (first === undefined || second === undefined || firstRecord === undefined) {
       throw new Error('Ethernet fixture must contain two DNS records');
     }
 
-    expect(vlan.dnsV4.deleteOne(firstRecord)).not.toEqual([]);
-    expect(vlan.dnsV4.getScalarList()).toEqual([second]);
-    expect(vlan.dnsV4.deleteAll()).not.toEqual([]);
-    expect(vlan.dnsV4.deleteAll()).toEqual([]);
+    expect(vlan.ip.dns.deleteOne(firstRecord)).not.toEqual([]);
+    expect(vlan.ip.dns.getScalarList()).toEqual([second]);
+    expect(vlan.ip.dns.deleteAll()).not.toEqual([]);
+    expect(vlan.ip.dns.deleteAll()).toEqual([]);
   });
 });
 
@@ -53,7 +53,7 @@ describe('WrappedStringField', () => {
   it('reads wrapped config paths and preserves options', () => {
     const ap = wifiModel.fromDto(wifiDtoOf('WifiMaster0/AccessPoint0')) as AccessPointEntity;
 
-    expect(ap.psk.readConfig()).toBe('REDACTED');
+    expect(ap.wifi.psk.readConfig()).toBe('REDACTED');
 
     const field = new WrappedStringField(ap, 'mobile.operator', 'plmn', {defaultValue: 'x'});
 

@@ -1,88 +1,44 @@
-import {Mixin, hasMixin} from 'ts-mixer';
-import {BaseTrait, IgmpTrait, IpMtuTrait, IpTrait, Ipv6Trait, MacTrait, RolesTrait, WifiTrait} from '../../traits';
-import {BooleanField, StringField} from '../../fields';
-import type {DelayedInitActions, EntityDto, InterfaceEntityType} from '../../entity-model.types';
+import {Igmp} from '../../capabilities/igmp';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Ipv6} from '../../capabilities/ipv6';
+import {Roles} from '../../capabilities/roles';
+import {Wifi} from '../../capabilities/wifi';
 import type {ModelContext} from '../../context';
+import {BooleanField, MacAddressField, StringField} from '../../fields';
+import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, WifiProcessor} from '../../entity-status';
+import {InterfaceEntity} from '../interface.entity';
 
-// dprint-ignore
-export interface AccessPointEntity extends
-  BaseTrait,
-  IgmpTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RolesTrait,
-  WifiTrait
-{
-  follow: StringField;
-  hideSsid: BooleanField;
-  wmm: BooleanField;
-  rrm: BooleanField;
-}
+export class AccessPointEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly ip = this.use(new Ipv4(this, {unavailable: ['dns']}));
+  public readonly ipv6 = this.use(new Ipv6(this));
+  public readonly mac = new MacAddressField(this);
+  public readonly wifi = this.use(new Wifi(this));
+  public readonly follow = new StringField(this, 'follow.access-point');
+  public readonly hideSsid = new BooleanField(this, 'hide-ssid');
+  public readonly wmm = new BooleanField(this, 'wmm');
+  public readonly rrm = new BooleanField(this, 'rrm');
 
-const AccessPointEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    IgmpTrait,
-    IpMtuTrait,
-    IpTrait,
-    Ipv6Trait,
-  ),
-  Mixin(
-    MacTrait,
-    RolesTrait,
-    WifiTrait,
-  ),
-);
-
-export class AccessPointEntity extends AccessPointEntityMixin implements AccessPointEntity {
-  public follow: StringField;
-  public hideSsid: BooleanField;
-  public wmm: BooleanField;
-  public rrm: BooleanField;
-
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    this.follow = new StringField(this, 'follow.access-point');
-    this.hideSsid = new BooleanField(this, 'hide-ssid');
-    this.wmm = new BooleanField(this, 'wmm');
-    this.rrm = new BooleanField(this, 'rrm');
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(WifiProcessor);
-    });
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(WifiProcessor);
   }
 
-  // Overloads base method
   public override getStatus(): EntityStatusInfo {
-    const statusInfo = super.getStatus(true); // always inherit WifiMaster state
+    const statusInfo = super.getStatus(true);
 
-    if (statusInfo.status !== ENTITY_STATUS.WIFI_DFS_CHECK_IN_PROGRESS) {
-      return statusInfo;
-    }
+    if (statusInfo.status !== ENTITY_STATUS.WIFI_DFS_CHECK_IN_PROGRESS) { return statusInfo; }
 
-    const wifiMaster = this.getMasterEntity();
+    const wifiMaster = this.wifi.getMasterEntity();
 
-    if (!wifiMaster) {
-      return statusInfo;
-    }
+    if (!wifiMaster) { return statusInfo; }
 
-    return {
-      ...statusInfo,
-      extraInfo: {
-        remainingCheckDuration: wifiMaster.getRemainingDfsCheckDuration(),
-      },
-    };
+    return {...statusInfo, extraInfo: {remainingCheckDuration: wifiMaster.getRemainingDfsCheckDuration()}};
   }
 }
 
-export const isAccessPointEntity = (entity: InterfaceEntityType | BaseTrait): entity is AccessPointEntity => {
-  return hasMixin(entity, AccessPointEntityMixin);
+export const isAccessPointEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is AccessPointEntity => {
+  return entity instanceof AccessPointEntity;
 };

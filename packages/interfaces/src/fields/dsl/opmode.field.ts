@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {BaseField} from '../_base.field';
 import type {GenericObject} from '../../rci';
@@ -19,7 +19,7 @@ const isAdslSelected = (mode: string): boolean => {
 
 export class OpmodeField extends BaseField<OpmodeModel> {
   constructor(
-    protected override entity: BaseTrait,
+    protected override entity: EntityCore,
   ) {
     super(entity, 'operating-mode');
   }

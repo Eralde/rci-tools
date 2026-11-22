@@ -44,4 +44,5 @@ use `pnpm dlx tsx@4.23.0` instead.
 The runtime checks cover property-key lookup (including a mismatched property
 name), subclass lookup, entity field and capability ownership, parity with the
 current implementation, and processor registration. Compile-time checks cover
-capability-property key matches and exported capability keys used by entities.
+the inaccessible symbol key brand, capability-property key matches, and exported
+capability keys used by entities.

@@ -1,5 +1,5 @@
 import type {InterfaceEntityType} from '../../entity-model.types';
-import type {BaseTrait} from '../../traits';
+import type {InterfaceEntity} from '../interface.entity';
 import {type UsbModemEntity, isUsbModemEntity} from './usb-modem.entity';
 import {type CdcEthernetEntity, isCdcEthernetEntity} from './cdc-ethernet.entity';
 import {type YotaEntity, isYotaEntity} from './yota.entity';
@@ -15,7 +15,7 @@ export type MobileEntityType =
 
 export type ExtendedMobileEntity = UsbLteEntity | UsbQmiEntity;
 
-export const isMobileEntity = (entity: InterfaceEntityType | BaseTrait): entity is MobileEntityType => {
+export const isMobileEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is MobileEntityType => {
   return isCdcEthernetEntity(entity)
     || isYotaEntity(entity)
     || isUsbQmiEntity(entity)

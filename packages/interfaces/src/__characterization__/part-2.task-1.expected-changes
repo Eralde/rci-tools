@@ -1,0 +1,33 @@
+# Step 5a: select probes per instance for the IPVC-backed DSL root.
++ dsl-ipvc-root :: DslEntity :: Dsl0 :: ipvc.*
+
+# Step 6: use the owning entity path in probe IDs.
+R * :: WifiMasterEntity :: * :: wifi.band() -> band()
+R * :: WifiStationEntity :: * :: mobile.getBand() -> getBand()
+R * :: WifiStationEntity :: * :: mobile.getCurrentSsid() -> getCurrentSsid()
+R * :: DslEntity :: * :: dsl.getCurrentOpmode() -> getCurrentOpmode()
+R * :: DslEntity :: * :: dsl.isIpvc -> isIpvc
+
+# Step 7: ISP trait probes.
++ * :: *Entity :: * :: isp.getPriority()
++ * :: *Entity :: * :: isp.global.isAvailable
++ * :: *Entity :: * :: isp.global.isEnabled
++ * :: *Entity :: * :: isp.isDefaultGateway
+
+# Step 7: current MAC from entities that expose getCurrentMac().
++ * :: *Entity :: * :: mac.getCurrentMac()
+
+# Step 7: lifecycle creation probes for remaining creatable entities.
++ * :: CdcEthernetEntity :: $static :: lifecycle.makeCreationQueries
++ * :: YotaEntity :: $static :: lifecycle.makeCreationQueries
++ * :: UsbLteEntity :: $static :: lifecycle.makeCreationQueries
++ * :: UsbQmiEntity :: $static :: lifecycle.makeCreationQueries
++ * :: UsbModemEntity :: $static :: lifecycle.makeCreationQueries
++ * :: L2tpEntity :: $static :: lifecycle.makeCreationQueries
++ * :: PppoeEntity :: $static :: lifecycle.makeCreationQueries
++ * :: PptpEntity :: $static :: lifecycle.makeCreationQueries
++ * :: PvcEntity :: $static :: lifecycle.makeCreationQueries
++ * :: MaptEntity :: $static :: lifecycle.makeCreationQueries
++ * :: DsliteEntity :: $static :: lifecycle.makeCreationQueries
++ * :: ClatEntity :: $static :: lifecycle.makeCreationQueries
++ * :: IpvcEntity :: $static :: creation.makeQueries

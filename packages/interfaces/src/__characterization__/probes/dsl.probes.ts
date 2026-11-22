@@ -1,7 +1,12 @@
 import {DslEntity, IpvcEntity, PvcEntity} from '../../entity/dsl';
 import type {IpvcModel} from '../../fields';
-import {buildScenario, type ClassProbes} from '../harness';
+import type {InterfaceEntityType} from '../../entity-model.types';
+import type {InterfaceEntity} from '../../entity/interface.entity';
+import type {ClassProbes} from '../harness';
+import {lifecycleCreationProbe} from './creation.probes';
 import {baseEntityProbes} from './base.probes';
+import {DslLink} from '../../capabilities/dsl-link';
+import {has} from '../../capability';
 
 const IPVC_MODEL: IpvcModel = {
   role: 'inet',
@@ -34,39 +39,59 @@ function invoke(entity: unknown, name: string, ...args: unknown[]): unknown {
 const CLASS_ORDER = [DslEntity, IpvcEntity, PvcEntity];
 
 export function createDslProbes(): ClassProbes[] {
-  const sampleCollection = buildScenario('dsl');
+  return CLASS_ORDER.map((ctor) => {
+    const classProbes: ClassProbes = {
+      ctor,
+      entity: (sample) => {
+        const entity = baseEntityProbes(sample as InterfaceEntityType);
 
-  return CLASS_ORDER.flatMap((ctor) => {
-    const sample = sampleCollection.find((entity) => entity.constructor === ctor);
+        if (has(sample as InterfaceEntity, DslLink)) {
+          entity['dsl.getParentDslEntity()'] = (current) => invoke(property(current, 'dsl'), 'getParentDslEntity');
+          entity['dsl.getInetIpvc()'] = (current) => invoke(property(current, 'dsl'), 'getInetIpvc');
+          entity['dsl.makeIpvcQueries(model)'] = (current) =>
+            invoke(property(current, 'dsl'), 'makeIpvcQueries', IPVC_MODEL);
+        }
 
-    if (!sample) {
-      return [];
+        if (typeof property(sample, 'getCurrentOpmode') === 'function') {
+          entity['getCurrentOpmode()'] = (current) => invoke(current, 'getCurrentOpmode');
+        }
+
+        if (typeof property(sample, 'isIpvc') === 'boolean') {
+          entity['isIpvc'] = (current) => property(current, 'isIpvc');
+        }
+
+        const ipvc = property(sample, 'ipvc');
+
+        if (ipvc) {
+          entity['ipvc.readConfig()'] = (current) => invoke(property(current, 'ipvc'), 'readConfig');
+          entity['ipvc.getBridge()'] = (current) => invoke(property(current, 'ipvc'), 'getBridge');
+          entity['ipvc.roles.readConfig()'] = (current) => {
+            return invoke(property(property(current, 'ipvc'), 'roles'), 'readConfig');
+          };
+        }
+
+        return entity;
+      },
+    };
+
+    if (ctor === PvcEntity) {
+      classProbes.static = {'lifecycle.makeCreationQueries': lifecycleCreationProbe(PvcEntity)};
     }
 
-    const entity = baseEntityProbes(sample);
+    if (ctor === IpvcEntity) {
+      classProbes.static = {
+        'creation.makeQueries': (ctx) => {
+          const parent = ctx.collection.find((entity) => entity instanceof DslEntity);
 
-    if (typeof property(sample, 'getParentDslEntity') === 'function') {
-      entity['dsl.getParentDslEntity()'] = (current) => invoke(current, 'getParentDslEntity');
-      entity['dsl.getInetIpvc()'] = (current) => invoke(current, 'getInetIpvc');
-      entity['dsl.makeIpvcQueries(model)'] = (current) => invoke(current, 'makeIpvcQueries', IPVC_MODEL);
+          if (!(parent instanceof DslEntity)) {
+            throw new Error(`Scenario "${ctx.scenario}" has no DslEntity parent`);
+          }
+
+          return IpvcEntity.creation.makeQueries({config: IPVC_MODEL, parent});
+        },
+      };
     }
 
-    if (typeof property(sample, 'getCurrentOpmode') === 'function') {
-      entity['dsl.getCurrentOpmode()'] = (current) => invoke(current, 'getCurrentOpmode');
-    }
-
-    if (typeof property(sample, 'isIpvc') === 'boolean') {
-      entity['dsl.isIpvc'] = (current) => property(current, 'isIpvc');
-    }
-
-    const ipvc = property(sample, 'ipvc');
-
-    if (ipvc) {
-      entity['ipvc.readConfig()'] = (current) => invoke(property(current, 'ipvc'), 'readConfig');
-      entity['ipvc.getBridge()'] = (current) => invoke(property(current, 'ipvc'), 'getBridge');
-      entity['ipvc.roles.readConfig()'] = (current) => invoke(property(property(current, 'ipvc'), 'roles'), 'readConfig');
-    }
-
-    return [{ctor, entity}];
+    return classProbes;
   });
 }

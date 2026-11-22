@@ -1,84 +1,40 @@
-import {Mixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
-import {
-  AuthTrait,
-  BaseTrait,
-  CreateDeleteTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  MobileTrait,
-  RolesTrait,
-} from '../../traits';
-import {ConnectField, ObjectListField, StringField} from '../../fields';
-import {
-  type DelayedInitActions,
-  type EntityDto,
-  type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
-} from '../../entity-model.types';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Isp} from '../../capabilities/isp';
+import {Creatable} from '../../capabilities/lifecycle';
+import {Mobile} from '../../capabilities/mobile';
+import {Roles} from '../../capabilities/roles';
+import {AuthField, ConnectField, ObjectListField, StringField} from '../../fields';
+import {type EntityDto, type InterfaceEntityType, NDM_INTERFACE_TYPE} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import {MobileProcessor, PppProcessor, UsbProcessor} from '../../entity-status';
+import {InterfaceEntity} from '../interface.entity';
 
-// dprint-ignore
-export interface UsbModemEntity extends
-  AuthTrait,
-  BaseTrait,
-  CreateDeleteTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  MobileTrait,
-  RolesTrait
-{
-  connect: ConnectField;
-  phone: StringField;
-  atCommands: ObjectListField<{string: string}>;
-}
-
-const UsbModemEntityMixin = Mixin(
-  Mixin(
-    AuthTrait,
-    BaseTrait,
-    CreateDeleteTrait,
-    IpDnsTrait,
-    IpMtuTrait,
-  ),
-  Mixin(
-    IpTrait,
-    MobileTrait,
-    RolesTrait,
-  ),
-);
-
-export class UsbModemEntity extends UsbModemEntityMixin implements UsbModemEntity {
+export class UsbModemEntity extends InterfaceEntity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.UsbModem;
+  public readonly auth = new AuthField(this);
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly mobile = this.use(new Mobile(this, {auth: this.auth}));
+  public readonly connect = new ConnectField(this);
+  public readonly phone = new StringField(this, 'modem.connect.phone');
+  public readonly atCommands = new ObjectListField(
+    this,
+    (str) => ({string: str}),
+    (obj) => String(_.get(obj, 'string', '')),
+    'tty.init',
+  );
 
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    this.connect = new ConnectField(this);
-    this.phone = new StringField(this, 'modem.connect.phone');
-
-    this.atCommands = new ObjectListField(
-      this,
-      (str) => ({string: str}),
-      (obj) => String(_.get(obj, 'string', '')),
-      'tty.init',
-    );
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(MobileProcessor);
-      statusProcessor.plugProcessor(UsbProcessor);
-      statusProcessor.plugProcessor(PppProcessor);
-    });
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(MobileProcessor);
+    this.plugProcessor(UsbProcessor);
+    this.plugProcessor(PppProcessor);
   }
 }
 
-export const isUsbModemEntity = (entity: InterfaceEntityType | BaseTrait): entity is UsbModemEntity => {
+export const isUsbModemEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is UsbModemEntity => {
   return entity.type === NDM_INTERFACE_TYPE.UsbModem;
 };

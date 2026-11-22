@@ -1,8 +1,8 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {BaseField} from '../_base.field';
+import {BaseField, type FieldOptions} from '../_base.field';
 import {IP_GLOBAL} from './ip.constants';
 import {NO_COMMAND} from '../../rci';
 
@@ -15,9 +15,10 @@ export interface IpGlobalModel {
 
 export class IpGlobalField extends BaseField<IpGlobalModel> {
   constructor(
-    protected override entity: BaseTrait,
+    entity: EntityCore,
+    options: FieldOptions<IpGlobalModel> = {},
   ) {
-    super(entity, IP_GLOBAL);
+    super(entity, IP_GLOBAL, options);
   }
 
   public get order(): number {

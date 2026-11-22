@@ -1,50 +1,23 @@
 {
-  "GigabitEthernet1": {
-    "name": "GigabitEthernet1",
-    "type": "GigabitEthernet",
-    "rename": "ISP",
-    "getGroup": "",
-    "getIndex": 1,
-    "getUptime": 0,
-    "isPublic": true,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "Broadband connection",
-      "suffixData": {
-        "role": "inet",
-        "vlanList": []
-      }
-    },
-    "getTypeInfo": {
-      "parts": [
-        "ipoe"
-      ]
-    },
-    "getStatus": {
-      "kind": "unknown",
-      "status": "UNKNOWN",
-      "type": "INFO"
-    },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
+  "$static": {
+    "creation.makeQueries": [
       {
         "data": {
-          "name": "GigabitEthernet1",
-          "role": [
-            "inet"
-          ]
+          "inet-port": "0",
+          "inet-vlan": "",
+          "iptv-port": "",
+          "iptv-vlan": "",
+          "name": "",
+          "voip-port": "",
+          "voip-vlan": ""
         },
         "extractData": false,
-        "path": "interface"
+        "path": "interface.ipoe"
       }
-    ],
+    ]
+  },
+  "GigabitEthernet1": {
     "description.readConfig": "Broadband connection",
-    "description.writeConfig(same)": [],
     "description.writeConfig(default)": [
       {
         "data": {
@@ -57,23 +30,33 @@
         "path": "interface"
       }
     ],
-    "up.readConfig": true,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [
-      {
-        "data": {
-          "name": "GigabitEthernet1",
-          "up": false
-        },
-        "extractData": false,
-        "path": "interface"
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": 1,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "Broadband connection",
+      "suffixData": {
+        "role": "inet",
+        "vlanList": []
       }
-    ],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
+    },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "ipoe"
+      ]
+    },
+    "getUptime": 0,
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(default)": [],
+    "igmp.downstream.writeConfig(same)": [],
     "igmp.upstream.readConfig": true,
-    "igmp.upstream.writeConfig(same)": [],
     "igmp.upstream.writeConfig(default)": [
       {
         "data": {
@@ -86,52 +69,15 @@
         "path": "interface"
       }
     ],
-    "igmp.downstream.readConfig": false,
-    "igmp.downstream.writeConfig(same)": [],
-    "igmp.downstream.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
-    "ip.dns.deleteAll": [],
-    "ip.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ip.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "1500",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "mtu": {
-              "no": true
-            }
-          },
-          "name": "GigabitEthernet1"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
+    "igmp.upstream.writeConfig(same)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
     "ip.address.readConfig": {
       "address": "",
       "dhcp": true,
       "mask": ""
     },
-    "ip.address.writeConfig(same)": [],
     "ip.address.writeConfig(default)": [
       {
         "data": {
@@ -147,18 +93,43 @@
         "path": "interface"
       }
     ],
-    "isp.global.readConfig": {
-      "isEnabled": true,
-      "order": 0
+    "ip.address.writeConfig(same)": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
     },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "1500",
+    "ip.mtu.writeConfig(default)": [
       {
         "data": {
           "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
+            "mtu": {
+              "no": true
             }
           },
           "name": "GigabitEthernet1"
@@ -167,23 +138,33 @@
         "path": "interface"
       }
     ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "ipv6.address.readConfig": [
-      {
-        "auto": true
+    "ip.mtu.writeConfig(same)": [],
+    "ipoe.readConfig": {
+      "inet": {
+        "ports": [
+          "0"
+        ],
+        "vlans": []
+      },
+      "iptv": {
+        "ports": [],
+        "vlans": []
+      },
+      "voip": {
+        "ports": [],
+        "vlans": []
       }
-    ],
-    "ipv6.address.writeConfig(same)": [],
-    "ipv6.address.writeConfig(default)": [
+    },
+    "ipoe.writeConfig(default)": [
       {
         "data": {
-          "ipv6": {
-            "address": []
+          "ipoe": {
+            "inet-port": "",
+            "inet-vlan": "",
+            "iptv-port": "",
+            "iptv-vlan": "",
+            "voip-port": "",
+            "voip-vlan": ""
           },
           "name": "GigabitEthernet1"
         },
@@ -191,9 +172,10 @@
         "path": "interface"
       }
     ],
-    "ipv6.address.getScalarList": [
-      "auto"
-    ],
+    "ipoe.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
     "ipv6.address.deleteAll": [
       {
         "data": {
@@ -207,6 +189,55 @@
         "extractData": false,
         "path": "interface"
       }
+    ],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": {
+                "no": true
+              }
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": {
+                "no": true
+              }
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": true
+                }
+              ]
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
     ],
     "ipv6.address.deleteOne(first)+getScalarList": {
       "queries": [
@@ -263,66 +294,19 @@
         }
       ]
     ],
-    "ipv6.address.deleteAll>writeConfig(original)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": {
-                "no": true
-              }
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+    "ipv6.address.getScalarList": [
+      "auto"
     ],
-    "ipv6.address.deleteAll>writeConfig(default)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": {
-                "no": true
-              }
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      []
-    ],
-    "ipv6.prefix.readConfig": [
+    "ipv6.address.readConfig": [
       {
         "auto": true
       }
     ],
-    "ipv6.prefix.writeConfig(same)": [],
-    "ipv6.prefix.writeConfig(default)": [
+    "ipv6.address.writeConfig(default)": [
       {
         "data": {
           "ipv6": {
-            "prefix": []
+            "address": []
           },
           "name": "GigabitEthernet1"
         },
@@ -330,9 +314,32 @@
         "path": "interface"
       }
     ],
-    "ipv6.prefix.getScalarList": [
-      "auto"
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
     ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.getCurrentAddresses": [],
     "ipv6.prefix.deleteAll": [
       {
         "data": {
@@ -346,6 +353,55 @@
         "extractData": false,
         "path": "interface"
       }
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": {
+                "no": true
+              }
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      []
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": {
+                "no": true
+              }
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": true
+                }
+              ]
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
     ],
     "ipv6.prefix.deleteOne(first)+getScalarList": {
       "queries": [
@@ -402,115 +458,19 @@
         }
       ]
     ],
-    "ipv6.prefix.deleteAll>writeConfig(original)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": {
-                "no": true
-              }
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+    "ipv6.prefix.getScalarList": [
+      "auto"
     ],
-    "ipv6.prefix.deleteAll>writeConfig(default)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": {
-                "no": true
-              }
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      []
-    ],
-    "ipv6.gateway.readConfig": "",
-    "ipv6.gateway.writeConfig(same)": [],
-    "ipv6.gateway.writeConfig(default)": [],
-    "ipv6.dns.readConfig": [],
-    "ipv6.dns.writeConfig(same)": [],
-    "ipv6.dns.writeConfig(default)": [],
-    "ipv6.dns.getScalarList": [],
-    "ipv6.dns.deleteAll": [],
-    "ipv6.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.acceptRemoteDns.readConfig": true,
-    "ipv6.acceptRemoteDns.writeConfig(same)": [],
-    "ipv6.acceptRemoteDns.writeConfig(default)": [],
-    "mac.readConfig": {
-      "address": "",
-      "mode": "DEFAULT"
-    },
-    "mac.writeConfig(same)": [],
-    "mac.writeConfig(default)": [],
-    "ipoe.readConfig": {
-      "inet": {
-        "ports": [
-          "0"
-        ],
-        "vlans": []
-      },
-      "iptv": {
-        "ports": [],
-        "vlans": []
-      },
-      "voip": {
-        "ports": [],
-        "vlans": []
+    "ipv6.prefix.readConfig": [
+      {
+        "auto": true
       }
-    },
-    "ipoe.writeConfig(same)": [],
-    "ipoe.writeConfig(default)": [
+    ],
+    "ipv6.prefix.writeConfig(default)": [
       {
         "data": {
-          "ipoe": {
-            "inet-port": "",
-            "inet-vlan": "",
-            "iptv-port": "",
-            "iptv-vlan": "",
-            "voip-port": "",
-            "voip-vlan": ""
+          "ipv6": {
+            "prefix": []
           },
           "name": "GigabitEthernet1"
         },
@@ -518,15 +478,31 @@
         "path": "interface"
       }
     ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "ipv6.getCurrentAddresses": [],
+    "ipv6.prefix.writeConfig(same)": [],
+    "isPublic": true,
     "isp.getPriority()": 700,
     "isp.global.isAvailable": true,
     "isp.global.isEnabled": true,
+    "isp.global.readConfig": {
+      "isEnabled": true,
+      "order": 0
+    },
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "GigabitEthernet1"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
     "lifecycle.makeDeletionQueries": [
       {
@@ -539,23 +515,48 @@
         "extractData": false,
         "path": "interface"
       }
-    ]
-  },
-  "$static": {
-    "creation.makeQueries": [
+    ],
+    "mac.getCurrentMac()": "02:00:00:00:01:03",
+    "mac.readConfig": {
+      "address": "",
+      "mode": "DEFAULT"
+    },
+    "mac.writeConfig(default)": [],
+    "mac.writeConfig(same)": [],
+    "name": "GigabitEthernet1",
+    "rename": "ISP",
+    "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
-          "inet-port": "0",
-          "inet-vlan": "",
-          "iptv-port": "",
-          "iptv-vlan": "",
-          "name": "",
-          "voip-port": "",
-          "voip-vlan": ""
+          "name": "GigabitEthernet1",
+          "role": [
+            "inet"
+          ]
         },
         "extractData": false,
-        "path": "interface.ipoe"
+        "path": "interface"
       }
-    ]
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "GigabitEthernet",
+    "up.readConfig": true,
+    "up.writeConfig(default)": [
+      {
+        "data": {
+          "name": "GigabitEthernet1",
+          "up": false
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "up.writeConfig(same)": []
   }
 }

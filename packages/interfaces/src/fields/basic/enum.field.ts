@@ -1,12 +1,12 @@
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {NO_COMMAND} from '../../rci';
 
 export class EnumField<Enum> extends BaseField<Enum> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
     public readonly defaultValue: Enum,
     public override writePath: string,
     public override options: Omit<FieldOptions<Enum>, 'defaultValue'> = {},

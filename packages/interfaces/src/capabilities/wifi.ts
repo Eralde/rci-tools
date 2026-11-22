@@ -1,0 +1,85 @@
+import * as _ from 'lodash-es';
+import type {RciQuery} from '@rci-tools/core';
+import {KNOWN_FEATURE} from '../context';
+import {BooleanField, StringField, WrappedStringField} from '../fields';
+import {WIFI_BAND, WIFI_ENCRYPTION, type WifiBand, type WifiEncryption, WifiEncryptionHelper} from '../rci';
+import {Capability} from '../capability';
+import type {InterfaceEntity} from '../entity/interface.entity';
+import type {WifiMasterEntity} from '../entity/wifi';
+import {makeConfigurationQueries} from '../helpers/query.helper';
+
+export interface WepKey {
+  hex: string;
+  id: number;
+  default?: boolean;
+}
+export type WepKeys = Record<number, WepKey>;
+
+export class Wifi extends Capability<'wifi'> {
+  public static readonly key = 'wifi';
+  protected readonly entity: InterfaceEntity;
+  private readonly WEP_KEYS_PATH = 'encryption.key';
+  public readonly ssid: StringField;
+  public readonly psk: WrappedStringField;
+  public readonly wps: BooleanField;
+
+  constructor(entity: InterfaceEntity) {
+    super();
+    this.entity = entity;
+    this.ssid = new StringField(entity, 'ssid');
+    this.psk = new WrappedStringField(entity, 'authentication.wpa-psk', 'psk');
+    this.wps = new BooleanField(entity, 'wps');
+  }
+
+  public band(): WifiBand {
+    const id = String(_.get(this.entity.dto, 'show.id', ''));
+
+    return id.startsWith(this.entity.NDM.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+  }
+
+  public encryption(enterpriseOptionsAvailable: boolean = false): WifiEncryption {
+    return WifiEncryptionHelper.getEncryptionFromConfiguration(this.entity.dto.sc, enterpriseOptionsAvailable);
+  }
+
+  public getEncryptionQueries(encryption: WifiEncryption, passkey: string): RciQuery[] {
+    const encryptionConfiguration = WifiEncryptionHelper.getEncryptionConfiguration({
+      encryptionProtocol: encryption,
+      passkey,
+      defaultKeyIdx: 1,
+      supportsWpa3: this.entity.NDM.hasFeature(KNOWN_FEATURE.WPA3),
+    });
+
+    return makeConfigurationQueries(this.entity.name, encryptionConfiguration);
+  }
+
+  public defaultWepKey(): number {
+    const defaultWepKey = _.find(this.wepKeys(), 'default');
+
+    return _.get(defaultWepKey, 'id', 1);
+  }
+
+  public wepKeys(): WepKeys {
+    return _.keyBy(_.get(this.entity.dto.sc, this.WEP_KEYS_PATH, []), 'id');
+  }
+
+  public passkeyToShow(): string {
+    switch (this.encryption()) {
+      case WIFI_ENCRYPTION.WEP:
+        return _.get(this.wepKeys(), [this.defaultWepKey(), 'hex'], '');
+      case WIFI_ENCRYPTION.WPA:
+      case WIFI_ENCRYPTION.WPA2:
+      case WIFI_ENCRYPTION.WPA3:
+      case WIFI_ENCRYPTION.WPA_WPA2:
+      case WIFI_ENCRYPTION.WPA2_WPA3:
+        return this.psk.readConfig();
+      case WIFI_ENCRYPTION.NONE:
+      case WIFI_ENCRYPTION.OWE:
+      default:
+        return '';
+    }
+  }
+
+  public getMasterEntity(): WifiMasterEntity {
+    return this.entity.collection.find((item) => this.entity.name.startsWith(`${item.name}/`)) as WifiMasterEntity;
+  }
+}

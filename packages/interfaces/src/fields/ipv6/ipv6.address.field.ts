@@ -1,13 +1,13 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {ObjectListField} from '../list/object.list.field';
 import {AUTO_KEYWORD, AUTO_MODE_IS_DISABLED, EMPTY_IPV6_WITH_AUTO_LIST} from './ipv6.constants';
 import {type Ipv6AddressValue} from '../../rci';
 
 export class Ipv6AddressField extends ObjectListField<Ipv6AddressValue> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
   ) {
     super(
       entity,

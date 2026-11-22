@@ -1,14 +1,14 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {BaseField} from '../_base.field';
 import {IP_REMOTE, IP_REMOTE_ADDRESS} from './ip.constants';
 import {IP_MASK_SINGLE, NO_COMMAND} from '../../rci';
 
 export class IpRemoteField extends BaseField<string> {
   constructor(
-    protected override entity: BaseTrait,
+    protected override entity: EntityCore,
   ) {
     super(entity, IP_REMOTE);
   }

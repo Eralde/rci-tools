@@ -1,7 +1,7 @@
 import type {RciQuery} from '@rci-tools/core';
 import type {InterfaceEntityType} from '../entity-model.types';
 import {makeConfigurationQueries} from '../helpers/query.helper';
-import type {BaseTrait} from '../traits';
+import type {EntityCore} from '../entity-core';
 import {BaseField} from './_base.field';
 
 /**
@@ -26,7 +26,7 @@ import {BaseField} from './_base.field';
  */
 export class ViaField extends BaseField<string> {
   constructor(
-    protected override entity: BaseTrait,
+    protected override entity: EntityCore,
     public override writePath: string = 'connect',
   ) {
     super(entity, writePath, {readPath: `sc.${writePath}.via`});

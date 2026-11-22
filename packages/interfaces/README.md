@@ -1,0 +1,143 @@
+# `@rci-tools/interfaces`
+
+TypeScript model for network interfaces returned by the Keenetic / Netcraze REST Core Interface. It turns device
+responses into typed entity objects with fields, status, and capability objects.
+
+## Entity model
+
+Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` live on
+`InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity where they are specific to
+that entity, such as `vlan.description` or `vlan.mac`.
+
+Shared behavior lives on capabilities stored under their key:
+
+| Capability | Entity property | Examples |
+| --- | --- | --- |
+| `Ipv4` | `ip` | `address`, `mtu`, `dns`, `gateway` |
+| `Isp` | `isp` | `global`, `getPriority()`, `isDefaultGateway()` |
+| `Igmp` | `igmp` | `upstream`, `downstream` |
+| `Ipv6` | `ipv6` | `address`, `prefix`, `dns` |
+| `Roles` | `roles` | `hasRole()`, `getRoles()` |
+| `Wifi` | `wifi` | `ssid`, encryption settings |
+| `Mobile` | `mobile` | APN, connection and modem information |
+| `DslLink` | `dsl` | related DSL / IPVC operations |
+| `Include` | `include` | included entities and queries |
+| `Deletable` / `Creatable` | `lifecycle` | creation and deletion queries |
+
+Not every entity has every capability. Use `has()` before accessing an optional capability.
+
+## Checking and using capabilities
+
+`has()` narrows an entity to the capability-bearing type. `With<>` names that narrowed type. `get()` returns the
+capability or `undefined`; `instanceof` checks concrete entity and capability subclasses.
+
+```typescript
+import {has, Ipv4, Mobile, SimMobile, type InterfaceEntity, type With} from '@rci-tools/interfaces';
+
+type Ipv4Entity = With<typeof Ipv4>;
+
+export const getIpv4Address = (entity: InterfaceEntity): string | undefined => {
+  if (!has(entity, Ipv4)) {
+    return undefined;
+  }
+
+  return entity.ip.address.readConfig().address;
+};
+
+export const getIpv4Entities = (entities: InterfaceEntity[]): Ipv4Entity[] => {
+  return entities.filter((entity) => has(entity, Ipv4));
+};
+
+export const getCapability = (entity: InterfaceEntity): Ipv4 | undefined => {
+  return entity.get(Ipv4);
+};
+
+export const isSimMobile = (entity: InterfaceEntity): boolean => {
+  return has(entity, Mobile) && entity.mobile instanceof SimMobile;
+};
+```
+
+Use `instanceof` with an entity class when behavior depends on its concrete type, for example
+`entity instanceof VlanEntity`.
+
+## Creation and deletion
+
+Entities that support manual creation or deletion expose lifecycle queries through `lifecycle`:
+
+```typescript
+const createQueries = vlan.lifecycle.makeCreationQueries();
+const deleteQueries = vlan.lifecycle.makeDeletionQueries();
+```
+
+Entities created through an interlayer expose a static `creation` helper. Its `makeQueries()` method accepts the
+configuration model for that interlayer:
+
+```typescript
+const ipoeQueries = IpoeEntity.creation.makeQueries(ipoeConfig);
+const ipvcQueries = IpvcEntity.creation.makeQueries({config: ipvcConfig, parent: dslEntity});
+const segmentQueries = SegmentEntity.creation.makeQueries(segmentConfig);
+```
+
+The entity's `lifecycle` capability is absent when that entity cannot be created or deleted through these operations.
+
+## Requirements and availability
+
+Fields can declare `requires` conditions using `feature()`, `component()`, `custom()`, or `unavailable()`. All listed
+requirements must pass. `field.isAvailable()` reports the current result; `writeConfig()` and field helpers that build
+queries return no write queries when the field is unavailable. `isp.global.isAvailable()` can be used to check whether
+the global IP setting is available for an entity.
+
+```typescript
+import {StringField, feature} from '@rci-tools/interfaces';
+
+const hostname = new StringField(entity, 'hostname', {requires: [feature('hostname')]});
+if (hostname.isAvailable()) {
+  hostname.writeConfig('router');
+}
+```
+
+## Extending entities
+
+The initialization rules in this section apply to consumer subclasses too. The package uses
+`useDefineForClassFields: true`; a consumer's TypeScript configuration controls that setting for its own classes.
+
+- Do not use parameter properties in entity constructors. Declare fields on the class and initialize them there.
+- `InterfaceEntity` assigns its own state in its constructor. Initialize subclass state in field initializers; keep
+  subclass constructors for registering status processors.
+- Field initializers run in declaration order. They can read initialized base fields and earlier initialized fields on
+  the same class.
+- A capability or field constructor must not read other entity fields implicitly. Pass dependencies in its arguments,
+  after those dependencies have been initialized; for example, construct `Isp` with `{ip: this.ip}`.
+
+Use `KeyMismatches` and `AssertNever` to verify that each capability is stored under its declared key in your entity
+union:
+
+```typescript
+import type {AssertNever, InterfaceEntityType, KeyMismatches} from '@rci-tools/interfaces';
+
+type AppEntityType = InterfaceEntityType | AppVlanEntity;
+export type AppEntityKeysCheck = AssertNever<KeyMismatches<AppEntityType>>;
+```
+
+The check reports a type error if a capability is placed under a different property name.
+
+## Implementing `isIsp()` in an application
+
+The package does not export `isIsp()`. An application can implement its own rule using capabilities, roles, and entity
+classes:
+
+```typescript
+import {has, IpoeEntity, Isp, NDM_NETWORK_ROLE, type InterfaceEntity} from '@rci-tools/interfaces';
+
+export const isIsp = (entity: InterfaceEntity): boolean => {
+  if (!has(entity, Isp)) {
+    return false;
+  }
+
+  if (entity instanceof IpoeEntity) {
+    return true;
+  }
+
+  return entity.roles.hasRole(NDM_NETWORK_ROLE.INET) || entity.isp.global.isEnabled;
+};
+```

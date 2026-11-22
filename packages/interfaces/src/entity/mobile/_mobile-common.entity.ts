@@ -1,60 +1,27 @@
-import {Mixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
-import {
-  BaseTrait,
-  CreateDeleteTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  MobileTrait,
-  RolesTrait,
-} from '../../traits';
-import type {DelayedInitActions, EntityDto} from '../../entity-model.types';
+import {Igmp} from '../../capabilities/igmp';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Isp} from '../../capabilities/isp';
+import {Creatable} from '../../capabilities/lifecycle';
+import {Mobile} from '../../capabilities/mobile';
+import {Roles} from '../../capabilities/roles';
+import type {EntityDto} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import {MobileProcessor, UsbProcessor} from '../../entity-status';
+import {InterfaceEntity} from '../interface.entity';
 
-// dprint-ignore
-export interface MobileCommonEntity extends
-  BaseTrait,
-  CreateDeleteTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  MobileTrait,
-  RolesTrait
-{
-  getWebAddress(): string;
-}
+export abstract class MobileCommonEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly mobile = this.use(new Mobile(this));
 
-const MobileCommonEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    CreateDeleteTrait,
-    IgmpTrait,
-    IpDnsTrait,
-    IpMtuTrait,
-  ),
-  Mixin(
-    IpTrait,
-    MobileTrait,
-    RolesTrait,
-  ),
-);
-
-export abstract class MobileCommonEntity extends MobileCommonEntityMixin implements MobileCommonEntity {
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(MobileProcessor);
-      statusProcessor.plugProcessor(UsbProcessor);
-    });
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(MobileProcessor);
+    this.plugProcessor(UsbProcessor);
   }
 
   public getWebAddress(): string {

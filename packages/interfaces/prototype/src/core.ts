@@ -2,11 +2,13 @@
 import type {EntityDto} from '@old';
 import {StringField} from './fields';
 
+declare const capabilityKey: unique symbol;
+
 export type { EntityDto };
 
 export abstract class Capability<K extends string = string> {
   // Type-only key; each concrete capability declares matching static key.
-  public declare readonly __key: K;
+  public declare readonly [capabilityKey]: K;
 
   // Status processor contributed by the capability (a name in this prototype)
   public readonly processor?: string;

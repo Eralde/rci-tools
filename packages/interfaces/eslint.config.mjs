@@ -100,7 +100,6 @@ const TS_RULES = {
   ],
   '@typescript-eslint/no-deprecated': WARN,
   '@typescript-eslint/no-empty-function': OFF,
-  // traits and entities declare `interface X extends Y {}` + `class X extends Y implements X` (ts-mixer)
   '@typescript-eslint/no-empty-object-type': [ERROR, {allowInterfaces: 'with-single-extends'}],
   '@typescript-eslint/no-explicit-any': OFF,
   '@typescript-eslint/no-inferrable-types': OFF,
@@ -108,7 +107,6 @@ const TS_RULES = {
   '@typescript-eslint/no-redundant-type-constituents': OFF, // incorrectly handles `<some_type> | null`
   '@typescript-eslint/no-shadow': ERROR,
   '@typescript-eslint/no-unsafe-assignment': OFF,
-  '@typescript-eslint/no-unsafe-declaration-merging': OFF, // same ts-mixer pattern
   '@typescript-eslint/no-unused-vars': [
     ERROR,
     {
@@ -156,6 +154,12 @@ export default defineConfig(
     rules: {
       ...JS_RULES,
       ...TS_RULES,
+    },
+  },
+  {
+    files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts'],
+    rules: {
+      '@typescript-eslint/parameter-properties': [ERROR, {prefer: 'class-property'}],
     },
   },
 );

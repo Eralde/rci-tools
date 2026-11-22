@@ -1,66 +1,41 @@
-import {Mixin, hasMixin} from 'ts-mixer';
+import {Igmp} from '../../capabilities/igmp';
+import {DslLink} from '../../capabilities/dsl-link';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Ipv6} from '../../capabilities/ipv6';
+import {Isp} from '../../capabilities/isp';
+import {Creatable} from '../../capabilities/lifecycle';
+import {Roles} from '../../capabilities/roles';
 import {
-  BaseTrait,
-  CreateDeleteTrait,
-  DslTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait,
-} from '../../traits';
-import {type EntityLabelData, type InterfaceEntityType, NDM_INTERFACE_TYPE} from '../../entity-model.types';
+  type EntityDto,
+  type EntityLabelData,
+  type InterfaceEntityType,
+  NDM_INTERFACE_TYPE,
+} from '../../entity-model.types';
+import type {ModelContext} from '../../context';
+import {MacAddressField} from '../../fields';
+import {InterfaceEntity} from '../interface.entity';
+import {getIpvcRoleLabelData} from '../role-label';
 
-// dprint-ignore
-export interface PvcEntity extends
-  BaseTrait,
-  CreateDeleteTrait,
-  DslTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait
-{
-}
-
-const PvcEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    CreateDeleteTrait,
-    DslTrait,
-    IgmpTrait,
-    IpDnsTrait,
-  ),
-  Mixin(
-    IpMtuTrait,
-    IpTrait,
-    Ipv6Trait,
-    MacTrait,
-  ),
-  Mixin(
-    RoleLabelTrait,
-    RolesTrait,
-  ),
-);
-
-export class PvcEntity extends PvcEntityMixin implements PvcEntity {
+export class PvcEntity extends InterfaceEntity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Pvc;
+  public readonly dsl = this.use(new DslLink(this, {ipvc: null}));
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly ipv6 = this.use(new Ipv6(this));
+  public readonly mac = new MacAddressField(this);
+
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+  }
 
   public override getLabelData(): EntityLabelData {
-    // this entity is not the "inet" ipvc, otherwise it would be an instance of IpvcEntity
-    const inetIpvcEntity = this.getInetIpvc();
-
-    return this.getIpvcRoleLabelData(inetIpvcEntity || null);
+    return getIpvcRoleLabelData(this, this.dsl.getInetIpvc());
   }
 }
 
-export const isPvcEntity = (entity: InterfaceEntityType | BaseTrait): entity is PvcEntity => {
-  return hasMixin(entity, PvcEntityMixin);
+export const isPvcEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is PvcEntity => {
+  return entity instanceof PvcEntity;
 };

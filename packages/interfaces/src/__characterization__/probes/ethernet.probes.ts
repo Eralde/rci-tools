@@ -6,7 +6,9 @@ import {XGigabitEthernetEntity} from '../../entity/ethernet/x-gigabit-ethernet.e
 import {PortEntity} from '../../entity/port.entity';
 import {SegmentEntity} from '../../entity/segment/segment.entity';
 import {CommonEntity} from '../../entity/common.entity';
-import {buildScenario, type ClassProbe, type ClassProbes} from '../harness';
+import type {InterfaceEntityType} from '../../entity-model.types';
+import type {ClassProbe, ClassProbes} from '../harness';
+import {lifecycleCreationProbe} from './creation.probes';
 import {baseEntityProbes} from './base.probes';
 
 const IPOE_CONFIG = {
@@ -22,31 +24,27 @@ const SEGMENT_CONFIG = {
   include: [],
 };
 
-const creationProbe = (ctor: typeof BridgeEntity | typeof VlanEntity, parentName?: string): ClassProbe => {
-  return (ctx) => {
-    const parent = parentName ? ctx.collection.find((entity) => entity.name === parentName) : undefined;
-    const options = parent ? {parent} : undefined;
-    const draft = ctx.model.createEntity(ctx.collection, ctor, options);
-
-    return {name: draft.name, queries: draft.makeInsertionQueries()};
-  };
-};
-
 function staticProbes(ctor: ClassProbes['ctor']): Record<string, ClassProbe> | undefined {
   if (ctor === BridgeEntity) {
-    return {'lifecycle.makeCreationQueries': creationProbe(BridgeEntity)};
+    return {'lifecycle.makeCreationQueries': lifecycleCreationProbe(BridgeEntity)};
   }
 
   if (ctor === VlanEntity) {
-    return {'lifecycle.makeCreationQueries': creationProbe(VlanEntity, 'GigabitEthernet0')};
+    return {
+      'lifecycle.makeCreationQueries': lifecycleCreationProbe(VlanEntity, (ctx) => {
+        const parent = ctx.collection.find((entity) => entity.name === 'GigabitEthernet0');
+
+        return parent ? {parent} : undefined;
+      }),
+    };
   }
 
   if (ctor === IpoeEntity) {
-    return {'creation.makeQueries': () => IpoeEntity.makeInsertionQueries(IPOE_CONFIG)};
+    return {'creation.makeQueries': () => IpoeEntity.creation.makeQueries(IPOE_CONFIG)};
   }
 
   if (ctor === SegmentEntity) {
-    return {'creation.makeQueries': () => SegmentEntity.makeInsertionQueries(SEGMENT_CONFIG)};
+    return {'creation.makeQueries': () => SegmentEntity.creation.makeQueries(SEGMENT_CONFIG)};
   }
 
   return undefined;
@@ -64,18 +62,10 @@ const CLASS_ORDER = [
 ];
 
 export function createEthernetProbes(): ClassProbes[] {
-  const sampleCollection = buildScenario('ethernet');
-
-  return CLASS_ORDER.flatMap((ctor) => {
-    const sample = sampleCollection.find((entity) => entity.constructor === ctor);
-
-    if (!sample) {
-      return [];
-    }
-
+  return CLASS_ORDER.map((ctor) => {
     const classProbes: ClassProbes = {
       ctor,
-      entity: baseEntityProbes(sample),
+      entity: (entity) => baseEntityProbes(entity as InterfaceEntityType),
     };
     const statics = staticProbes(ctor);
 
@@ -83,6 +73,6 @@ export function createEthernetProbes(): ClassProbes[] {
       classProbes.static = statics;
     }
 
-    return [classProbes];
+    return classProbes;
   });
 }

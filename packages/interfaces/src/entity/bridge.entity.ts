@@ -1,71 +1,43 @@
-import {Mixin, hasMixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
-import {
-  BaseTrait,
-  CreateDeleteTrait,
-  IgmpTrait,
-  IncludeTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait,
-} from '../traits';
-import {PVC_SUFFIX, VLAN_SUFFIX} from '../entity-model.constants';
+import {Igmp} from '../capabilities/igmp';
+import {Include} from '../capabilities/include';
+import {Ipv4} from '../capabilities/ipv4';
+import {Ipv6} from '../capabilities/ipv6';
+import {Isp} from '../capabilities/isp';
+import {Creatable} from '../capabilities/lifecycle';
+import {Roles} from '../capabilities/roles';
 import {
   type DslPvc,
+  type EntityDto,
   type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
   type NdmRciIpvcListItem,
 } from '../entity-model.types';
-import {type DslEntity, type IpvcEntity, getIpvcTypeInfo} from './dsl';
+import type {ModelContext} from '../context';
+import {MacAddressField} from '../fields';
+import {PVC_SUFFIX, VLAN_SUFFIX} from '../entity-model.constants';
 import {NDM_NETWORK_ROLE} from '../rci';
+import {InterfaceEntity} from './interface.entity';
+import {getIpoeRoleLabelData} from './role-label';
+import {DslEntity} from './dsl/dsl.entity';
+import {IpvcEntity, getIpvcTypeInfo} from './dsl/ipvc.entity';
 
-// dprint-ignore
-export interface BridgeEntity extends
-  BaseTrait,
-  CreateDeleteTrait,
-  IgmpTrait,
-  IncludeTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RoleLabelTrait,
-  RolesTrait {
-  getRelatedIpvcItems(): NdmRciIpvcListItem[];
-  getRelatedIpvcEntities(): Array<DslEntity | IpvcEntity>;
-  isDslBridge(): boolean;
-}
-
-export const BridgeEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    CreateDeleteTrait,
-    IgmpTrait,
-    IncludeTrait,
-  ),
-  Mixin(
-    IncludeTrait,
-    IpDnsTrait,
-    IpMtuTrait,
-    IpTrait,
-    Ipv6Trait,
-  ),
-  Mixin(
-    MacTrait,
-    RoleLabelTrait,
-    RolesTrait,
-  ),
-);
-
-export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
+export class BridgeEntity extends InterfaceEntity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Bridge;
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly ipv6 = this.use(new Ipv6(this));
+  public readonly include = this.use(new Include(this));
+  public readonly mac = new MacAddressField(this);
+
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+  }
 
   public getRelatedIpvcItems(): NdmRciIpvcListItem[] {
     return _.filter(this.dto.allIpvc, (item) => _.get(item, 'bridge', '') === this.name);
@@ -73,10 +45,8 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
 
   public getRelatedIpvcEntities(): Array<DslEntity | IpvcEntity> {
     return this.getRelatedIpvcItems()
-      .map((ipvc) => {
-        return this.collection.find((item) => item.name === ipvc.id) as DslEntity | IpvcEntity;
-      })
-      .filter(Boolean);
+      .map((ipvc) => this.collection.find((item) => item.name === ipvc.id))
+      .filter((item): item is DslEntity | IpvcEntity => item instanceof DslEntity || item instanceof IpvcEntity);
   }
 
   public isDslBridge(): boolean {
@@ -84,21 +54,20 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
   }
 
   public override getLabelData(): EntityLabelData {
-    if (!this.hasAnyRole()) {
+    if (!this.roles.hasAnyRole()) {
       return super.getLabelData();
     }
 
     const relatedIpvcItems = this.getRelatedIpvcItems();
 
-    // Non-DSL bridge
     if (relatedIpvcItems.length === 0) {
-      return this.getIpoeRoleLabelData();
+      return getIpoeRoleLabelData(this);
     }
 
     const parentDslId = this.NDM.getParentDslInterface();
-    const _parentDslEntity = this._collection.find((_entity) => _entity.name === parentDslId); // should exist
+    const parentDslEntity = this.collection.find((entity) => entity.name === parentDslId);
 
-    if (!_parentDslEntity) {
+    if (!(parentDslEntity instanceof DslEntity)) {
       this.NDM.logger.error(
         `BridgeEntity.getLabelData: failed to get "parent" DSL interface for a DSL-related bridge [${this.name}]`,
         `Related ipvcs: ${relatedIpvcItems.map((item) => item.id).join(', ')}`,
@@ -107,30 +76,22 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
       return super.getLabelData();
     }
 
-    const parentDslEntity = _parentDslEntity as DslEntity;
-    const labelData = this.description.readConfig()
-      ? super.getLabelData()
-      : parentDslEntity.getLabelData();
+    const labelData = this.description.readConfig() ? super.getLabelData() : parentDslEntity.getLabelData();
+    const includedEntities = this.include.getIncludedEntities();
 
-    const includedEntities = this.getIncludedEntities();
-
-    // VDSL w/o inet VLAN
-    if (includedEntities.some((_entity) => _entity.name === parentDslId)) {
+    if (includedEntities.some((entity) => entity.name === parentDslId)) {
       labelData.suffixData = {
         dslOpmode: parentDslEntity.getCurrentOpmode(),
-        role: this.getRoles()[0],
+        role: this.roles.getRoles()[0],
       };
 
       return labelData;
     }
 
-    const vlanList: Array<string> = [];
+    const vlanList: string[] = [];
     const pvcList: DslPvc[] = [];
 
-    // Iterate through DSL-related interfaces and collect VLAN IDs & VPI/VCI pairs
     includedEntities.forEach((entity) => {
-      // We can't be sure that `entity` is an IpvcEntity instance (not a VlanEntity/PvcEntity instance),
-      // so we'll read VPI/VCI from the `show interface`
       if (entity.name.includes(PVC_SUFFIX) && !entity.name.includes(VLAN_SUFFIX)) {
         const vpi = _.get(entity.dto, 'show.vpi', '');
         const vci = _.get(entity.dto, 'show.vci', '');
@@ -142,16 +103,14 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
       }
 
       if (entity.name.includes(VLAN_SUFFIX)) {
-        const vlan = String(entity.name.split(VLAN_SUFFIX)[1]);
-
-        vlanList.push(vlan);
+        vlanList.push(String(entity.name.split(VLAN_SUFFIX)[1]));
       }
     });
 
     labelData.suffixData = {
-      vlanList: _.uniq(vlanList), // duplicate VLAN ID can occur if this bridge includes both Dsl0/VlanX & Dsl0/Pvc0/VlanX
+      vlanList: _.uniq(vlanList),
       pvcList,
-      role: this.getRoles()[0],
+      role: this.roles.getRoles()[0],
     };
 
     return labelData;
@@ -160,20 +119,14 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
   public override getTypeInfo(): EntityTypeInfo {
     const relatedIpvcList = this.getRelatedIpvcItems();
 
-    if (relatedIpvcList.length === 0) {
+    if (relatedIpvcList.length === 0 || relatedIpvcList[0]?.role !== NDM_NETWORK_ROLE.INET) {
       return super.getTypeInfo();
     }
 
-    // IPTV or VoIP bridge
-    if (relatedIpvcList[0]?.role !== NDM_NETWORK_ROLE.INET) {
-      return super.getTypeInfo();
-    }
-
-    // "inet" ipvc bridge
     return getIpvcTypeInfo(this);
   }
 }
 
-export const isBridgeEntity = (entity: InterfaceEntityType | BaseTrait): entity is BridgeEntity => {
-  return hasMixin(entity, BridgeEntityMixin);
+export const isBridgeEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is BridgeEntity => {
+  return entity instanceof BridgeEntity;
 };

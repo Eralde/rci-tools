@@ -5,8 +5,7 @@
     "baseUrl": ".",
     "moduleResolution": "bundler",
     "module": "esnext",
-    // ts-mixer traits rely on [[Set]] semantics for class fields (as in the original codebase)
-    "useDefineForClassFields": false,
+    "useDefineForClassFields": true,
     "paths": {
       "@rci-tools/core": ["../core/src"]
     }

@@ -1,5 +1,12 @@
 import type {InterfaceEntityType} from '../../entity-model.types';
 import type {EntityProbe} from '../harness';
+import {Deletable} from '../../capabilities/lifecycle';
+import {Include} from '../../capabilities/include';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Ipv6} from '../../capabilities/ipv6';
+import {Isp} from '../../capabilities/isp';
+import {has} from '../../capability';
+import type {InterfaceEntity} from '../../entity/interface.entity';
 import {fieldProbes} from '../paths';
 
 function property(entity: unknown, name: string): unknown {
@@ -34,61 +41,57 @@ function methodProbes(): Record<string, EntityProbe> {
     'getLabelData': (entity) => invoke(entity, 'getLabelData'),
     'getTypeInfo': (entity) => invoke(entity, 'getTypeInfo'),
     'getStatus': (entity) => invoke(entity, 'getStatus', false),
-    'roles.getRoles': (entity) => invoke(entity, 'getRoles'),
-    'roles.hasAnyRole': (entity) => invoke(entity, 'hasAnyRole'),
-    'roles.hasRole(inet)': (entity) => invoke(entity, 'hasRole', 'inet'),
-    'roles.hasRoleOwner': (entity) => invoke(entity, 'hasRoleOwner'),
-    'roles.getRoleOwner': (entity) => invoke(entity, 'getRoleOwner'),
-    'roles.getChangeRoleQuery([inet])': (entity) => invoke(entity, 'getChangeRoleQuery', ['inet']),
+    'roles.getRoles': (entity) => invoke(property(entity, 'roles'), 'getRoles'),
+    'roles.hasAnyRole': (entity) => invoke(property(entity, 'roles'), 'hasAnyRole'),
+    'roles.hasRole(inet)': (entity) => invoke(property(entity, 'roles'), 'hasRole', 'inet'),
+    'roles.hasRoleOwner': (entity) => invoke(property(entity, 'roles'), 'hasRoleOwner'),
+    'roles.getRoleOwner': (entity) => invoke(property(entity, 'roles'), 'getRoleOwner'),
+    'roles.getChangeRoleQuery([inet])': (entity) => invoke(property(entity, 'roles'), 'getChangeRoleQuery', ['inet']),
   };
 }
 
-function optionalMethodProbes(sample: object): Record<string, EntityProbe> {
+function optionalMethodProbes(sample: InterfaceEntity): Record<string, EntityProbe> {
   const probes: Record<string, EntityProbe> = {};
-  const hasIsp = ['BridgeEntity', 'GigabitEthernetEntity', 'IpoeEntity', 'VlanEntity', 'XGigabitEthernetEntity']
-    .includes(sample.constructor.name);
 
-  if (typeof property(sample, 'getCurrentAddress') === 'function') {
-    probes['ip.hasConflictWith'] = (entity) => invoke(entity, 'hasConflictWith');
-    probes['ip.getSubnetString'] = (entity) => invoke(entity, 'getSubnetString');
-    probes['ip.getSubnetSize'] = (entity) => invoke(entity, 'getSubnetSize');
-    probes['ip.getCurrentAddress'] = (entity) => invoke(entity, 'getCurrentAddress');
-    probes['ip.getCurrentMask'] = (entity) => invoke(entity, 'getCurrentMask');
+  if (has(sample, Ipv4)) {
+    probes['ip.hasConflictWith'] = (entity) => invoke(property(entity, 'ip'), 'hasConflictWith');
+    probes['ip.getSubnetString'] = (entity) => invoke(property(entity, 'ip'), 'getSubnetString');
+    probes['ip.getSubnetSize'] = (entity) => invoke(property(entity, 'ip'), 'getSubnetSize');
+    probes['ip.getCurrentAddress'] = (entity) => invoke(property(entity, 'ip'), 'getCurrentAddress');
+    probes['ip.getCurrentMask'] = (entity) => invoke(property(entity, 'ip'), 'getCurrentMask');
   }
 
-  if (typeof property(sample, 'getCurrentIpv6Addresses') === 'function') {
-    probes['ipv6.getCurrentAddresses'] = (entity) => invoke(entity, 'getCurrentIpv6Addresses');
+  if (has(sample, Ipv6)) {
+    probes['ipv6.getCurrentAddresses'] = (entity) => invoke(property(entity, 'ipv6'), 'getCurrentAddresses');
   }
 
-  if (typeof property(sample, 'getIncludedEntities') === 'function') {
-    probes['include.getIncludedEntities'] = (entity) => invoke(entity, 'getIncludedEntities');
+  if (has(sample, Include)) {
+    probes['include.getIncludedEntities'] = (entity) => invoke(property(entity, 'include'), 'getIncludedEntities');
     probes['include.getIncludeQueries(<first Port>)'] = (entity, ctx) => {
       const firstPort = ctx.collection.find((candidate) => candidate.type === 'Port');
 
-      return invoke(entity, 'getIncludeQueries', firstPort?.name ?? '');
+      return invoke(property(entity, 'include'), 'getIncludeQueries', firstPort?.name ?? '');
     };
     probes['include.getExcludeQueries(<first Port>)'] = (entity, ctx) => {
       const firstPort = ctx.collection.find((candidate) => candidate.type === 'Port');
 
-      return invoke(entity, 'getExcludeQueries', firstPort?.name ?? '');
+      return invoke(property(entity, 'include'), 'getExcludeQueries', firstPort?.name ?? '');
     };
   }
 
-  if (hasIsp && typeof property(sample, 'getPriority') === 'function') {
-    probes['isp.getPriority()'] = (entity) => invoke(entity, 'getPriority');
+  if (has(sample, Isp)) {
+    probes['isp.getPriority()'] = (entity) => invoke(property(entity, 'isp'), 'getPriority');
+    probes['isp.global.isAvailable'] = (entity) => invoke(property(property(entity, 'isp'), 'global'), 'isAvailable');
+    probes['isp.global.isEnabled'] = (entity) => property(property(property(entity, 'isp'), 'global'), 'isEnabled');
+    probes['isp.isDefaultGateway'] = (entity) => invoke(property(entity, 'isp'), 'isDefaultGateway');
   }
 
-  if (hasIsp && typeof property(sample, 'canBeGlobal') === 'function') {
-    probes['isp.global.isAvailable'] = (entity) => invoke(entity, 'canBeGlobal');
-    probes['isp.global.isEnabled'] = (entity) => invoke(entity, 'isGlobal');
+  if (typeof property(property(sample, 'mac'), 'getCurrentMac') === 'function') {
+    probes['mac.getCurrentMac()'] = (entity) => invoke(property(entity, 'mac'), 'getCurrentMac');
   }
 
-  if (hasIsp && typeof property(sample, 'isDefaultGateway') === 'function') {
-    probes['isp.isDefaultGateway'] = (entity) => invoke(entity, 'isDefaultGateway');
-  }
-
-  if (typeof property(sample, 'makeDeletionQueries') === 'function') {
-    probes['lifecycle.makeDeletionQueries'] = (entity) => invoke(entity, 'makeDeletionQueries');
+  if (has(sample, Deletable)) {
+    probes['lifecycle.makeDeletionQueries'] = (entity) => invoke(property(entity, 'lifecycle'), 'makeDeletionQueries');
   }
 
   if (typeof property(property(sample, 'iseg'), 'getCurrentVlanId') === 'function') {
@@ -104,6 +107,6 @@ export function baseEntityProbes(sample: InterfaceEntityType): Record<string, En
   return {
     ...methodProbes(),
     ...fieldProbes(sample),
-    ...optionalMethodProbes(sample),
+    ...optionalMethodProbes(sample as InterfaceEntity),
   };
 }

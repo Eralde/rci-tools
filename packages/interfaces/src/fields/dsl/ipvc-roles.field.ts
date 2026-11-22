@@ -1,10 +1,10 @@
 import * as _ from 'lodash-es';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {type NdmNetworkRole} from '../../rci';
 
 export class IpvcRolesField {
   constructor(
-    public entity: BaseTrait,
+    public entity: EntityCore,
   ) {
   }
 

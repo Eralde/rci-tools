@@ -9,7 +9,7 @@ import {SegmentEntity} from '../entity/segment';
 import {L2tpEntity, PppoeEntity, PptpEntity} from '../entity/tunnel';
 import {AccessPointEntity, WifiMasterEntity, WifiStationEntity} from '../entity/wifi';
 
-export const CONCRETE_CLASSES: Array<abstract new (...args: any[]) => object> = [
+export const CONCRETE_CLASSES: Array<abstract new(...args: any[]) => object> = [
   DslEntity,
   IpvcEntity,
   PvcEntity,

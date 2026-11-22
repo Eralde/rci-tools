@@ -1,14 +1,20 @@
 {
   "WifiMaster0/WifiStation0": {
-    "name": "WifiMaster0/WifiStation0",
-    "type": "WifiStation",
-    "rename": "",
+    "backhaul.readConfig": false,
+    "backhaul.writeConfig(default)": [],
+    "backhaul.writeConfig(same)": [],
+    "bssid.readConfig": "",
+    "bssid.writeConfig(default)": [],
+    "bssid.writeConfig(same)": [],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getBand()": "2",
+    "getConnectedIp46Child": null,
+    "getCurrentSsid()": "",
     "getGroup": "",
     "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": true,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "l10nData": {
         "band": {
@@ -21,6 +27,11 @@
       },
       "typeLabel": "interface-translation.WISP"
     },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
     "getTypeInfo": {
       "l10nData": {
         "band": {
@@ -31,16 +42,318 @@
         "WifiStation"
       ]
     },
-    "getStatus": {
-      "kind": "unknown",
-      "status": "UNKNOWN",
-      "type": "INFO"
+    "getUptime": 0,
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(default)": [],
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.upstream.writeConfig(same)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
     },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "1500",
+    "ip.mtu.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "mtu": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.mtu.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
+    "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": []
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteOne(first)+getScalarList": {
+      "queries": [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      "rest": []
+    },
+    "ipv6.address.deleteOne(first)>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.readConfig": [
+      {
+        "auto": false
+      }
+    ],
+    "ipv6.address.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "address": []
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.getCurrentAddresses": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
+      [],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": []
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteOne(first)+getScalarList": {
+      "queries": [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      "rest": []
+    },
+    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false
+                }
+              ]
+            },
+            "name": "WifiMaster0/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.readConfig": [
+      {
+        "auto": false
+      }
+    ],
+    "ipv6.prefix.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "prefix": []
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ipv6.prefix.writeConfig(same)": [],
+    "isPublic": true,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": true,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
+    "mac.getCurrentMac()": "02:00:00:00:01:18",
+    "mac.readConfig": {
+      "address": "",
+      "mode": "DEFAULT"
+    },
+    "mac.writeConfig(default)": [],
+    "mac.writeConfig(same)": [],
+    "name": "WifiMaster0/WifiStation0",
+    "rename": "",
     "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
@@ -53,341 +366,21 @@
         "path": "interface"
       }
     ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
     "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
     "schedule.writeConfig(default)": [],
-    "igmp.upstream.readConfig": false,
-    "igmp.upstream.writeConfig(same)": [],
-    "igmp.upstream.writeConfig(default)": [],
-    "igmp.downstream.readConfig": false,
-    "igmp.downstream.writeConfig(same)": [],
-    "igmp.downstream.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
-    "ip.dns.deleteAll": [],
-    "ip.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ip.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "1500",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "mtu": {
-              "no": true
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "ipv6.address.readConfig": [
-      {
-        "auto": false
-      }
-    ],
-    "ipv6.address.writeConfig(same)": [],
-    "ipv6.address.writeConfig(default)": [
-      {
-        "data": {
-          "ipv6": {
-            "address": []
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ipv6.address.getScalarList": [],
-    "ipv6.address.deleteAll": [],
-    "ipv6.address.deleteOne(first)+getScalarList": {
-      "queries": [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false,
-                  "no": true
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      "rest": []
-    },
-    "ipv6.address.deleteOne(first)>writeConfig(original)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false,
-                  "no": true
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
-    ],
-    "ipv6.address.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.address.deleteAll>writeConfig(default)": [
-      [],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": []
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
-    ],
-    "ipv6.prefix.readConfig": [
-      {
-        "auto": false
-      }
-    ],
-    "ipv6.prefix.writeConfig(same)": [],
-    "ipv6.prefix.writeConfig(default)": [
-      {
-        "data": {
-          "ipv6": {
-            "prefix": []
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ipv6.prefix.getScalarList": [],
-    "ipv6.prefix.deleteAll": [],
-    "ipv6.prefix.deleteOne(first)+getScalarList": {
-      "queries": [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false,
-                  "no": true
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      "rest": []
-    },
-    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false,
-                  "no": true
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(default)": [
-      [],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": []
-            },
-            "name": "WifiMaster0/WifiStation0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
-    ],
-    "ipv6.gateway.readConfig": "",
-    "ipv6.gateway.writeConfig(same)": [],
-    "ipv6.gateway.writeConfig(default)": [],
-    "ipv6.dns.readConfig": [],
-    "ipv6.dns.writeConfig(same)": [],
-    "ipv6.dns.writeConfig(default)": [],
-    "ipv6.dns.getScalarList": [],
-    "ipv6.dns.deleteAll": [],
-    "ipv6.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.acceptRemoteDns.readConfig": true,
-    "ipv6.acceptRemoteDns.writeConfig(same)": [],
-    "ipv6.acceptRemoteDns.writeConfig(default)": [],
-    "mac.readConfig": {
-      "address": "",
-      "mode": "DEFAULT"
-    },
-    "mac.writeConfig(same)": [],
-    "mac.writeConfig(default)": [],
-    "wifi.ssid.readConfig": "",
-    "wifi.ssid.writeConfig(same)": [],
-    "wifi.ssid.writeConfig(default)": [],
-    "wifi.psk.readConfig": "",
-    "wifi.psk.writeConfig(same)": [],
-    "wifi.psk.writeConfig(default)": [],
-    "wifi.wps.readConfig": false,
-    "wifi.wps.writeConfig(same)": [],
-    "wifi.wps.writeConfig(default)": [],
-    "bssid.readConfig": "",
-    "bssid.writeConfig(same)": [],
-    "bssid.writeConfig(default)": [],
-    "backhaul.readConfig": false,
-    "backhaul.writeConfig(same)": [],
-    "backhaul.writeConfig(default)": [],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "ipv6.getCurrentAddresses": [],
+    "schedule.writeConfig(same)": [],
+    "type": "WifiStation",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": [],
     "wifi.band()": "2",
-    "wifi.passkeyToShow()": "",
-    "wifi.encryption()": "none",
     "wifi.defaultWepKey()": 1,
-    "wifi.wepKeys()": {},
-    "wifi.getMasterEntity()": {
-      "$entity": "WifiMaster0"
-    },
+    "wifi.encryption()": "none",
     "wifi.getEncryptionQueries(none)": [
       {
         "data": {
@@ -399,6 +392,53 @@
           "encryption": {
             "enable": {
               "no": true
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(owe)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "no": true
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
             },
             "key": [
               {
@@ -514,53 +554,6 @@
         "path": "interface"
       }
     ],
-    "wifi.getEncryptionQueries(wpa2)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
     "wifi.getEncryptionQueries(wpa+wpa2)": [
       {
         "data": {
@@ -597,194 +590,6 @@
             ],
             "wpa": {
               "no": false
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa3)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": true
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa2+wpa3)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(owe)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "no": true
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": true
-            }
-          },
-          "name": "WifiMaster0/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa2-eap)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "no": true
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
             },
             "wpa2": {
               "no": false
@@ -843,6 +648,147 @@
         "path": "interface"
       }
     ],
+    "wifi.getEncryptionQueries(wpa2)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa2+wpa3)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa2-eap)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "no": true
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
     "wifi.getEncryptionQueries(wpa2-wpa3-eap-transition)": [
       {
         "data": {
@@ -882,6 +828,53 @@
             },
             "wpa2": {
               "no": false
+            }
+          },
+          "name": "WifiMaster0/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa3)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": true
             }
           },
           "name": "WifiMaster0/WifiStation0"
@@ -984,22 +977,37 @@
         "path": "interface"
       }
     ],
-    "mobile.getBand()": "2",
-    "mobile.getCurrentSsid()": "",
-    "isp.getPriority()": -1,
-    "isp.global.isAvailable": true,
-    "isp.global.isEnabled": false
+    "wifi.getMasterEntity()": {
+      "$entity": "WifiMaster0"
+    },
+    "wifi.passkeyToShow()": "",
+    "wifi.psk.readConfig": "",
+    "wifi.psk.writeConfig(default)": [],
+    "wifi.psk.writeConfig(same)": [],
+    "wifi.ssid.readConfig": "",
+    "wifi.ssid.writeConfig(default)": [],
+    "wifi.ssid.writeConfig(same)": [],
+    "wifi.wepKeys()": {},
+    "wifi.wps.readConfig": false,
+    "wifi.wps.writeConfig(default)": [],
+    "wifi.wps.writeConfig(same)": []
   },
   "WifiMaster1/WifiStation0": {
-    "name": "WifiMaster1/WifiStation0",
-    "type": "WifiStation",
-    "rename": "",
+    "backhaul.readConfig": false,
+    "backhaul.writeConfig(default)": [],
+    "backhaul.writeConfig(same)": [],
+    "bssid.readConfig": "",
+    "bssid.writeConfig(default)": [],
+    "bssid.writeConfig(same)": [],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getBand()": "5",
+    "getConnectedIp46Child": null,
+    "getCurrentSsid()": "",
     "getGroup": "",
     "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": true,
     "getIp46Children": [],
-    "getConnectedIp46Child": null,
     "getLabelData": {
       "l10nData": {
         "band": {
@@ -1012,6 +1020,11 @@
       },
       "typeLabel": "interface-translation.WISP"
     },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
     "getTypeInfo": {
       "l10nData": {
         "band": {
@@ -1022,48 +1035,32 @@
         "WifiStation"
       ]
     },
-    "getStatus": {
-      "kind": "unknown",
-      "status": "UNKNOWN",
-      "type": "INFO"
-    },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "WifiMaster1/WifiStation0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
-    "igmp.upstream.readConfig": false,
-    "igmp.upstream.writeConfig(same)": [],
-    "igmp.upstream.writeConfig(default)": [],
+    "getUptime": 0,
     "igmp.downstream.readConfig": false,
-    "igmp.downstream.writeConfig(same)": [],
     "igmp.downstream.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.upstream.writeConfig(same)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
     "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [],
       "rest": []
@@ -1072,16 +1069,19 @@
       [],
       []
     ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
     "ip.mtu.readConfig": "1500",
-    "ip.mtu.writeConfig(same)": [],
     "ip.mtu.writeConfig(default)": [
       {
         "data": {
@@ -1096,59 +1096,30 @@
         "path": "interface"
       }
     ],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "ipv6.address.readConfig": [
-      {
-        "auto": false
-      }
-    ],
-    "ipv6.address.writeConfig(same)": [],
-    "ipv6.address.writeConfig(default)": [
-      {
-        "data": {
-          "ipv6": {
-            "address": []
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ipv6.address.getScalarList": [],
+    "ip.mtu.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
     "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": []
+            },
+            "name": "WifiMaster1/WifiStation0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
     "ipv6.address.deleteOne(first)+getScalarList": {
       "queries": [
         {
@@ -1204,17 +1175,58 @@
         }
       ]
     ],
-    "ipv6.address.deleteAll>writeConfig(original)": [
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.readConfig": [
+      {
+        "auto": false
+      }
+    ],
+    "ipv6.address.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "address": []
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
       [],
       []
     ],
-    "ipv6.address.deleteAll>writeConfig(default)": [
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.getCurrentAddresses": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
       [],
       [
         {
           "data": {
             "ipv6": {
-              "address": []
+              "prefix": []
             },
             "name": "WifiMaster1/WifiStation0"
           },
@@ -1223,26 +1235,10 @@
         }
       ]
     ],
-    "ipv6.prefix.readConfig": [
-      {
-        "auto": false
-      }
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [],
+      []
     ],
-    "ipv6.prefix.writeConfig(same)": [],
-    "ipv6.prefix.writeConfig(default)": [
-      {
-        "data": {
-          "ipv6": {
-            "prefix": []
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ipv6.prefix.getScalarList": [],
-    "ipv6.prefix.deleteAll": [],
     "ipv6.prefix.deleteOne(first)+getScalarList": {
       "queries": [
         {
@@ -1298,87 +1294,86 @@
         }
       ]
     ],
-    "ipv6.prefix.deleteAll>writeConfig(original)": [
-      [],
-      []
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.readConfig": [
+      {
+        "auto": false
+      }
     ],
-    "ipv6.prefix.deleteAll>writeConfig(default)": [
-      [],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": []
-            },
-            "name": "WifiMaster1/WifiStation0"
+    "ipv6.prefix.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "prefix": []
           },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
     ],
-    "ipv6.gateway.readConfig": "",
-    "ipv6.gateway.writeConfig(same)": [],
-    "ipv6.gateway.writeConfig(default)": [],
-    "ipv6.dns.readConfig": [],
-    "ipv6.dns.writeConfig(same)": [],
-    "ipv6.dns.writeConfig(default)": [],
-    "ipv6.dns.getScalarList": [],
-    "ipv6.dns.deleteAll": [],
-    "ipv6.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
+    "ipv6.prefix.writeConfig(same)": [],
+    "isPublic": true,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": true,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
     },
-    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
     ],
-    "ipv6.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.acceptRemoteDns.readConfig": true,
-    "ipv6.acceptRemoteDns.writeConfig(same)": [],
-    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
+    "mac.getCurrentMac()": "02:00:00:00:01:19",
     "mac.readConfig": {
       "address": "",
       "mode": "DEFAULT"
     },
-    "mac.writeConfig(same)": [],
     "mac.writeConfig(default)": [],
-    "wifi.ssid.readConfig": "",
-    "wifi.ssid.writeConfig(same)": [],
-    "wifi.ssid.writeConfig(default)": [],
-    "wifi.psk.readConfig": "",
-    "wifi.psk.writeConfig(same)": [],
-    "wifi.psk.writeConfig(default)": [],
-    "wifi.wps.readConfig": false,
-    "wifi.wps.writeConfig(same)": [],
-    "wifi.wps.writeConfig(default)": [],
-    "bssid.readConfig": "",
-    "bssid.writeConfig(same)": [],
-    "bssid.writeConfig(default)": [],
-    "backhaul.readConfig": false,
-    "backhaul.writeConfig(same)": [],
-    "backhaul.writeConfig(default)": [],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "ipv6.getCurrentAddresses": [],
+    "mac.writeConfig(same)": [],
+    "name": "WifiMaster1/WifiStation0",
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "WifiMaster1/WifiStation0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "WifiStation",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": [],
     "wifi.band()": "5",
-    "wifi.passkeyToShow()": "",
-    "wifi.encryption()": "none",
     "wifi.defaultWepKey()": 1,
-    "wifi.wepKeys()": {},
-    "wifi.getMasterEntity()": {
-      "$entity": "WifiMaster1"
-    },
+    "wifi.encryption()": "none",
     "wifi.getEncryptionQueries(none)": [
       {
         "data": {
@@ -1390,6 +1385,53 @@
           "encryption": {
             "enable": {
               "no": true
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(owe)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "no": true
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
             },
             "key": [
               {
@@ -1505,53 +1547,6 @@
         "path": "interface"
       }
     ],
-    "wifi.getEncryptionQueries(wpa2)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
     "wifi.getEncryptionQueries(wpa+wpa2)": [
       {
         "data": {
@@ -1588,194 +1583,6 @@
             ],
             "wpa": {
               "no": false
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa3)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": true
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa2+wpa3)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "psk": "REDACTED"
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": false
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(owe)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "no": true
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
-            },
-            "wpa2": {
-              "no": true
-            }
-          },
-          "name": "WifiMaster1/WifiStation0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "wifi.getEncryptionQueries(wpa2-eap)": [
-      {
-        "data": {
-          "authentication": {
-            "wpa-psk": {
-              "no": true
-            }
-          },
-          "encryption": {
-            "enable": {
-              "no": false
-            },
-            "key": [
-              {
-                "hex": "",
-                "id": 1,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 2,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 3,
-                "no": true
-              },
-              {
-                "hex": "",
-                "id": 4,
-                "no": true
-              }
-            ],
-            "wpa": {
-              "no": true
             },
             "wpa2": {
               "no": false
@@ -1834,6 +1641,147 @@
         "path": "interface"
       }
     ],
+    "wifi.getEncryptionQueries(wpa2)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa2+wpa3)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa2-eap)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "no": true
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": false
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
     "wifi.getEncryptionQueries(wpa2-wpa3-eap-transition)": [
       {
         "data": {
@@ -1873,6 +1821,53 @@
             },
             "wpa2": {
               "no": false
+            }
+          },
+          "name": "WifiMaster1/WifiStation0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "wifi.getEncryptionQueries(wpa3)": [
+      {
+        "data": {
+          "authentication": {
+            "wpa-psk": {
+              "psk": "REDACTED"
+            }
+          },
+          "encryption": {
+            "enable": {
+              "no": false
+            },
+            "key": [
+              {
+                "hex": "",
+                "id": 1,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 2,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 3,
+                "no": true
+              },
+              {
+                "hex": "",
+                "id": 4,
+                "no": true
+              }
+            ],
+            "wpa": {
+              "no": true
+            },
+            "wpa2": {
+              "no": true
             }
           },
           "name": "WifiMaster1/WifiStation0"
@@ -1975,10 +1970,19 @@
         "path": "interface"
       }
     ],
-    "mobile.getBand()": "5",
-    "mobile.getCurrentSsid()": "",
-    "isp.getPriority()": -1,
-    "isp.global.isAvailable": true,
-    "isp.global.isEnabled": false
+    "wifi.getMasterEntity()": {
+      "$entity": "WifiMaster1"
+    },
+    "wifi.passkeyToShow()": "",
+    "wifi.psk.readConfig": "",
+    "wifi.psk.writeConfig(default)": [],
+    "wifi.psk.writeConfig(same)": [],
+    "wifi.ssid.readConfig": "",
+    "wifi.ssid.writeConfig(default)": [],
+    "wifi.ssid.writeConfig(same)": [],
+    "wifi.wepKeys()": {},
+    "wifi.wps.readConfig": false,
+    "wifi.wps.writeConfig(default)": [],
+    "wifi.wps.writeConfig(same)": []
   }
 }

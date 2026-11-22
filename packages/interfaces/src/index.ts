@@ -1,7 +1,12 @@
 export * from './context';
 export * from './entity-status';
+export * from './entity-core';
+export * from './capability';
+export * from './capabilities';
 export * from './entity/bridge.entity';
 export * from './entity/common.entity';
+export * from './entity/interface.entity';
+export * from './entity/role-label';
 export * from './entity/dsl';
 export * from './entity/ethernet';
 export * from './entity/ip46';
@@ -18,4 +23,3 @@ export * from './entity-model.constants';
 export * from './entity-model.types';
 export * from './plugin.types';
 export * from './rci';
-export * from './traits';

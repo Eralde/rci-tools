@@ -1,25 +1,27 @@
-import {Mixin} from 'ts-mixer';
-import * as Traits from '../../traits';
+import * as _ from 'lodash-es';
+import {Creatable} from '../../capabilities/lifecycle';
+import {Roles} from '../../capabilities/roles';
+import type {EntityDto} from '../../entity-model.types';
+import type {ModelContext} from '../../context';
+import {ZERO_IP} from '../../rci';
+import {InterfaceEntity} from '../interface.entity';
 
-// dprint-ignore
-export interface Ip46Entity extends
-  Traits.BaseTrait,
-  Traits.CreateDeleteTrait,
-  Traits.Ip46Trait,
-  Traits.RolesTrait
-{
-}
+export abstract class Ip46Entity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
 
-const Ip46EntityMixin = Mixin(
-  Mixin(
-    Traits.BaseTrait,
-    Traits.CreateDeleteTrait,
-    Traits.Ip46Trait,
-    Traits.RolesTrait,
-  ),
-);
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+  }
 
-export abstract class Ip46Entity extends Ip46EntityMixin implements Ip46Entity {
   public abstract getCurrentSource(): string;
   public abstract getCurrentDestination(): string;
+
+  public isConnected(): boolean {
+    const status = this.dto.show;
+
+    return _.has(status, 'address')
+      && status?.address !== ZERO_IP
+      && status?.['connected'] === 'yes';
+  }
 }

@@ -9,11 +9,11 @@ import {NDM_INTERLAYER_NAME} from '../../entity-model.types';
 import {BaseField} from '../_base.field';
 import {type InterfaceIncludeType, type InterfaceIsegConfiguration, StringHelper} from '../../rci';
 
-export class IsegField extends BaseField<IsegModel> {
+export class IsegField extends BaseField<IsegModel, SegmentEntity> {
   private readonly configuration: InterfaceIsegConfiguration;
 
   constructor(
-    protected override entity: SegmentEntity,
+    entity: SegmentEntity,
   ) {
     super(entity, '');
 

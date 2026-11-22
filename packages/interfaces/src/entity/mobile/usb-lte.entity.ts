@@ -4,12 +4,10 @@ import {
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
 } from '../../entity-model.types';
-import type {BaseTrait} from '../../traits';
+import type {InterfaceEntity} from '../interface.entity';
 import {MobileExtendedEntity} from './_mobile-extended.entity';
 
-export interface UsbLteEntity extends MobileExtendedEntity {}
-
-export class UsbLteEntity extends MobileExtendedEntity implements UsbLteEntity {
+export class UsbLteEntity extends MobileExtendedEntity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.UsbLte;
 
   public override getTypeInfo(): EntityTypeInfo {
@@ -21,6 +19,6 @@ export class UsbLteEntity extends MobileExtendedEntity implements UsbLteEntity {
   }
 }
 
-export const isUsbLteEntity = (entity: InterfaceEntityType | BaseTrait): entity is UsbLteEntity => {
+export const isUsbLteEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is UsbLteEntity => {
   return entity?.type === NDM_INTERFACE_TYPE.UsbLte;
 };

@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {BaseField} from '../_base.field';
 import {IP_ADDRESS} from './ip.constants';
@@ -14,7 +14,7 @@ export interface AddressConfigModel {
 
 export class Ipv4AddressField extends BaseField<AddressConfigModel> {
   constructor(
-    protected override entity: BaseTrait,
+    protected override entity: EntityCore,
   ) {
     super(entity, IP_ADDRESS);
   }

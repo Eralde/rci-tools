@@ -1,4 +1,4 @@
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
@@ -14,7 +14,7 @@ export interface DslIspProfileModel {
 
 export class DslIspProfileField extends BaseField<DslIspProfileModel> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
   ) {
     super(entity, WRITE_PATH);
   }

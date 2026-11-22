@@ -1,56 +1,20 @@
 {
-  "PPTP0": {
-    "name": "PPTP0",
-    "type": "PPTP",
-    "rename": "",
-    "getGroup": "",
-    "getIndex": 0,
-    "getUptime": 0,
-    "isPublic": false,
-    "getIp46Children": [],
-    "getConnectedIp46Child": null,
-    "getLabelData": {
-      "label": "PPTP0"
-    },
-    "getTypeInfo": {
-      "parts": [
-        "PPTP"
+  "$static": {
+    "lifecycle.makeCreationQueries": {
+      "name": "PPTP1",
+      "queries": [
+        {
+          "data": {
+            "name": "PPTP1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
       ]
-    },
-    "getStatus": {
-      "extraInfo": {},
-      "kind": "running",
-      "status": "CONNECTED",
-      "type": "SUCCESS"
-    },
-    "roles.getRoles": [],
-    "roles.hasAnyRole": false,
-    "roles.hasRole(inet)": false,
-    "roles.hasRoleOwner": false,
-    "roles.getRoleOwner": null,
-    "roles.getChangeRoleQuery([inet])": [
-      {
-        "data": {
-          "name": "PPTP0",
-          "role": [
-            "inet"
-          ]
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "description.readConfig": "",
-    "description.writeConfig(same)": [],
-    "description.writeConfig(default)": [],
-    "up.readConfig": false,
-    "up.writeConfig(same)": [],
-    "up.writeConfig(default)": [],
-    "schedule.readConfig": "",
-    "schedule.writeConfig(same)": [],
-    "schedule.writeConfig(default)": [],
+    }
+  },
+  "PPTP0": {
     "adjustMss.readConfig": false,
-    "adjustMss.writeConfig(same)": [],
     "adjustMss.writeConfig(default)": [
       {
         "data": {
@@ -67,168 +31,15 @@
         "path": "interface"
       }
     ],
+    "adjustMss.writeConfig(same)": [],
     "auth.readConfig": {
       "identity": "",
       "password": "",
       "type": "auto"
     },
-    "auth.writeConfig(same)": [],
     "auth.writeConfig(default)": [],
-    "igmp.upstream.readConfig": false,
-    "igmp.upstream.writeConfig(same)": [],
-    "igmp.upstream.writeConfig(default)": [],
-    "igmp.downstream.readConfig": false,
-    "igmp.downstream.writeConfig(same)": [],
-    "igmp.downstream.writeConfig(default)": [],
-    "ip.dns.readConfig": [],
-    "ip.dns.writeConfig(same)": [],
-    "ip.dns.writeConfig(default)": [],
-    "ip.dns.getScalarList": [],
-    "ip.dns.deleteAll": [],
-    "ip.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ip.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ip.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ip.mtu.readConfig": "",
-    "ip.mtu.writeConfig(same)": [],
-    "ip.mtu.writeConfig(default)": [],
-    "ip.address.readConfig": {
-      "address": "",
-      "dhcp": false,
-      "mask": ""
-    },
-    "ip.address.writeConfig(same)": [],
-    "ip.address.writeConfig(default)": [],
-    "isp.global.readConfig": {
-      "isEnabled": false,
-      "order": -1
-    },
-    "isp.global.writeConfig(same)": [],
-    "isp.global.writeConfig(default)": [
-      {
-        "data": {
-          "ip": {
-            "global": {
-              "enabled": true,
-              "order": -1
-            }
-          },
-          "name": "PPTP0"
-        },
-        "extractData": false,
-        "path": "interface"
-      }
-    ],
-    "ip.gateway.readConfig": "",
-    "ip.gateway.writeConfig(same)": [],
-    "ip.gateway.writeConfig(default)": [],
-    "ip.acceptRemoteDns.readConfig": true,
-    "ip.acceptRemoteDns.writeConfig(same)": [],
-    "ip.acceptRemoteDns.writeConfig(default)": [],
-    "ipcpDefaultRoute.readConfig": false,
-    "ipcpDefaultRoute.writeConfig(same)": [],
-    "ipcpDefaultRoute.writeConfig(default)": [],
-    "ipcpDnsRoutes.readConfig": false,
-    "ipcpDnsRoutes.writeConfig(same)": [],
-    "ipcpDnsRoutes.writeConfig(default)": [],
-    "ipcpAddress.readConfig": false,
-    "ipcpAddress.writeConfig(same)": [],
-    "ipcpAddress.writeConfig(default)": [],
-    "ipv6.address.readConfig": [],
-    "ipv6.address.writeConfig(same)": [],
-    "ipv6.address.writeConfig(default)": [],
-    "ipv6.address.getScalarList": [],
-    "ipv6.address.deleteAll": [],
-    "ipv6.address.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.address.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.address.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.address.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.readConfig": [],
-    "ipv6.prefix.writeConfig(same)": [],
-    "ipv6.prefix.writeConfig(default)": [],
-    "ipv6.prefix.getScalarList": [],
-    "ipv6.prefix.deleteAll": [],
-    "ipv6.prefix.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.prefix.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.gateway.readConfig": "",
-    "ipv6.gateway.writeConfig(same)": [],
-    "ipv6.gateway.writeConfig(default)": [],
-    "ipv6.dns.readConfig": [],
-    "ipv6.dns.writeConfig(same)": [],
-    "ipv6.dns.writeConfig(default)": [],
-    "ipv6.dns.getScalarList": [],
-    "ipv6.dns.deleteAll": [],
-    "ipv6.dns.deleteOne(first)+getScalarList": {
-      "queries": [],
-      "rest": []
-    },
-    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(original)": [
-      [],
-      []
-    ],
-    "ipv6.dns.deleteAll>writeConfig(default)": [
-      [],
-      []
-    ],
-    "ipv6.acceptRemoteDns.readConfig": true,
-    "ipv6.acceptRemoteDns.writeConfig(same)": [],
-    "ipv6.acceptRemoteDns.writeConfig(default)": [],
-    "ipv6cp.readConfig": false,
-    "ipv6cp.writeConfig(same)": [],
-    "ipv6cp.writeConfig(default)": [],
-    "peer.readConfig": "",
-    "peer.writeConfig(same)": [],
-    "peer.writeConfig(default)": [],
-    "remote.readConfig": "",
-    "remote.writeConfig(same)": [],
-    "remote.writeConfig(default)": [],
-    "via.readConfig": "",
-    "via.writeConfig(same)": [],
-    "via.writeConfig(default)": [],
+    "auth.writeConfig(same)": [],
     "ccp.readConfig": true,
-    "ccp.writeConfig(same)": [],
     "ccp.writeConfig(default)": [
       {
         "data": {
@@ -239,8 +50,182 @@
         "path": "interface"
       }
     ],
+    "ccp.writeConfig(same)": [],
+    "description.readConfig": "",
+    "description.writeConfig(default)": [],
+    "description.writeConfig(same)": [],
+    "getConnectedIp46Child": null,
+    "getGroup": "",
+    "getIndex": 0,
+    "getIp46Children": [],
+    "getLabelData": {
+      "label": "PPTP0"
+    },
+    "getStatus": {
+      "extraInfo": {},
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "PPTP"
+      ]
+    },
+    "getUptime": 0,
+    "getViaEntity()": null,
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(default)": [],
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.upstream.writeConfig(same)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(default)": [],
+    "ip.address.writeConfig(same)": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.getScalarList": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(default)": [],
+    "ip.gateway.writeConfig(same)": [],
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ip.getSubnetSize": null,
+    "ip.getSubnetString": "",
+    "ip.hasConflictWith": null,
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(default)": [],
+    "ip.mtu.writeConfig(same)": [],
+    "ipcpAddress.readConfig": false,
+    "ipcpAddress.writeConfig(default)": [],
+    "ipcpAddress.writeConfig(same)": [],
+    "ipcpDefaultRoute.readConfig": false,
+    "ipcpDefaultRoute.writeConfig(default)": [],
+    "ipcpDefaultRoute.writeConfig(same)": [],
+    "ipcpDnsRoutes.readConfig": false,
+    "ipcpDnsRoutes.writeConfig(default)": [],
+    "ipcpDnsRoutes.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
+    "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.address.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.readConfig": [],
+    "ipv6.address.writeConfig(default)": [],
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.getCurrentAddresses": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.readConfig": [],
+    "ipv6.prefix.writeConfig(default)": [],
+    "ipv6.prefix.writeConfig(same)": [],
+    "ipv6cp.readConfig": false,
+    "ipv6cp.writeConfig(default)": [],
+    "ipv6cp.writeConfig(same)": [],
+    "isPublic": false,
+    "isp.getPriority()": -1,
+    "isp.global.isAvailable": false,
+    "isp.global.isEnabled": false,
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(default)": [],
+    "isp.global.writeConfig(same)": [],
+    "isp.isDefaultGateway": false,
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "PPTP0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
     "mppe.readConfig": true,
-    "mppe.writeConfig(same)": [],
     "mppe.writeConfig(default)": [
       {
         "data": {
@@ -253,22 +238,41 @@
         "path": "interface"
       }
     ],
-    "ip.hasConflictWith": null,
-    "ip.getSubnetString": "",
-    "ip.getSubnetSize": null,
-    "ip.getCurrentAddress": "",
-    "ip.getCurrentMask": "",
-    "ipv6.getCurrentAddresses": [],
-    "lifecycle.makeDeletionQueries": [
+    "mppe.writeConfig(same)": [],
+    "name": "PPTP0",
+    "peer.readConfig": "",
+    "peer.writeConfig(default)": [],
+    "peer.writeConfig(same)": [],
+    "remote.readConfig": "",
+    "remote.writeConfig(default)": [],
+    "remote.writeConfig(same)": [],
+    "rename": "",
+    "roles.getChangeRoleQuery([inet])": [
       {
         "data": {
           "name": "PPTP0",
-          "no": true
+          "role": [
+            "inet"
+          ]
         },
         "extractData": false,
         "path": "interface"
       }
     ],
-    "getViaEntity()": null
+    "roles.getRoleOwner": null,
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "schedule.readConfig": "",
+    "schedule.writeConfig(default)": [],
+    "schedule.writeConfig(same)": [],
+    "type": "PPTP",
+    "up.readConfig": false,
+    "up.writeConfig(default)": [],
+    "up.writeConfig(same)": [],
+    "via.readConfig": "",
+    "via.writeConfig(default)": [],
+    "via.writeConfig(same)": []
   }
 }

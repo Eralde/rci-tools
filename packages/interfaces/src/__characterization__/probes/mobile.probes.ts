@@ -1,6 +1,11 @@
 import {CdcEthernetEntity, UsbLteEntity, UsbModemEntity, UsbQmiEntity, YotaEntity} from '../../entity/mobile';
-import {buildScenario, type ClassProbes} from '../harness';
+import type {InterfaceEntityType} from '../../entity-model.types';
+import type {InterfaceEntity} from '../../entity/interface.entity';
+import type {ClassProbes} from '../harness';
+import {lifecycleCreationProbe} from './creation.probes';
 import {baseEntityProbes} from './base.probes';
+import {Mobile, SimMobile} from '../../capabilities/mobile';
+import {has} from '../../capability';
 
 function property(entity: unknown, name: string): unknown {
   if (entity === null || (typeof entity !== 'object' && typeof entity !== 'function')) {
@@ -29,41 +34,39 @@ const MOBILE_METHODS = [
   'getCurrentApn',
   'getCurrentOperatorName',
   'getCurrentSignalLevel',
-  'getCurrentPhone',
 ];
 
 export function createMobileProbes(): ClassProbes[] {
-  const sampleCollection = buildScenario('mobile');
+  return CLASS_ORDER.map((ctor) => ({
+    ctor,
+    entity: (sample) => {
+      const entity = baseEntityProbes(sample as InterfaceEntityType);
 
-  return CLASS_ORDER.flatMap((ctor) => {
-    const sample = sampleCollection.find((entity) => entity.constructor === ctor);
-
-    if (!sample) {
-      return [];
-    }
-
-    const entity = baseEntityProbes(sample);
-
-    for (const method of MOBILE_METHODS) {
-      if (typeof property(sample, method) === 'function') {
-        entity[`mobile.${method}()`] = (current) => invoke(current, method);
+      if (has(sample as InterfaceEntity, Mobile)) {
+        for (const method of MOBILE_METHODS) {
+          entity[`mobile.${method}()`] = (current) => invoke(property(current, 'mobile'), method);
+        }
       }
-    }
 
-    if (typeof property(sample, 'rebootUsbDevice') === 'function') {
-      entity['mobile.rebootUsbDevice(5)'] = (current) => invoke(current, 'rebootUsbDevice', 5);
-    }
+      if (property(sample, 'mobile') instanceof SimMobile) {
+        entity['mobile.getSimState()'] = (current) => invoke(property(current, 'mobile'), 'getSimState');
+        entity['mobile.getPinAttemptsCount()'] = (current) =>
+          invoke(property(current, 'mobile'), 'getPinAttemptsCount');
+        entity['mobile.getSetPinCodeQueries(\'1234\')'] = (current) => {
+          return invoke(property(current, 'mobile'), 'getSetPinCodeQueries', '1234');
+        };
+      }
 
-    if (typeof property(sample, 'getSimState') === 'function') {
-      entity['mobile.getSimState()'] = (current) => invoke(current, 'getSimState');
-      entity['mobile.getPinAttemptsCount()'] = (current) => invoke(current, 'getPinAttemptsCount');
-      entity['mobile.getSetPinCodeQueries(\'1234\')'] = (current) => invoke(current, 'getSetPinCodeQueries', '1234');
-    }
+      if (property(sample, 'mobile') instanceof Mobile) {
+        entity['mobile.rebootUsbDevice(5)'] = (current) => invoke(property(current, 'mobile'), 'rebootUsbDevice', 5);
+      }
 
-    if (typeof property(property(sample, 'global'), 'isEnabled') === 'boolean') {
-      entity['isp.global.isEnabled'] = (current) => property(property(current, 'global'), 'isEnabled');
-    }
+      if (typeof property(property(sample, 'mobile'), 'getCurrentPhone') === 'function') {
+        entity['mobile.getCurrentPhone()'] = (current) => invoke(property(current, 'mobile'), 'getCurrentPhone');
+      }
 
-    return [{ctor, entity}];
-  });
+      return entity;
+    },
+    static: {'lifecycle.makeCreationQueries': lifecycleCreationProbe(ctor)},
+  }));
 }

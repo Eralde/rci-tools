@@ -2,7 +2,7 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {BaseField, type FieldOptions} from '../_base.field';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {NO_COMMAND} from '../../rci';
 
 /**
@@ -11,7 +11,7 @@ import {NO_COMMAND} from '../../rci';
  */
 export class StringField extends BaseField<string> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
     public override writePath: string,
     public override readonly options: FieldOptions<string> = {defaultValue: ''},
   ) {

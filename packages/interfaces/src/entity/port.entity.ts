@@ -1,67 +1,32 @@
-import {Mixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../context';
-import {BaseTrait, RolesTrait} from '../traits';
+import {Roles} from '../capabilities/roles';
 import {
-  type DelayedInitActions,
   type EntityDto,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
   type NdmRciIpoeListItem,
-  type NdmRciIpvcListItem,
 } from '../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
 import {type GenericObject, NDM_NETWORK_ROLE, type NdmNetworkRole} from '../rci';
+import {InterfaceEntity} from './interface.entity';
 
-// dprint-ignore
-export interface PortEntity extends
-  BaseTrait,
-  RolesTrait
-{
-  isCablePlugged(): boolean;
-  getSwitchId(): string;
-  getLabel(): string;
-  isSfpPort(): boolean;
-  isComboPort(): boolean;
-  isSfpTransceiverActive(): boolean;
-  isWanPort(): boolean;
-}
-
-const PortEntityMixin = Mixin(
-  BaseTrait,
-  RolesTrait,
-);
-
-export class PortEntity extends PortEntityMixin implements PortEntity {
+class PortRoles extends Roles {
   protected readonly label: string;
 
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    // Cannot be changed
-    this.label = _.get(dto, 'show.label', '');
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(EthernetProcessor);
-    });
+  constructor(entity: InterfaceEntity, label: string) {
+    super(entity);
+    this.label = label;
   }
 
-  // ge1/0 has no 'inet' role in the configuration,
-  // so we need to check if it is configured as inet port via the 'allIpoe' list
   public override getRoles(): NdmNetworkRole[] {
-    if (_.has(this.dto, 'sc.role')) {
-      const roleList: GenericObject[] = _.get(this.dto, 'sc.role', []) as GenericObject[];
+    if (_.has(this.entity.dto, 'sc.role')) {
+      const roleList: GenericObject[] = _.get(this.entity.dto, 'sc.role', []) as GenericObject[];
 
-      return _.map(roleList, (item) => {
-        return (_.isString(item) ? item : item['role']) as NdmNetworkRole;
-      });
+      return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NdmNetworkRole);
     }
 
-    const ipvcOwner = this.getIpvcOwner();
+    const ipvcOwner = _.find(this.entity.dto.allIpvc, (ipvc) => ipvc.port.includes(this.label));
 
     if (ipvcOwner) {
       return [ipvcOwner.role];
@@ -69,36 +34,48 @@ export class PortEntity extends PortEntityMixin implements PortEntity {
 
     const ipoeOwner = this.getIpoeOwner();
 
-    // Non-inet ports will get the role assigned by the 'interface/ipoe' interlayer
     return ipoeOwner ? [NDM_NETWORK_ROLE.INET] : [];
   }
 
-  // ge1/0 has no 'inet' role in the configuration,
-  // so we need to check if it is configured as inet port via the 'allIpoe' list
   public override getRoleOwner(): InterfaceEntityType | null {
-    if (_.has(this.dto, 'sc.role')) {
-      const ifor = String(_.get(this.dto, 'sc.role[0].ifor', ''));
+    if (_.has(this.entity.dto, 'sc.role')) {
+      const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
 
-      return this.getEntityByName(ifor);
+      return this.entity.getEntityByName(ifor);
     }
 
-    const ipvcOwner = this.getIpvcOwner();
+    const ipvcOwner = _.find(this.entity.dto.allIpvc, (ipvc) => ipvc.port.includes(this.label));
 
     if (ipvcOwner) {
-      return this.getEntityByName(ipvcOwner.id);
+      return this.entity.getEntityByName(ipvcOwner.id);
     }
 
-    const ipoeOwner = _.find(this.dto.allIpoe, (ipoe) => ipoe['inet-port'] === this.label);
+    const ipoeOwner = _.find(this.entity.dto.allIpoe, (ipoe) => ipoe['inet-port'] === this.label);
 
-    if (!ipoeOwner) {
-      return null;
-    }
-
-    return this.getEntityByName(ipoeOwner.id);
+    return ipoeOwner ? this.entity.getEntityByName(ipoeOwner.id) : null;
   }
 
   public override hasRoleOwner(): boolean {
-    return !_.isNull(this.getRoleOwner());
+    return this.getRoleOwner() !== null;
+  }
+
+  private getIpoeOwner(): NdmRciIpoeListItem | null {
+    return _.find(this.entity.dto.allIpoe, (ipoe) => {
+      return ipoe['inet-port'] === this.label
+        || ipoe['iptv-port'].includes(this.label)
+        || ipoe['voip-port'].includes(this.label);
+    }) ?? null;
+  }
+}
+
+export class PortEntity extends InterfaceEntity {
+  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Port;
+  protected readonly label: string = _.get(this.dto, 'show.label', '');
+  public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
+
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(EthernetProcessor);
   }
 
   public isCablePlugged(): boolean {
@@ -126,12 +103,11 @@ export class PortEntity extends PortEntityMixin implements PortEntity {
   }
 
   public isWanPort(): boolean {
-    return this.getRoles().includes(NDM_NETWORK_ROLE.INET);
+    return this.roles.getRoles().includes(NDM_NETWORK_ROLE.INET);
   }
 
-  // Overloads base method
   public override getStatus(): EntityStatusInfo {
-    const statusInfo = this.statusProcessor?.getStatus();
+    const statusInfo = this.statusProcessor.getStatus();
 
     if (statusInfo.status === ENTITY_STATUS.DISABLED) {
       return {
@@ -143,22 +119,8 @@ export class PortEntity extends PortEntityMixin implements PortEntity {
 
     return statusInfo;
   }
-
-  private getIpvcOwner(): NdmRciIpvcListItem | null {
-    return _.find(this.dto.allIpvc, (ipvc) => ipvc.port.includes(this.label)) ?? null;
-  }
-
-  private getIpoeOwner(): NdmRciIpoeListItem | null {
-    const ipoeOwner = _.find(this.dto.allIpoe, (ipoe) => {
-      return ipoe['inet-port'] === this.label
-        || ipoe['iptv-port'].includes(this.label)
-        || ipoe['voip-port'].includes(this.label);
-    });
-
-    return ipoeOwner ?? null;
-  }
 }
 
-export const isPortEntity = (entity: InterfaceEntityType | BaseTrait): entity is PortEntity => {
+export const isPortEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is PortEntity => {
   return entity.type === NDM_INTERFACE_TYPE.Port;
 };

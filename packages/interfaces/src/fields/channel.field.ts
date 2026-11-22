@@ -1,12 +1,12 @@
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../traits';
+import type {EntityCore} from '../entity-core';
 import {StringField} from './basic';
 import {makeConfigurationQueries} from '../helpers';
 import {WIFI_DEFAULT_CHANNEL} from '../rci';
 
 export class ChannelField extends StringField {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
   ) {
     super(entity, 'channel.channel');
   }

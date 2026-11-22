@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import type {BaseTrait} from '../traits';
+import type {EntityCore} from '../entity-core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import {BaseField} from './_base.field';
 import {NO_COMMAND} from '../rci';
@@ -20,7 +20,7 @@ export const MAC_ADDRESS = 'mac.address';
 
 export class MacAddressField extends BaseField<MacAddressConfiguration> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
   ) {
     super(entity, MAC_ADDRESS);
   }
@@ -64,6 +64,10 @@ export class MacAddressField extends BaseField<MacAddressConfiguration> {
     const status = this.entity.dto.show;
 
     return String(_.get(status, 'mac', ''));
+  }
+
+  public getCurrentMac(): string {
+    return this.getCurrentAddress();
   }
 
   public setAddress(mac: string): RciQuery[] {

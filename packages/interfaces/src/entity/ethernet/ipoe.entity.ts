@@ -1,23 +1,12 @@
-import {Mixin, hasMixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
-import type {RciQuery} from '@rci-tools/core';
 import type {ModelContext} from '../../context';
+import {Igmp} from '../../capabilities/igmp';
+import {Ipv4} from '../../capabilities/ipv4';
+import {Ipv6} from '../../capabilities/ipv6';
+import {Isp} from '../../capabilities/isp';
+import {InterlayerDeletable, ipoeCreation} from '../../capabilities/lifecycle';
+import {Roles} from '../../capabilities/roles';
 import {
-  BaseTrait,
-  DeletableTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RolesTrait,
-} from '../../traits';
-import {IpoeField, type MinimalIpoeModel} from '../../fields';
-import {makeConfigurationQueries, makeInterlayerCreationQueries} from '../../helpers/query.helper';
-import {EthernetProcessor} from '../../entity-status';
-import {
-  type DelayedInitActions,
   type EntityDto,
   type EntityLabelData,
   type EntityTypeInfo,
@@ -25,105 +14,49 @@ import {
   NDM_INTERLAYER_NAME,
   type NdmRciIpoeListItem,
 } from '../../entity-model.types';
+import {IpoeField, MacAddressField} from '../../fields';
+import {EthernetProcessor} from '../../entity-status';
 import {type PortEntity, isPortEntity} from '../port.entity';
-import {type InterfaceIpoeConfiguration, NDM_NETWORK_ROLE, NO_COMMAND, type NdmNetworkRole} from '../../rci';
+import {InterfaceEntity} from '../interface.entity';
+import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
 
-// dprint-ignore
-export interface IpoeEntity extends
-  BaseTrait,
-  DeletableTrait,
-  IgmpTrait,
-  IpDnsTrait,
-  IpMtuTrait,
-  IpTrait,
-  Ipv6Trait,
-  MacTrait,
-  RolesTrait
-{
-  ipoe: IpoeField;
-
-  getBusyVlanList(): number[];
-  getInetPort(): PortEntity;
-  getPortsByRole(role: NdmNetworkRole): PortEntity[];
-}
-
-export const IpoeEntityMixin = Mixin(
-  Mixin(
-    BaseTrait,
-    DeletableTrait,
-    IgmpTrait,
-    IpDnsTrait,
-  ),
-  Mixin(
-    IpMtuTrait,
-    IpTrait,
-    Ipv6Trait,
-    MacTrait,
-    RolesTrait,
-  ),
-);
-
-export class IpoeEntity extends IpoeEntityMixin implements IpoeEntity {
+export class IpoeEntity extends InterfaceEntity {
   public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.IPOE;
+  public static readonly creation = ipoeCreation;
 
-  public ipoe: IpoeField;
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly ip = this.use(new Ipv4(this));
+  public readonly isp = this.use(new Isp(this, {ip: this.ip}));
+  public readonly igmp = this.use(new Igmp(this));
+  public readonly ipv6 = this.use(new Ipv6(this));
+  public readonly mac = new MacAddressField(this);
+  public readonly ipoe = new IpoeField(this);
+  private readonly ipoeConfiguration: NdmRciIpoeListItem | undefined = _.find(
+    this.dto.allIpoe,
+    (item) => item.id === this.name,
+  );
+  public readonly lifecycle = this.use(new InterlayerDeletable(this, IpoeEntity.NDM_INTERLAYER));
 
-  private readonly ipoeConfiguration: NdmRciIpoeListItem | undefined;
-
-  constructor(
-    public override dto: EntityDto,
-    public override NDM: ModelContext,
-    public override delayedInitActions: DelayedInitActions<BaseTrait>,
-  ) {
-    super(dto, NDM, delayedInitActions);
-
-    this.ipoe = new IpoeField(this);
-
-    const allIpoe = this.dto.allIpoe;
-
-    this.ipoeConfiguration = _.find(allIpoe, (item) => item.id === this.name);
-
-    this.delayedInitActions.push(({statusProcessor}) => {
-      statusProcessor.plugProcessor(EthernetProcessor);
-    });
-  }
-
-  public static makeInsertionQueries(ipoeModel: MinimalIpoeModel): RciQuery[] {
-    const ipoeConfiguration = IpoeField.getFullNdmIpoeConfiguration(ipoeModel);
-
-    return makeInterlayerCreationQueries<InterfaceIpoeConfiguration>(
-      IpoeEntity.NDM_INTERLAYER,
-      ipoeConfiguration,
-    );
-  }
-
-  public override makeDeletionQueries(): RciQuery[] {
-    return makeConfigurationQueries(this.name, IpoeEntity.NDM_INTERLAYER, NO_COMMAND);
+  constructor(dto: EntityDto, NDM: ModelContext) {
+    super(dto, NDM);
+    this.plugProcessor(EthernetProcessor);
   }
 
   public override getLabelData(): EntityLabelData {
     const description = this.description.readConfig();
-
-    // Use l10n string for a default WAN connection if its description is unchanged
     const labelData = this.rename === this.NDM.WAN && description === this.NDM.WAN_DESCRIPTION
       ? {labelL10n: 'interface-translation.ISP'}
       : {label: description || this.name};
-
-    const vlan = this.ipoeConfiguration?.['inet-vlan']; // Can be empty
-    const suffixData = {
-      vlanList: vlan ? [vlan] : [],
-      role: NDM_NETWORK_ROLE.INET,
-    };
+    const vlan = this.ipoeConfiguration?.['inet-vlan'];
 
     return {
       ...labelData,
-      suffixData,
+      suffixData: {vlanList: vlan ? [vlan] : [], role: NDM_NETWORK_ROLE.INET},
     };
   }
 
   public getBusyVlanList(): number[] {
-    return String(this.ipoeConfiguration?.['busy-vlan'] ?? '')
-      .split(',')
+    return String(this.ipoeConfiguration?.['busy-vlan'] ?? '').split(',')
       .filter(Boolean)
       .map(Number);
   }
@@ -137,21 +70,18 @@ export class IpoeEntity extends IpoeEntityMixin implements IpoeEntity {
   }
 
   public getPortsByRole(role: NdmNetworkRole): PortEntity[] {
-    const ports = this.collection.filter(isPortEntity);
-
-    return ports.filter((port) => port.hasRole(role) && port?.getRoleOwner()?.name === this.name);
+    return this.collection
+      .filter(isPortEntity)
+      .filter((port) => port.roles.hasRole(role) && port.roles.getRoleOwner()?.name === this.name);
   }
 
   public override getTypeInfo(): EntityTypeInfo {
     return {
-      parts: [
-        IpoeEntity.NDM_INTERLAYER,
-        ...this.getIp46TypeParts(),
-      ],
+      parts: [IpoeEntity.NDM_INTERLAYER, ...this.getIp46TypeParts()],
     };
   }
 }
 
-export const isIpoeEntity = (entity: InterfaceEntityType | BaseTrait): entity is IpoeEntity => {
-  return hasMixin(entity, IpoeEntityMixin);
+export const isIpoeEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is IpoeEntity => {
+  return entity instanceof IpoeEntity;
 };

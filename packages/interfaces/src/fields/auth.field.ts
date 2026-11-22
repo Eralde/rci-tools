@@ -1,7 +1,7 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {BaseField} from './_base.field';
-import type {BaseTrait} from '../traits';
+import type {EntityCore} from '../entity-core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import {type GenericObject, NO_COMMAND, type Values} from '../rci';
 
@@ -29,7 +29,7 @@ const NDM_AUTH_TYPE_KEYWORDS = Object.values(AUTH_TYPE).filter((item) => item !=
 
 export class AuthField extends BaseField<AuthModel> {
   constructor(
-    protected override entity: BaseTrait,
+    protected override entity: EntityCore,
   ) {
     super(entity, 'authentication');
   }

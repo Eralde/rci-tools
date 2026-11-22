@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import type {BaseTrait} from '../../traits';
+import type {EntityCore} from '../../entity-core';
 import {ObjectListField} from '../list/object.list.field';
 import {type Ipv6NameServerValue} from '../../rci';
 
@@ -7,7 +7,7 @@ export type Ipv6NameServerItem = Ipv6NameServerValue | string;
 
 export class Ipv6NameServerField extends ObjectListField<Ipv6NameServerItem> {
   constructor(
-    public override entity: BaseTrait,
+    public override entity: EntityCore,
   ) {
     super(
       entity,
