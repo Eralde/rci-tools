@@ -29,10 +29,6 @@ export class StringField extends BaseField<string> {
   }
 
   public override getValueChangingQuery(data: string): RciQuery[] {
-    if (!this.areRequirementsFulfilled()) {
-      return [];
-    }
-
     return makeConfigurationQueries(this.entity.name, this.writePath, data || NO_COMMAND);
   }
 }

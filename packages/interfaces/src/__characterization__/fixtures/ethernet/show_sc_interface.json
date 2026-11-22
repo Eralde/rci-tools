@@ -1,0 +1,20 @@
+{
+  "GigabitEthernet0": {"rename":"LAN-SW","description":"Main Ethernet switch","up":true,"mac":{"address":{"factory":{"lan":true}}}},
+  "GigabitEthernet1": {"rename":"WAN","description":"Provider link","up":true,"ip":{"address":{"address":"203.0.113.10","mask":"255.255.255.0"},"mtu":"1400","global":{"order":0,"priority":700}}},
+  "XGigabitEthernet0": {"rename":"FAST-LINK","description":"10G uplink","up":true,"mac":{"address":{"factory":{"lan":true}}}},
+  "GigabitEthernet1/0": {"rename":"WAN port"},
+  "GigabitEthernet0/0": {"rename":"Desk port"},
+  "GigabitEthernet0/1": {"rename":"Office port"},
+  "GigabitEthernet0/2": {"rename":"Spare port"},
+  "GigabitEthernet0/3": {"rename":"Lab port"},
+  "XGigabitEthernet0/0": {"rename":"SFP port"},
+  "GigabitEthernet0/6": {"rename":"Status probe port"},
+  "GigabitEthernet0/Vlan1": {"rename":"Home-VLAN","description":"Home VLAN config","role":[{"role":"lan"}],"mac":{"address":{"manual":"02:00:00:00:00:11"}},"ip":{"address":{"address":"192.0.2.1","mask":"255.255.255.0"},"gateway":"192.0.2.254","mtu":"1420","name-server":["203.0.113.53","198.51.100.53"],"name-servers":false}},
+  "Bridge0": {"rename":"Primary","description":"Primary bridge configuration","include":[{"interface":"GigabitEthernet0/0"},{"interface":"XGigabitEthernet0/0"}],"ip":{"address":{"address":"192.0.2.10","mask":"255.255.255.0"},"mtu":"1450","name-server":["203.0.113.53","198.51.100.53"]},"mac":{"address":{"manual":"02:00:00:00:00:20"}}},
+  "Bridge1": {"rename":"Secondary","description":"Secondary bridge configuration","include":[],"ip":{"address":{"address":"198.51.100.1","mask":"255.255.255.0"},"mtu":"1460"}},
+  "Bridge3": {"rename":"Segment-10","description":"Inherited VLAN segment","inherit":{"interface":"GigabitEthernet0/Vlan10"},"iseg":{"vlan":"10","port":"1","vlan-port":"","include":"","free-port":"1","busy-vlan":""},"ip":{"address":{"address":"192.0.2.30","mask":"255.255.255.0"},"mtu":"1430"}},
+  "Bridge4": {"rename":"Segment-20","description":"Included VLAN segment","include":[{"interface":"GigabitEthernet0/0"},{"interface":"GigabitEthernet0/Vlan20"}],"iseg":{"vlan":"20","port":"1","vlan-port":"","include":"GigabitEthernet0/0","free-port":"2","busy-vlan":""},"ip":{"address":{"address":"192.0.2.40","mask":"255.255.255.0"},"mtu":"1440"}},
+  "GigabitEthernet0/Vlan10": {"description":"VLAN 10"},
+  "GigabitEthernet0/Vlan20": {"description":"VLAN 20"},
+  "FastEthernet0": {"rename":"FE-LINK","description":"Fast Ethernet synthetic record","ip":{"address":{"address":"192.0.2.50","mask":"255.255.255.0"}}}
+}

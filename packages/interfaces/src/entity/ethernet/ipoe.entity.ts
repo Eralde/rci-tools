@@ -4,7 +4,6 @@ import type {RciQuery} from '@rci-tools/core';
 import type {ModelContext} from '../../context';
 import {
   BaseTrait,
-  ComplexIspTrait,
   DeletableTrait,
   IgmpTrait,
   IpDnsTrait,
@@ -32,7 +31,6 @@ import {type InterfaceIpoeConfiguration, NDM_NETWORK_ROLE, NO_COMMAND, type NdmN
 // dprint-ignore
 export interface IpoeEntity extends
   BaseTrait,
-  ComplexIspTrait,
   DeletableTrait,
   IgmpTrait,
   IpDnsTrait,
@@ -52,7 +50,6 @@ export interface IpoeEntity extends
 export const IpoeEntityMixin = Mixin(
   Mixin(
     BaseTrait,
-    ComplexIspTrait,
     DeletableTrait,
     IgmpTrait,
     IpDnsTrait,

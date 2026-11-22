@@ -1,0 +1,4 @@
+{
+  "Dsl0/Ipvc0": {"role":"inet","port":"Dsl0/Pvc0","vpi":"8","vci":"35","encapsulation":"llc","vlan":"0","pvc-vlan":false,"bridge":"Bridge2","free-port":"","busy-pvc":"","busy-vlan":""},
+  "Dsl0/Ipvc1": {"role":"iptv","port":"","vpi":"8","vci":"36","encapsulation":"llc","vlan":"0","pvc-vlan":false,"bridge":"","free-port":"","busy-pvc":"","busy-vlan":""}
+}

@@ -112,33 +112,6 @@ export class BaseTrait implements BaseTrait {
     });
   }
 
-  /**
-   * NDM does not generate human-readable descriptions for network interfaces.
-   * But in the web UI we need to show the user a nice label instead of
-   * something like 'GigabitEthernet0/Vlan123'.
-   *
-   * Since we agreed that some predefined interfaces should have language-specific labels
-   * (e.g. Bridge0 -> 'Home network'/'Домашняя сеть'), this method does not return a label string,
-   * but the data needed to generate the label string with a translation service instance.
-   *
-   * See `_getInterfaceLabel` inside `interfaces.service.js` in `ndw2` as a reference for this method overloads
-   * @see https://github.com/ndmsystems/ndw2/blob/c2a9b2f0ac54b4bc2e87b87f119061aa4d332af6/src/app/services/interfaces.service.js#L611
-   *
-   * <! ATTENTION !>
-   *   If you need to get labels for a list of entities
-   *   (e.g. to generate an options list for a dropdown menu),
-   *   you should use `InterfaceL10nService.getBaseEntityListLabels`
-   *   or `InterfaceL10nService.getDetailedEntityListLabels` to avoid duplicate labels.
-   *
-   *   DO NOT use values returned by one of the following methods:
-   *    - `entity.getLabelData`
-   *    - `InterfaceL10nService.getBaseEntityLabel`
-   *    - `InterfaceL10nService.getDetailedEntityLabel`
-   *
-   *   independently if your list of entities can include
-   *   parts of a single "connection" (e.g. both `ipoe` and bound tunnel interfaces are in the same list)
-   * <! ATTENTION !>
-   */
   public getLabelData(): EntityLabelData {
     return {
       label: this.description.readConfig() || this.name,

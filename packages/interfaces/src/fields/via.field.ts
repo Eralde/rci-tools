@@ -47,6 +47,6 @@ export class ViaField extends BaseField<string> {
   }
 
   public setEntity(target: InterfaceEntityType | null): RciQuery[] {
-    return this.getValueChangingQuery(target ? target.name : '');
+    return this.makeQueries(target ? target.name : '');
   }
 }

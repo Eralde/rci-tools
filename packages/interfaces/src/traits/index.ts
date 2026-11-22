@@ -2,7 +2,6 @@ export * from './auth.trait';
 export * from './base/base.trait';
 export * from './base/role-label.trait';
 export * from './base/roles.trait';
-export * from './complex-isp.trait';
 export * from './create-delete.trait';
 export * from './deletable.trait';
 export * from './dsl.trait';

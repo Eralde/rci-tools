@@ -11,10 +11,10 @@ export class ConfLayerProcessor implements LayerProcessor {
   public readonly tag = 'ConfLayerProcessor';
   public readonly layer = 'conf';
   public readonly processedDetails = [
-    'base', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Base
+    'base',
     'schedule',
-    'mws', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#MWS
-    'standby', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Standby
+    'mws',
+    'standby',
   ];
 
   public processLayer({layerStatus, layerDetails, NDM}: ProcessLayerArgument): EntityStatusInfo | null {
@@ -45,7 +45,6 @@ export class ConfLayerProcessor implements LayerProcessor {
             type: STATUS_TYPE.INFO,
           };
 
-        // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Base
         // MWS auto-shutdown is enabled and controller is unreachable:
         case 'mws':
           return {
@@ -54,7 +53,6 @@ export class ConfLayerProcessor implements LayerProcessor {
             type: STATUS_TYPE.INFO,
           };
 
-        // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Standby
         // The standby mode is enabled, and the interface priority is less than the current WAN connection.
         case 'standby':
           return {

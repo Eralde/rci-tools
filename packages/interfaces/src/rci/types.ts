@@ -2,9 +2,9 @@ import type {NdmNetworkRole} from './constants';
 import type {NO_COMMAND_TYPE} from './no-command';
 import type {ExclusiveOr, RequireAtLeastOneProp, RequireExactlyOneOf} from './type.utils';
 
-// The types below are trimmed copies of the corresponding ndw3 API types (`@api/*`):
-// only the fields `model` actually reads. They are compared by shape, so the API types
-// stay assignable to them (and vice versa for the "both directions" types).
+// The types below describe RCI configuration data and keep only the fields the model reads.
+// They are compared by shape, so fuller API types stay assignable to them
+// (and vice versa for the "both directions" types).
 
 // --- `interface <name> ipv6`
 

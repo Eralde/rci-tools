@@ -11,8 +11,8 @@ export class Ipv4LayerProcessor implements LayerProcessor {
   public readonly tag = 'Ipv4LayerProcessor';
   public readonly layer = 'ipv4';
   public readonly processedDetails = [
-    'ip', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#IPv4
-    'dhcp-client', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#DHCP-client
+    'ip',
+    'dhcp-client',
   ];
 
   public processLayer({layerStatus, layerDetails, entityStatus}: ProcessLayerArgument): EntityStatusInfo | null {

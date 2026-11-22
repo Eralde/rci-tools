@@ -58,9 +58,10 @@ export class WrappedStringField extends BaseField<string> {
     public wrapperPropertyName: string,
     public override options: FieldOptions<string> = {},
   ) {
-    super(entity, writePath);
-
-    this.readPath = `sc.${this.writePath}.${this.wrapperPropertyName}`;
+    super(entity, writePath, {
+      ...options,
+      readPath: options.readPath ?? `sc.${writePath}.${wrapperPropertyName}`,
+    });
   }
 
   public getDefaultValue(): string {
@@ -74,10 +75,6 @@ export class WrappedStringField extends BaseField<string> {
   }
 
   public override getValueChangingQuery(value: string): RciQuery[] {
-    if (!this.areRequirementsFulfilled()) {
-      return [];
-    }
-
     const data = value
       ? {[this.wrapperPropertyName]: value}
       : NO_COMMAND;

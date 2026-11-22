@@ -7,7 +7,6 @@ import {
   STATUS_TYPE,
 } from '../status.types';
 
-// @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#DSL
 export class DslProcessor implements LayerProcessor {
   public readonly tag = 'DslProcessor';
   public readonly layer = 'link';

@@ -2,7 +2,6 @@ import {Mixin, hasMixin} from 'ts-mixer';
 import * as _ from 'lodash-es';
 import {
   BaseTrait,
-  ComplexIspTrait,
   CreateDeleteTrait,
   IgmpTrait,
   IncludeTrait,
@@ -29,7 +28,6 @@ import {NDM_NETWORK_ROLE} from '../rci';
 // dprint-ignore
 export interface BridgeEntity extends
   BaseTrait,
-  ComplexIspTrait, // DSL-related bridge
   CreateDeleteTrait,
   IgmpTrait,
   IncludeTrait,
@@ -48,7 +46,6 @@ export interface BridgeEntity extends
 export const BridgeEntityMixin = Mixin(
   Mixin(
     BaseTrait,
-    ComplexIspTrait,
     CreateDeleteTrait,
     IgmpTrait,
     IncludeTrait,
@@ -84,11 +81,6 @@ export class BridgeEntity extends BridgeEntityMixin implements BridgeEntity {
 
   public isDslBridge(): boolean {
     return this.getRelatedIpvcEntities().length > 0;
-  }
-
-  // Overloads ComplexIspTrait.isIsp
-  public override isIsp(): boolean {
-    return this.isDslBridge() && this.hasRole(NDM_NETWORK_ROLE.INET);
   }
 
   public override getLabelData(): EntityLabelData {

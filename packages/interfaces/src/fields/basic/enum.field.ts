@@ -19,10 +19,6 @@ export class EnumField<Enum> extends BaseField<Enum> {
   }
 
   public override getValueChangingQuery(value: Enum): RciQuery[] {
-    if (!this.areRequirementsFulfilled()) {
-      return [];
-    }
-
     const data = value === this.defaultValue
       ? NO_COMMAND
       : String(value);

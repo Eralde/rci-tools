@@ -1,0 +1,7 @@
+{
+  "Dsl0": {"operating-mode":{"mode":"vdsl2-cpe"},"vdsl":{"carrier":"up"}},
+  "Dsl0/Ipvc0": {"ipvc":{"role":"inet"}},
+  "Dsl0/Ipvc1": {"ipvc":{"role":"iptv"}},
+  "Pvc0": {},
+  "Bridge2": {"rename":"DSL-INET","description":"DSL internet bridge","include":[]}
+}

@@ -1,0 +1,68 @@
+{
+  "GigabitEthernet1/MapT0": {
+    "name": "GigabitEthernet1/MapT0",
+    "type": "MapT",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "GigabitEthernet1/MapT0"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "MapT"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "address": "192.0.2.21"
+      },
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/MapT0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/MapT0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isConnected()": false,
+    "getCurrentSource()": "",
+    "getCurrentDestination()": ""
+  }
+}

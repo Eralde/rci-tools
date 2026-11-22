@@ -1,0 +1,154 @@
+{
+  "FastEthernet0": {
+    "name": "FastEthernet0",
+    "type": "FastEthernet",
+    "rename": "FE-LINK",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "Fast Ethernet synthetic record"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "FastEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {},
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "FastEthernet0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "Fast Ethernet synthetic record",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [
+      {
+        "data": {
+          "description": {
+            "no": true
+          },
+          "name": "FastEthernet0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.address.readConfig": {
+      "address": "192.0.2.50",
+      "dhcp": false,
+      "mask": "255.255.255.0"
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "address": [
+              {
+                "no": true
+              }
+            ]
+          },
+          "name": "FastEthernet0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "FastEthernet0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "192.0.2.50/24",
+    "ip.getSubnetSize": 24,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "FastEthernet0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ]
+  }
+}

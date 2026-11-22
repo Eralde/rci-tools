@@ -16,14 +16,18 @@ export class StringListField extends ObjectListField<string> {
   }
 
   public override setScalarList(list: string[]): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     if (this.isListEqual(list)) {
       return [];
     }
 
     if (list.length === 0) {
-      return this.getValueChangingQuery(NO_COMMAND);
+      return this.makeQueries(NO_COMMAND);
     }
 
-    return this.getValueChangingQuery(list);
+    return this.makeQueries(list);
   }
 }

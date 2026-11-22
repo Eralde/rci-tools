@@ -11,8 +11,8 @@ export class PppProcessor implements LayerProcessor {
   public readonly tag = 'PppProcessor';
   public readonly layer = 'link';
   public readonly processedDetails = [
-    'ppp', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#PPP
-    'ppp-tunnel', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#PPP-Tunnel
+    'ppp',
+    'ppp-tunnel',
   ];
 
   // eslint-disable-next-line max-lines-per-function

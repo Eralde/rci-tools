@@ -3,7 +3,6 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {
   BaseTrait,
-  ComplexIspTrait,
   DeletableTrait,
   DslTrait,
   IgmpTrait,
@@ -33,7 +32,6 @@ import {type InterfaceIpvcConfiguration, NDM_NETWORK_ROLE, NO_COMMAND, type NdmN
 // dprint-ignore
 export interface IpvcEntity extends
   BaseTrait,
-  ComplexIspTrait,
   DeletableTrait,
   DslTrait,
   IgmpTrait,
@@ -53,7 +51,6 @@ export interface IpvcEntity extends
 export const IpvcEntityMixin = Mixin(
   Mixin(
     BaseTrait,
-    ComplexIspTrait,
     DeletableTrait,
     DslTrait,
     IgmpTrait,
@@ -137,12 +134,6 @@ export class IpvcEntity extends IpvcEntityMixin implements IpvcEntity {
   /**
    * RolesTrait overload END
    */
-
-  // Overloads ComplexIspTrait.isIsp
-  public override isIsp(): boolean {
-    return this.hasRole(NDM_NETWORK_ROLE.INET)
-      && !_.get(this.dto, 'sc.ipvc.bridge');
-  }
 
   public override getTypeInfo(): EntityTypeInfo {
     // eslint-disable-next-line @typescript-eslint/no-use-before-define

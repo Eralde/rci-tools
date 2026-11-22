@@ -1,0 +1,12 @@
+{
+  "Dsl0": {"id":"Dsl0","index":0,"type":"Dsl","opmode":"vdsl2-cpe","summary":{"layer":{"conf":"running","link":"connecting"}},"details":{"dsl":{"layer":"link","status":"connecting","stage":"handshake"}}},
+  "Dsl1": {"id":"Dsl1","index":1,"type":"Dsl","summary":{"layer":{"conf":"running","link":"disabled"}},"details":{"dsl":{"layer":"link","status":"disabled"}}},
+  "Dsl2": {"id":"Dsl2","index":2,"type":"Dsl","summary":{"layer":{"conf":"running","link":"connecting"}},"details":{"dsl":{"layer":"link","status":"connecting","stage":"idle"}}},
+  "Dsl3": {"id":"Dsl3","index":3,"type":"Dsl","no-carrier":4,"summary":{"layer":{"conf":"running","link":"connecting"}},"details":{"dsl":{"layer":"link","status":"connecting","stage":"idle"}}},
+  "Dsl4": {"id":"Dsl4","index":4,"type":"Dsl","summary":{"layer":{"conf":"running","link":"connecting"}},"details":{"dsl":{"layer":"link","status":"connecting","stage":"training"}}},
+  "Dsl5": {"id":"Dsl5","index":5,"type":"Dsl","summary":{"layer":{"conf":"running","link":"connecting"}},"details":{"dsl":{"layer":"link","status":"connecting","stage":"unexpected"}}},
+  "Dsl0/Ipvc0": {"id":"Dsl0/Ipvc0","index":0,"type":"Ipvc","summary":{"layer":{"conf":"running","link":"running"}},"details":{}},
+  "Dsl0/Ipvc1": {"id":"Dsl0/Ipvc1","index":1,"type":"Ipvc","summary":{"layer":{"conf":"running","link":"running"}},"details":{}},
+  "Pvc0": {"id":"Pvc0","index":0,"type":"Pvc","summary":{"layer":{"conf":"running","link":"running"}},"details":{}},
+  "Bridge2": {"id":"Bridge2","index":2,"type":"Bridge","summary":{"layer":{"conf":"running","link":"running"}},"details":{}}
+}

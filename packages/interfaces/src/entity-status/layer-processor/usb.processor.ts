@@ -11,7 +11,7 @@ export class UsbProcessor implements LayerProcessor {
   public readonly tag = 'UsbProcessor';
   public readonly layer = 'link';
   public readonly processedDetails = [
-    'usb', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#USB
+    'usb',
   ];
 
   public processLayer({layerStatus, layerDetails, entityStatus}: ProcessLayerArgument): EntityStatusInfo | null {

@@ -1,0 +1,15 @@
+{
+  "GigabitEthernet1": {
+    "inet-port": "0",
+    "inet-vlan": "",
+    "inet-pcp": "",
+    "iptv-port": "",
+    "iptv-vlan": "",
+    "iptv-pcp": "",
+    "voip-port": "",
+    "voip-vlan": "",
+    "voip-pcp": "",
+    "free-port": "1,2,3,4,5",
+    "busy-vlan": ""
+  }
+}

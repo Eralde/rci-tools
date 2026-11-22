@@ -116,20 +116,17 @@ export const ENTITY_STATUS = {
   WIFI_HWSTATE_OFF: 'WIFI_HWSTATE_OFF',
 
   // A DFS check is in progress (clients can't connect to the 5 GHz AccessPoints during the check)
-  // [DOCS]: https://ndm.atlassian.net/wiki/spaces/N/pages/2454061063
   WIFI_DFS_CHECK_IN_PROGRESS: 'DFS_CHECK_IN_PROGRESS',
 
   // -- [ENTITY_STATUS_KIND.CONNECTING] --
   // generic status for most interfaces
   CONNECTING: 'CONNECTING',
 
-  // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Mobile
   INITIALIZING_DEVICE: 'INITIALIZING_DEVICE',
   WAITING_FOR_NETWORK: 'WAITING_FOR_NETWORK',
   CONNECTING_TO_BASE_STATION: 'CONNECTING_TO_BASE_STATION',
   SCANNING: 'SCANNING',
 
-  // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#DSL
   // used for both "handshake" & "training" stages; "idle" stage with "no-carrier" > 0 is treated as FAIL_LINK
   DSL_LINE_CONNECTING: 'DSL_LINE_CONNECTING',
 

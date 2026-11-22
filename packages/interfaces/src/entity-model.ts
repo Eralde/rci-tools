@@ -101,7 +101,6 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
     return _.values(responses.show).map((showData: GenericObject): EntityDto => {
       // It is possible that data from the `show interface` command,
       // which is not present in the data from the `show sc interface` command
-      // @see https://ndm.atlassian.net/browse/NDM-3738
       const sc = _.get(responses.sc, showData['id'], {}); // interface configuration (cached)
 
       return {

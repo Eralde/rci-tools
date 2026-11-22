@@ -113,8 +113,6 @@ export class PortEntity extends PortEntityMixin implements PortEntity {
     return this.label;
   }
 
-  // Changes in the API:
-  // @see https://ndm.atlassian.net/browse/NDM-4328
   public isSfpPort(): boolean {
     return _.has(this.dto.show, 'sfp');
   }

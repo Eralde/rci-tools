@@ -1,12 +1,14 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {BooleanField} from '../basic';
+import type {FieldOptions} from '../_base.field';
 import type {BaseTrait} from '../../traits/base/base.trait';
 import {makeConfigurationQueries} from '../../helpers';
 
 export class ConnectField extends BooleanField {
   constructor(
     public override entity: BaseTrait,
+    options: Pick<FieldOptions<boolean>, 'requires'> = {},
   ) {
     super(
       entity,
@@ -14,6 +16,7 @@ export class ConnectField extends BooleanField {
       {
         defaultValue: false,
         readPath: 'connect.no',
+        ...options,
       },
     );
   }
@@ -27,6 +30,10 @@ export class ConnectField extends BooleanField {
   }
 
   public override writeConfig(model: boolean): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     return makeConfigurationQueries(
       this.entity.name,
       this.writePath,

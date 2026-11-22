@@ -1,0 +1,1 @@
+{"UsbDsl0":{"id":"UsbDsl0","index":0,"type":"UsbDsl","summary":{"layer":{"conf":"running","link":"detached"}},"details":{"usb":{"layer":"link","status":"detached","reason":"unplugged"}}}}

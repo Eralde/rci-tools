@@ -1,0 +1,71 @@
+{
+  "GigabitEthernet1/DsLite0": {
+    "name": "GigabitEthernet1/DsLite0",
+    "type": "DsLite",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "GigabitEthernet1/DsLite0"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "DsLite"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "address": "192.0.2.20"
+      },
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/DsLite0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "destination.readConfig": "",
+    "destination.writeConfig(same)": [],
+    "destination.writeConfig(default)": [],
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "GigabitEthernet1/DsLite0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isConnected()": true,
+    "getCurrentSource()": "",
+    "getCurrentDestination()": ""
+  }
+}

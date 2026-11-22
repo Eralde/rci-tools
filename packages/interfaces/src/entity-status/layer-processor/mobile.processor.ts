@@ -29,7 +29,7 @@ export class MobileProcessor implements LayerProcessor {
   public readonly tag = 'MobileProcessor';
   public readonly layer = 'ctrl';
   public readonly processedDetails = [
-    'mobile', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Mobile
+    'mobile',
   ];
 
   // eslint-disable-next-line max-lines-per-function

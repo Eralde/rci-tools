@@ -1,0 +1,198 @@
+{
+  "WifiMaster0": {
+    "name": "WifiMaster0",
+    "type": "WifiMaster",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "WifiMaster0"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "WifiMaster"
+      ]
+    },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "WifiMaster0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": true,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [
+      {
+        "data": {
+          "name": "WifiMaster0",
+          "up": false
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "standard.readConfig": "BGN+AX+BE",
+    "standard.writeConfig(same)": [],
+    "standard.writeConfig(default)": [
+      {
+        "data": {
+          "compatibility": [
+            {
+              "annex": {
+                "no": true
+              }
+            }
+          ],
+          "name": "WifiMaster0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "channelWidth.readConfig": "40-below",
+    "channelWidth.writeConfig(same)": [],
+    "channelWidth.writeConfig(default)": [
+      {
+        "data": {
+          "channel": {
+            "width": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "channel.readConfig": "0",
+    "channel.writeConfig(same)": [],
+    "channel.writeConfig(default)": [],
+    "wifi.band()": "2",
+    "getRemainingDfsCheckDuration()": 0
+  },
+  "WifiMaster1": {
+    "name": "WifiMaster1",
+    "type": "WifiMaster",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "WifiMaster1"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "WifiMaster"
+      ]
+    },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "WifiMaster1",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": true,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [
+      {
+        "data": {
+          "name": "WifiMaster1",
+          "up": false
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "standard.readConfig": "AN+AC+AX+BE",
+    "standard.writeConfig(same)": [],
+    "standard.writeConfig(default)": [
+      {
+        "data": {
+          "compatibility": [
+            {
+              "annex": {
+                "no": true
+              }
+            }
+          ],
+          "name": "WifiMaster1"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "channelWidth.readConfig": "160",
+    "channelWidth.writeConfig(same)": [],
+    "channelWidth.writeConfig(default)": [
+      {
+        "data": {
+          "channel": {
+            "width": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster1"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "channel.readConfig": "0",
+    "channel.writeConfig(same)": [],
+    "channel.writeConfig(default)": [],
+    "wifi.band()": "5",
+    "getRemainingDfsCheckDuration()": 0
+  }
+}

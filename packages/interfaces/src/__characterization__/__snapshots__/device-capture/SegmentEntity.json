@@ -1,0 +1,517 @@
+{
+  "Bridge0": {
+    "name": "Bridge0",
+    "type": "Bridge",
+    "rename": "Home",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 10276,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "Home network"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "Bridge"
+      ]
+    },
+    "getStatus": {
+      "kind": "unknown",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "Bridge0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "Home network",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [
+      {
+        "data": {
+          "description": {
+            "no": true
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "up.readConfig": true,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [
+      {
+        "data": {
+          "name": "Bridge0",
+          "up": false
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": true,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [
+      {
+        "data": {
+          "igmp": {
+            "downstream": false
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "1500",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "mtu": {
+              "no": true
+            }
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.address.readConfig": {
+      "address": "192.168.1.1",
+      "dhcp": false,
+      "mask": "255.255.255.0"
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "address": {
+              "dhcp": false,
+              "no": true
+            }
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.address.readConfig": [
+      {
+        "auto": false
+      }
+    ],
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.address.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "address": []
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteOne(first)+getScalarList": {
+      "queries": [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      "rest": []
+    },
+    "ipv6.address.deleteOne(first)>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": [
+                {
+                  "auto": false
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": []
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.prefix.readConfig": [
+      {
+        "auto": false
+      }
+    ],
+    "ipv6.prefix.writeConfig(same)": [],
+    "ipv6.prefix.writeConfig(default)": [
+      {
+        "data": {
+          "ipv6": {
+            "prefix": []
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteOne(first)+getScalarList": {
+      "queries": [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      "rest": []
+    },
+    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false,
+                  "no": true
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": [
+                {
+                  "auto": false
+                }
+              ]
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
+      [],
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": []
+            },
+            "name": "Bridge0"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
+    ],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "mac.readConfig": {
+      "address": "",
+      "mode": "DEFAULT"
+    },
+    "mac.writeConfig(same)": [],
+    "mac.writeConfig(default)": [],
+    "iseg.readConfig": {
+      "accessPorts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "include": [
+        "WifiMaster0/AccessPoint0",
+        "WifiMaster1/AccessPoint0"
+      ],
+      "trunkPorts": [],
+      "vlan": ""
+    },
+    "iseg.writeConfig(same)": [],
+    "iseg.writeConfig(default)": [
+      {
+        "data": {
+          "iseg": {
+            "include": "",
+            "port": "",
+            "vlan": "",
+            "vlan-port": ""
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "192.168.1.1/24",
+    "ip.getSubnetSize": 24,
+    "ip.getCurrentAddress": "192.168.1.1",
+    "ip.getCurrentMask": "255.255.255.0",
+    "ipv6.getCurrentAddresses": [
+      "fd93:8f63:aae5:0:52ff:20ff:fefe:c2eb"
+    ],
+    "include.getIncludedEntities": [
+      {
+        "$entity": "GigabitEthernet0/Vlan1"
+      },
+      {
+        "$entity": "WifiMaster0/AccessPoint0"
+      },
+      {
+        "$entity": "WifiMaster1/AccessPoint0"
+      },
+      {
+        "$entity": "XGigabitEthernet0"
+      }
+    ],
+    "include.getIncludeQueries(<first Port>)": [
+      {
+        "data": {
+          "include": {
+            "interface": "GigabitEthernet1/0"
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "include.getExcludeQueries(<first Port>)": [
+      {
+        "data": {
+          "include": {
+            "interface": "GigabitEthernet1/0",
+            "no": true
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "iseg": {
+            "no": true
+          },
+          "name": "Bridge0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "iseg.getCurrentVlanId": "1",
+    "iseg.getAccessPorts": [
+      {
+        "$entity": "GigabitEthernet0/0"
+      },
+      {
+        "$entity": "GigabitEthernet0/1"
+      },
+      {
+        "$entity": "GigabitEthernet0/2"
+      },
+      {
+        "$entity": "GigabitEthernet0/3"
+      },
+      {
+        "$entity": "XGigabitEthernet0/0"
+      }
+    ]
+  },
+  "$static": {
+    "creation.makeQueries": [
+      {
+        "data": {
+          "include": "",
+          "name": "",
+          "port": "1",
+          "vlan": "30",
+          "vlan-port": ""
+        },
+        "extractData": false,
+        "path": "interface.iseg"
+      }
+    ]
+  }
+}

@@ -6,7 +6,11 @@ import type {RciListType} from './list.types';
 import {NO_COMMAND} from '../../rci';
 
 export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
-  protected override configValue: T[] = [];
+  #items: T[] | undefined;
+
+  protected override get configValue(): T[] {
+    return this.#items ??= this.readConfig();
+  }
 
   constructor(
     public override entity: BaseTrait,
@@ -16,8 +20,6 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
     public override options: FieldOptions<RciListType<T>> = {},
   ) {
     super(entity, writePath, options);
-
-    this.setReadPath();
   }
 
   public getDefaultValue(): RciListType<T> {
@@ -25,13 +27,17 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
   }
 
   public deleteAll(): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     if (_.isEmpty(this.configValue)) {
       return [];
     }
 
-    this.configValue = [];
+    this.#items = [];
 
-    return this.getValueChangingQuery(NO_COMMAND);
+    return this.makeQueries(NO_COMMAND);
   }
 
   public getScalarList(): S[] {
@@ -39,6 +45,10 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
   }
 
   public setScalarList(list: S[]): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     if (this.isListEqual(list)) {
       return [];
     }
@@ -48,22 +58,26 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
       ...list.map((item) => this.fromScalar(item)),
     ] as RciListType<T>;
 
-    return this.getValueChangingQuery(_list);
+    return this.makeQueries(_list);
   }
 
   public deleteOne(item: T): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     const currentLength = this.configValue.length;
 
-    this.configValue = _.filter(this.configValue, (_item) => !_.isEqual(_item, item));
+    this.#items = _.filter(this.configValue, (_item) => !_.isEqual(_item, item));
 
     if (this.configValue.length === currentLength) {
       return [];
     }
 
-    return this.getValueChangingQuery([{...item, ...NO_COMMAND}]);
+    return this.makeQueries([{...item, ...NO_COMMAND}]);
   }
 
-  public override readConfig(): RciListType<T> {
+  public override readConfig(): T[] {
     const list = _.get(this.entity.dto, this.readPath, []) as S[];
 
     return _.map(

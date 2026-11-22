@@ -141,8 +141,6 @@ export class StatusProcessor {
   // The `ENTITY_STATUS.CONNECTED_TO_IPV6` status is returned if all levels except `ipv4` are in the "running" state.
   // This status should be additionally clarified by processing the `ipv4` level details for any IPv4-related issued
   // (e.g., an IPv4 address conflict).
-  //
-  // @see https://ndm.atlassian.net/browse/NDW3-1362
   protected checkIfConnected(
     interfaceStatus: GenericObject,
     existingLayers: NdmLayerName[],

@@ -12,4 +12,5 @@ export * from './list/object.list.field';
 export * from './list/string.list.field';
 export * from './mac.address.field';
 export * from './mobile/';
+export * from './requirements';
 export * from './via.field';

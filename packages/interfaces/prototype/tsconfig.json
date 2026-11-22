@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "useDefineForClassFields": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "outDir": "./out",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      // the current (ts-mixer) implementation, built by `npx tsup`
+      "@old": ["../dist/index"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

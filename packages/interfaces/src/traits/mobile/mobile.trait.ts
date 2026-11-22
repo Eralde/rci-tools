@@ -28,7 +28,6 @@ export interface MobileConnectionInfo {
 }
 
 export interface MobileTrait extends BaseTrait {
-  isIsp(): boolean;
   isPlugged(): boolean;
 
   getCurrentImei(): string;
@@ -54,10 +53,6 @@ export class MobileTrait extends BaseTrait implements MobileTrait {
 
     this.apn = new ApnField(this);
     this.acq = new EnumField<MOBILE_ACQ>(this, MOBILE_ACQ.AUTO, 'mobile.acq');
-  }
-
-  public isIsp(): boolean {
-    return _.has(this, 'dto.sc.ip.global.order');
   }
 
   public isPlugged(): boolean {

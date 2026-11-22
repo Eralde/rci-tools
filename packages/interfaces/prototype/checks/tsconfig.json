@@ -1,0 +1,11 @@
+{
+  // Negative check: compiling this project must fail with TS2729 on one line only
+  "compilerOptions": {
+    "target": "ES2022",
+    "strict": true,
+    "useDefineForClassFields": true,
+    "types": [],
+    "noEmit": true
+  },
+  "files": ["bad-init.ts"]
+}

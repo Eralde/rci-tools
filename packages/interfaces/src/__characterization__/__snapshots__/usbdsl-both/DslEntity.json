@@ -1,0 +1,212 @@
+{
+  "UsbDsl0": {
+    "name": "UsbDsl0",
+    "type": "UsbDsl",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "",
+      "suffixData": {
+        "dslOpmode": "undefined"
+      },
+      "typeLabel": "DSL"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "UsbDsl"
+      ]
+    },
+    "getStatus": {
+      "kind": "detached",
+      "status": "UNPLUGGED",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "UsbDsl0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "ipv6.address.readConfig": [],
+    "ipv6.address.writeConfig(same)": [],
+    "ipv6.address.writeConfig(default)": [],
+    "ipv6.address.getScalarList": [],
+    "ipv6.address.deleteAll": [],
+    "ipv6.address.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.address.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.address.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.readConfig": [],
+    "ipv6.prefix.writeConfig(same)": [],
+    "ipv6.prefix.writeConfig(default)": [],
+    "ipv6.prefix.getScalarList": [],
+    "ipv6.prefix.deleteAll": [],
+    "ipv6.prefix.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.prefix.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.gateway.readConfig": "",
+    "ipv6.gateway.writeConfig(same)": [],
+    "ipv6.gateway.writeConfig(default)": [],
+    "ipv6.dns.readConfig": [],
+    "ipv6.dns.writeConfig(same)": [],
+    "ipv6.dns.writeConfig(default)": [],
+    "ipv6.dns.getScalarList": [],
+    "ipv6.dns.deleteAll": [],
+    "ipv6.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ipv6.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ipv6.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ipv6.acceptRemoteDns.readConfig": true,
+    "ipv6.acceptRemoteDns.writeConfig(same)": [],
+    "ipv6.acceptRemoteDns.writeConfig(default)": [],
+    "mac.readConfig": {
+      "address": "",
+      "mode": "DEFAULT"
+    },
+    "mac.writeConfig(same)": [],
+    "mac.writeConfig(default)": [],
+    "operatingMode.readConfig": {
+      "annex": "",
+      "mode": "auto"
+    },
+    "operatingMode.writeConfig(same)": [],
+    "operatingMode.writeConfig(default)": [],
+    "ispProfile.readConfig": {
+      "country": "",
+      "profile": ""
+    },
+    "ispProfile.writeConfig(same)": [],
+    "ispProfile.writeConfig(default)": [],
+    "carrier.readConfig": "",
+    "carrier.writeConfig(same)": [],
+    "carrier.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "ipv6.getCurrentAddresses": [],
+    "lifecycle.makeDeletionQueries": [],
+    "dsl.getParentDslEntity()": {
+      "$entity": "UsbDsl0"
+    },
+    "dsl.getInetIpvc()": null,
+    "dsl.makeIpvcQueries(model)": [],
+    "dsl.getCurrentOpmode()": "undefined",
+    "dsl.isIpvc": false
+  }
+}

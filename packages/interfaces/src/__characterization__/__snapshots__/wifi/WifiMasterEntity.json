@@ -1,0 +1,137 @@
+{
+  "WifiMaster0": {
+    "name": "WifiMaster0",
+    "type": "WifiMaster",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 0,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "WifiMaster0"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "WifiMaster"
+      ]
+    },
+    "getStatus": {
+      "kind": "disabled",
+      "status": "DFS_CHECK_IN_PROGRESS",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "WifiMaster0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "standard.readConfig": "",
+    "standard.writeConfig(same)": [],
+    "standard.writeConfig(default)": [],
+    "channelWidth.readConfig": "20",
+    "channelWidth.writeConfig(same)": [],
+    "channelWidth.writeConfig(default)": [
+      {
+        "data": {
+          "channel": {
+            "width": {
+              "no": true
+            }
+          },
+          "name": "WifiMaster0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "channel.readConfig": "0",
+    "channel.writeConfig(same)": [],
+    "channel.writeConfig(default)": [],
+    "wifi.band()": "2",
+    "getRemainingDfsCheckDuration()": 75
+  },
+  "WifiMaster1": {
+    "name": "WifiMaster1",
+    "type": "WifiMaster",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": 1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "WifiMaster1"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "WifiMaster"
+      ]
+    },
+    "getStatus": {
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "WifiMaster1",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "standard.readConfig": "",
+    "standard.writeConfig(same)": [],
+    "standard.writeConfig(default)": [],
+    "channelWidth.readConfig": "",
+    "channelWidth.writeConfig(same)": [],
+    "channelWidth.writeConfig(default)": [],
+    "channel.readConfig": "0",
+    "channel.writeConfig(same)": [],
+    "channel.writeConfig(default)": [],
+    "wifi.band()": "5",
+    "getRemainingDfsCheckDuration()": 0
+  }
+}

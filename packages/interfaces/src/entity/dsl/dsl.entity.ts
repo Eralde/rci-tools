@@ -4,7 +4,6 @@ import type {RciQuery} from '@rci-tools/core';
 import type {ModelContext} from '../../context';
 import {
   BaseTrait,
-  ComplexIspTrait,
   DeletableTrait,
   DslTrait,
   IgmpTrait,
@@ -41,7 +40,6 @@ import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
 // dprint-ignore
 export interface DslEntity extends
   BaseTrait,
-  ComplexIspTrait,
   // the parent DSL interface can't be removed,
   // but the `ipvc` interlayer can be called with `no: true`
   DeletableTrait,
@@ -70,7 +68,6 @@ export interface DslEntity extends
 export const DslEntityMixin = Mixin(
   Mixin(
     BaseTrait,
-    ComplexIspTrait,
     DeletableTrait,
     DslTrait,
     IgmpTrait,
@@ -220,13 +217,12 @@ export class DslEntity extends DslEntityMixin implements DslEntity {
     return String(_.get(this.dto, 'show.opmode'));
   }
 
-  // Overloads ComplexIspTrait.isIsp
-  public override isIsp(): boolean {
+  private isInetIpvc(): boolean {
     return this.isIpvc && this.hasRole(NDM_NETWORK_ROLE.INET);
   }
 
   public override getTypeInfo(): EntityTypeInfo {
-    return this.isIsp()
+    return this.isInetIpvc()
       ? getIpvcTypeInfo(this)
       : {parts: [this.type]};
   }

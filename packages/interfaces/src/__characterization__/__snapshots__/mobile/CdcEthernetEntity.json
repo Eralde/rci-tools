@@ -1,0 +1,2275 @@
+{
+  "CdcEthernet0": {
+    "name": "CdcEthernet0",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet0"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {},
+      "kind": "running",
+      "status": "CONNECTED",
+      "type": "SUCCESS"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet0",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": true,
+      "order": 0
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "lte",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [
+      {
+        "data": {
+          "mobile": {
+            "acq": {
+              "no": true
+            }
+          },
+          "name": "CdcEthernet0"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet0",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "000000000000001",
+    "mobile.getCurrentModemName()": "CDC modem",
+    "mobile.getCurrentStandard()": "4G",
+    "mobile.getCurrentApn()": "internet",
+    "mobile.getCurrentOperatorName()": "Example Mobile",
+    "mobile.getCurrentSignalLevel()": 4,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet0",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": true
+  },
+  "CdcEthernet1": {
+    "name": "CdcEthernet1",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet1"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "connecting",
+      "status": "INITIALIZING_DEVICE",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet1",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet1"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet1",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet1",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet2": {
+    "name": "CdcEthernet2",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet2"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "connecting",
+      "status": "WAITING_FOR_NETWORK",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet2",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet2"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet2",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet2",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet3": {
+    "name": "CdcEthernet3",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet3"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "connecting",
+      "status": "CONNECTING_TO_BASE_STATION",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet3",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet3"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet3",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet3",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet4": {
+    "name": "CdcEthernet4",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet4"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "connecting",
+      "status": "SCANNING",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet4",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet4"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet4",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet4",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet5": {
+    "name": "CdcEthernet5",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet5"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": "Initializing"
+      },
+      "kind": "connecting",
+      "status": "INITIALIZING_DEVICE",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet5",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet5"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet5",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet5",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet6": {
+    "name": "CdcEthernet6",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet6"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "TRAFFIC_LIMIT_EXCEEDED",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet6",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet6"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet6",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet6",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet7": {
+    "name": "CdcEthernet7",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet7"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "SIM_NOT_INSERTED",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet7",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet7"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet7",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet7",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet8": {
+    "name": "CdcEthernet8",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet8"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "SIM_INVALID",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet8",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet8"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet8",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet8",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet9": {
+    "name": "CdcEthernet9",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet9"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "SIM_PIN_REQUIRED",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet9",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet9"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet9",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet9",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet10": {
+    "name": "CdcEthernet10",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet10"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "SIM_BLOCKED",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet10",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet10"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet10",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet10",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet11": {
+    "name": "CdcEthernet11",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet11"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "extraInfo": {
+        "connectionState": ""
+      },
+      "kind": "pending",
+      "status": "SIM_SLOT_INACTIVE",
+      "type": "WARNING"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet11",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet11"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet11",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet11",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet12": {
+    "name": "CdcEthernet12",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet12"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "kind": "connecting",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet12",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet12"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet12",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet12",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  },
+  "CdcEthernet13": {
+    "name": "CdcEthernet13",
+    "type": "CdcEthernet",
+    "rename": "",
+    "getGroup": "",
+    "getIndex": -1,
+    "getUptime": 0,
+    "isPublic": false,
+    "getIp46Children": [],
+    "getConnectedIp46Child": null,
+    "getLabelData": {
+      "label": "CdcEthernet13"
+    },
+    "getTypeInfo": {
+      "parts": [
+        "CdcEthernet"
+      ]
+    },
+    "getStatus": {
+      "kind": "pending",
+      "status": "UNKNOWN",
+      "type": "INFO"
+    },
+    "roles.getRoles": [],
+    "roles.hasAnyRole": false,
+    "roles.hasRole(inet)": false,
+    "roles.hasRoleOwner": false,
+    "roles.getRoleOwner": null,
+    "roles.getChangeRoleQuery([inet])": [
+      {
+        "data": {
+          "name": "CdcEthernet13",
+          "role": [
+            "inet"
+          ]
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "description.readConfig": "",
+    "description.writeConfig(same)": [],
+    "description.writeConfig(default)": [],
+    "up.readConfig": false,
+    "up.writeConfig(same)": [],
+    "up.writeConfig(default)": [],
+    "schedule.readConfig": "",
+    "schedule.writeConfig(same)": [],
+    "schedule.writeConfig(default)": [],
+    "igmp.upstream.readConfig": false,
+    "igmp.upstream.writeConfig(same)": [],
+    "igmp.upstream.writeConfig(default)": [],
+    "igmp.downstream.readConfig": false,
+    "igmp.downstream.writeConfig(same)": [],
+    "igmp.downstream.writeConfig(default)": [],
+    "ip.dns.readConfig": [],
+    "ip.dns.writeConfig(same)": [],
+    "ip.dns.writeConfig(default)": [],
+    "ip.dns.getScalarList": [],
+    "ip.dns.deleteAll": [],
+    "ip.dns.deleteOne(first)+getScalarList": {
+      "queries": [],
+      "rest": []
+    },
+    "ip.dns.deleteOne(first)>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(original)": [
+      [],
+      []
+    ],
+    "ip.dns.deleteAll>writeConfig(default)": [
+      [],
+      []
+    ],
+    "ip.mtu.readConfig": "",
+    "ip.mtu.writeConfig(same)": [],
+    "ip.mtu.writeConfig(default)": [],
+    "ip.address.readConfig": {
+      "address": "",
+      "dhcp": false,
+      "mask": ""
+    },
+    "ip.address.writeConfig(same)": [],
+    "ip.address.writeConfig(default)": [],
+    "isp.global.readConfig": {
+      "isEnabled": false,
+      "order": -1
+    },
+    "isp.global.writeConfig(same)": [],
+    "isp.global.writeConfig(default)": [
+      {
+        "data": {
+          "ip": {
+            "global": {
+              "enabled": true,
+              "order": -1
+            }
+          },
+          "name": "CdcEthernet13"
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "ip.gateway.readConfig": "",
+    "ip.gateway.writeConfig(same)": [],
+    "ip.gateway.writeConfig(default)": [],
+    "ip.acceptRemoteDns.readConfig": true,
+    "ip.acceptRemoteDns.writeConfig(same)": [],
+    "ip.acceptRemoteDns.writeConfig(default)": [],
+    "mobile.apn.readConfig": {
+      "apn": "",
+      "comment": ""
+    },
+    "mobile.apn.writeConfig(same)": [],
+    "mobile.apn.writeConfig(default)": [],
+    "mobile.acq.readConfig": "auto",
+    "mobile.acq.writeConfig(same)": [],
+    "mobile.acq.writeConfig(default)": [],
+    "ip.hasConflictWith": null,
+    "ip.getSubnetString": "",
+    "ip.getSubnetSize": null,
+    "ip.getCurrentAddress": "",
+    "ip.getCurrentMask": "",
+    "lifecycle.makeDeletionQueries": [
+      {
+        "data": {
+          "name": "CdcEthernet13",
+          "no": true
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "mobile.isPlugged()": true,
+    "mobile.getCurrentImei()": "",
+    "mobile.getCurrentModemName()": "",
+    "mobile.getCurrentStandard()": "",
+    "mobile.getCurrentApn()": "",
+    "mobile.getCurrentOperatorName()": "",
+    "mobile.getCurrentSignalLevel()": -1,
+    "mobile.rebootUsbDevice(5)": [
+      {
+        "data": {
+          "name": "CdcEthernet13",
+          "usb": {
+            "power-cycle": {
+              "pause": 5
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.global.isEnabled": false
+  }
+}

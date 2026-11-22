@@ -25,7 +25,6 @@ export class WifiProcessor implements LayerProcessor {
 
   public processLayer({layerStatus, layerDetails}: ProcessLayerArgument): EntityStatusInfo | null {
     // AccessPoint and WifiStation
-    // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Wi-Fi
     if (_.has(layerDetails, 'wifi')) {
       return {
         kind: layerStatus,
@@ -37,7 +36,6 @@ export class WifiProcessor implements LayerProcessor {
     }
 
     // WifiMaster
-    // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Wi-Fi-Radio
     if (_.has(layerDetails, 'wifi-radio')) {
       const reason = layerDetails['wifi-radio']?.reason ?? '';
 

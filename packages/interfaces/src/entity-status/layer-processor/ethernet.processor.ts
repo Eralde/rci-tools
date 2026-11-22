@@ -10,7 +10,7 @@ export class EthernetProcessor implements LayerProcessor {
   public readonly tag = 'EthernetProcessor';
   public readonly layer = 'link';
   public readonly processedDetails = [
-    'ethernet', // @see https://ndm.atlassian.net/wiki/spaces/NDMS/pages/2407596033#Ethernet
+    'ethernet',
   ];
 
   public processLayer({layerStatus, layerDetails}: ProcessLayerArgument): EntityStatusInfo | null {
