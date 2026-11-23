@@ -112,6 +112,9 @@ importers:
       '@rci-tools/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@rci-tools/interfaces':
+        specifier: workspace:*
+        version: link:../../packages/interfaces
       inquirer:
         specifier: ^12.11.1
         version: 12.11.1(@types/node@22.18.0)
@@ -321,9 +324,6 @@ importers:
       lodash-es:
         specifier: ^4.18.1
         version: 4.18.1
-      ts-mixer:
-        specifier: ^6.0.4
-        version: 6.0.4
     devDependencies:
       '@eslint/js':
         specifier: 9.39.4
@@ -349,6 +349,9 @@ importers:
       typescript-eslint:
         specifier: 8.57.1
         version: 8.57.1(eslint@9.39.4)(typescript@5.9.3)
+      vitest:
+        specifier: ^0.34.6
+        version: 0.34.6(sass@1.94.0)(terser@5.44.0)
 
 packages:
 
@@ -3620,9 +3623,6 @@ packages:
 
   ts-interface-checker@0.1.13:
     resolution: {integrity: sha512-Y/arvbn+rrz3JCKl9C4kVNfTfSm2/mEp5FSz5EsZSANGPSlQrpRI5M4PKF+mJnE52jOO90PnPSc3Ur3bTQw0gA==}
-
-  ts-mixer@6.0.4:
-    resolution: {integrity: sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA==}
 
   ts-to-zod@5.1.0:
     resolution: {integrity: sha512-giqqlvRHunlJqG9tBL/KAO3wWIVZGF//mZiWLKm/fdQnKnz4EN2mtiK5cugN9slytBkdMEXQIaLvMzIScbhhFw==}
@@ -7192,8 +7192,6 @@ snapshots:
       typescript: 5.9.3
 
   ts-interface-checker@0.1.13: {}
-
-  ts-mixer@6.0.4: {}
 
   ts-to-zod@5.1.0:
     dependencies:

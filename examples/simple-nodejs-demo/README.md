@@ -3,12 +3,13 @@
 # Simple Node.js Demo
 
 This example demonstrates a basic Node.js CLI application that uses
-the `@rci-tools/core` and `@rci-tools/adapter-axios` packages
+the `@rci-tools/core`, `@rci-tools/adapter-axios`, and `@rci-tools/interfaces` packages
 to interact with the RCI API. It shows how to:
 
 - authenticate using username and password
 - execute a single RCI query
 - execute multiple RCI queries in a single HTTP request
+- create a temporary `GigabitEthernet0/Vlan<N>` interface after confirmation, read its description and MTU back, then delete it
 - manage "background processes" (like `tools ping` and `components list`)
 
 ## Prerequisites
@@ -42,6 +43,16 @@ The application will prompt you for:
 - Username (default: `admin`)
 - Password
 
-After authentication, it will execute example queries demonstrating both
-regular RCI requests and background processes.
+After authentication, it will execute example queries, ask before creating a temporary VLAN interface under
+`GigabitEthernet0` (using the first free ID from 4000 to 4093), and delete that interface at the end. It will also
+demonstrate regular RCI requests and background processes.
+
+To run only the VLAN demo, skipping the other queries:
+
+```bash
+pnpm dev:vlan
+```
+
+The demo imports `@rci-tools/interfaces` from its build output, so run `pnpm build:packages` in the repository root
+after changing the packages.
 

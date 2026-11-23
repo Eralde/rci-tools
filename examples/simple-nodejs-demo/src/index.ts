@@ -3,6 +3,7 @@ import inquirer from 'inquirer';
 import {RciQuery} from '@rci-tools/core';
 import * as _ from 'lodash';
 import {DeviceCredentials, RciService} from './rci.service';
+import {runVlanDemo} from './vlan.demo';
 
 const getTimestampStr = (): string => {
   return new Date().toISOString().split('T')[1]?.slice(0, -1) || '';
@@ -271,6 +272,9 @@ const queueBackgroundProcesses = async (rciService: RciService): Promise<void> =
   console.log('✓ All processes completed (either DONE, ABORTED, or TIMED_OUT)\n');
 };
 
+// `--vlan` runs only the VLAN interface demo
+const isVlanDemoOnly = process.argv.slice(2).includes('--vlan');
+
 const main = async (): Promise<void> => {
   const credentials = await getDeviceCredentials();
   const rciService = new RciService(credentials);
@@ -299,7 +303,14 @@ const main = async (): Promise<void> => {
         process.exit(0);
       }
 
+      if (isVlanDemoOnly) {
+        await runVlanDemo(rciService);
+
+        return;
+      }
+
       await executeRegularQueries(rciService);
+      await runVlanDemo(rciService);
       await runBackgroundProcess(rciService);
       await queueBackgroundProcesses(rciService);
     });

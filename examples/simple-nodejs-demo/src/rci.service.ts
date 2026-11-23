@@ -35,6 +35,13 @@ export class RciService {
       );
   }
 
+  public executeStrict(query: RciQuery | RciQuery[]): Observable<any> {
+    return this.ensureAuth()
+      .pipe(
+        exhaustMap(() => this.manager.queue(query)),
+      );
+  }
+
   public initBackgroundProcess(
     path: string,
     data: RciQuery['data'],
