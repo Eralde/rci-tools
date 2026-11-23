@@ -1,0 +1,7 @@
+# Первые требования к полям (v4 §7)
++ * :: SegmentEntity :: * :: iappKey.*
++ * :: SegmentEntity :: * :: radiusServerAddress.*
++ * :: SegmentEntity :: * :: radiusServerPort.*
++ * :: SegmentEntity :: * :: radiusSecret.*
++ * :: AccessPointEntity :: * :: mlo.*
++ * :: * :: * :: isp.standby.*

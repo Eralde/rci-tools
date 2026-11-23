@@ -80,6 +80,29 @@ const segmentQueries = SegmentEntity.creation.makeQueries(segmentConfig);
 
 The entity's `lifecycle` capability is absent when that entity cannot be created or deleted through these operations.
 
+## Drafts
+
+`model.createEntity()` returns a draft. Its read-only `entity.isDraft` property is `true`; entities from `fromDto()` and
+`fromResponses()` are not drafts. Drafts remain in `collection`, so consumers can include them in filters or exclude
+them with `!entity.isDraft`. `deviceEntities` contains only entities read from the device. Package lookups such as
+`getEntityByName()` and relationship searches use that device-only list. Name selection still counts drafts in the full
+collection.
+
+Do not use a draft after sending its requests. Read current state again with `fromResponses()`; a draft cannot be
+converted to a saved entity in place. If requests were not sent or the device rejected them, remove the draft and its
+draft descendants with `model.discardEntity(collection, draft)`. It throws if passed an entity read from the device.
+
+```typescript
+const draft = model.createEntity(collection, VlanEntity, {parent, index});
+const queries = draft.lifecycle.makeCreationQueries();
+try {
+  await firstValueFrom(rciService.execute(queries));
+} catch (error) {
+  model.discardEntity(collection, draft);
+  throw error;
+}
+```
+
 ## Requirements and availability
 
 Fields can declare `requires` conditions using `feature()`, `component()`, `custom()`, or `unavailable()`. All listed

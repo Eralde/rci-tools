@@ -11,12 +11,19 @@ import {
   type InterfaceEntityType,
   NDM_INTERLAYER_NAME,
 } from '../../entity-model.types';
-import type {ModelContext} from '../../context';
+import {KNOWN_COMPONENT, KNOWN_FEATURE, type ModelContext} from '../../context';
 import {IsegField} from '../../fields/iseg';
-import {MacAddressField} from '../../fields';
+import {MacAddressField, StringField} from '../../fields';
+import {component, feature} from '../../fields/requirements';
 import {type AccessPointEntity, isAccessPointEntity} from '../wifi/access-point.entity';
 import {EthernetProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
+
+const WPA_EAP_SETTINGS_PATH = 'wpa-eap.radius';
+const WPA_EAP_SERVER_PATH = `${WPA_EAP_SETTINGS_PATH}.server`;
+const WPA_EAP_SERVER_ADDRESS_PATH = `${WPA_EAP_SERVER_PATH}.address`;
+const WPA_EAP_SERVER_PORT_PATH = `${WPA_EAP_SERVER_PATH}.port`;
+const WPA_EAP_SERVER_SECRET_PATH = `${WPA_EAP_SETTINGS_PATH}.secret`;
 
 export class SegmentEntity extends InterfaceEntity {
   public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.ISEG;
@@ -29,6 +36,16 @@ export class SegmentEntity extends InterfaceEntity {
   public readonly include = this.use(new Include(this));
   public readonly mac = new MacAddressField(this);
   public readonly iseg = new IsegField(this);
+  public readonly iappKey = new StringField(this, 'iapp.key', {requires: [feature(KNOWN_FEATURE.WIFI_FT)]});
+  public readonly radiusServerAddress = new StringField(this, WPA_EAP_SERVER_ADDRESS_PATH, {
+    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+  });
+  public readonly radiusServerPort = new StringField(this, WPA_EAP_SERVER_PORT_PATH, {
+    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+  });
+  public readonly radiusSecret = new StringField(this, WPA_EAP_SERVER_SECRET_PATH, {
+    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+  });
   public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.NDM_INTERLAYER));
 
   constructor(dto: EntityDto, NDM: ModelContext) {

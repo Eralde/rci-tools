@@ -152,6 +152,7 @@
     "ipv6.prefix.readConfig": [],
     "ipv6.prefix.writeConfig(default)": [],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isIpvc": false,
     "isPublic": false,
     "isp.getPriority()": -1,
@@ -164,6 +165,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "ispProfile.readConfig": {
       "country": "",
       "profile": ""

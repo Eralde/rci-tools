@@ -320,6 +320,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": true,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": true,
@@ -345,6 +346,27 @@
     ],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": true,
+      "timeout": 600
+    },
+    "isp.standby.writeConfig(default)": [
+      {
+        "data": {
+          "name": "WifiMaster0/WifiStation0",
+          "standby": {
+            "enable": false,
+            "timeout": {
+              "no": true
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.standby.writeConfig(same)": [],
     "mac.getCurrentMac()": "02:00:00:00:01:18",
     "mac.readConfig": {
       "address": "",
@@ -1313,6 +1335,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": true,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": true,
@@ -1338,6 +1361,27 @@
     ],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": true,
+      "timeout": 600
+    },
+    "isp.standby.writeConfig(default)": [
+      {
+        "data": {
+          "name": "WifiMaster1/WifiStation0",
+          "standby": {
+            "enable": false,
+            "timeout": {
+              "no": true
+            }
+          }
+        },
+        "extractData": false,
+        "path": "interface"
+      }
+    ],
+    "isp.standby.writeConfig(same)": [],
     "mac.getCurrentMac()": "02:00:00:00:01:19",
     "mac.readConfig": {
       "address": "",

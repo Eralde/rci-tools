@@ -23,7 +23,7 @@ export class Include extends Capability<'include'> {
     const includeList = _.get(this.entity.dto, 'sc.include', []) as NdmIncludeItem[];
     const idList = includeList.map((item) => item.interface);
 
-    return this.entity.collection.filter((entity) => idList.includes(entity.name));
+    return this.entity.deviceEntities.filter((entity) => idList.includes(entity.name));
   }
 
   public getIncludeQueries(interfaceId: string): RciQuery[] {

@@ -3,8 +3,9 @@ import {Ipv4} from '../../capabilities/ipv4';
 import {Ipv6} from '../../capabilities/ipv6';
 import {Roles} from '../../capabilities/roles';
 import {Wifi} from '../../capabilities/wifi';
-import type {ModelContext} from '../../context';
+import {KNOWN_FEATURE, type ModelContext} from '../../context';
 import {BooleanField, MacAddressField, StringField} from '../../fields';
+import {feature} from '../../fields/requirements';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, WifiProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
@@ -20,6 +21,7 @@ export class AccessPointEntity extends InterfaceEntity {
   public readonly hideSsid = new BooleanField(this, 'hide-ssid');
   public readonly wmm = new BooleanField(this, 'wmm');
   public readonly rrm = new BooleanField(this, 'rrm');
+  public readonly mlo = new BooleanField(this, 'mlo.enable', {requires: [feature(KNOWN_FEATURE.WIFI7)]});
 
   constructor(dto: EntityDto, NDM: ModelContext) {
     super(dto, NDM);

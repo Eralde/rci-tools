@@ -96,6 +96,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "lifecycle.makeDeletionQueries": [
       {

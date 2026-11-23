@@ -70,7 +70,7 @@ export class Ipv4 extends Capability<'ip'> {
 
   public hasConflictWith(): With<typeof Ipv4> | null {
     const conflict = _.get(this.entity.dto, 'show.conflict.interface');
-    const ipEntities = this.entity.collection.filter((entity) => has(entity, Ipv4));
+    const ipEntities = this.entity.deviceEntities.filter((entity) => has(entity, Ipv4));
 
     return ipEntities.find((entity) => entity.name === conflict) as With<typeof Ipv4> | undefined ?? null;
   }

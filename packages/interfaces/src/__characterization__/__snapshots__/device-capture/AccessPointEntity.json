@@ -315,6 +315,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:02",
     "mac.readConfig": {
@@ -323,6 +324,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint0",
     "rename": "AccessPoint",
     "roles.getChangeRoleQuery([inet])": [
@@ -1334,6 +1339,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:06",
     "mac.readConfig": {
@@ -1342,6 +1348,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint1",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -2293,6 +2303,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:08",
     "mac.readConfig": {
@@ -2301,6 +2312,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint2",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -3252,6 +3267,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:10",
     "mac.readConfig": {
@@ -3260,6 +3276,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint3",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -4211,6 +4231,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:12",
     "mac.readConfig": {
@@ -4219,6 +4240,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint4",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -5170,6 +5195,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:14",
     "mac.readConfig": {
@@ -5178,6 +5204,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint5",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -6129,6 +6159,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:16",
     "mac.readConfig": {
@@ -6137,6 +6168,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster0/AccessPoint6",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -7099,6 +7134,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:05",
     "mac.readConfig": {
@@ -7107,6 +7143,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint0",
     "rename": "AccessPoint_5G",
     "roles.getChangeRoleQuery([inet])": [
@@ -8118,6 +8158,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:07",
     "mac.readConfig": {
@@ -8126,6 +8167,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint1",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -9077,6 +9122,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:09",
     "mac.readConfig": {
@@ -9085,6 +9131,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint2",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -10036,6 +10086,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:11",
     "mac.readConfig": {
@@ -10044,6 +10095,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint3",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -10995,6 +11050,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:13",
     "mac.readConfig": {
@@ -11003,6 +11059,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint4",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -11954,6 +12014,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:15",
     "mac.readConfig": {
@@ -11962,6 +12023,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint5",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [
@@ -12913,6 +12978,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "mac.getCurrentMac()": "02:00:00:00:01:17",
     "mac.readConfig": {
@@ -12921,6 +12987,10 @@
     },
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
+    "mlo.isAvailable": false,
+    "mlo.readConfig": false,
+    "mlo.writeConfig(default)": [],
+    "mlo.writeConfig(same)": [],
     "name": "WifiMaster1/AccessPoint6",
     "rename": "",
     "roles.getChangeRoleQuery([inet])": [

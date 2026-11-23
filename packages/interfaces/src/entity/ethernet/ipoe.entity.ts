@@ -62,7 +62,7 @@ export class IpoeEntity extends InterfaceEntity {
   }
 
   public getInetPort(): PortEntity | null {
-    const inetPort = this.collection
+    const inetPort = this.deviceEntities
       .filter(isPortEntity)
       .find((item) => item.getLabel() === this.ipoe.readConfig().inet.ports[0]);
 
@@ -70,7 +70,7 @@ export class IpoeEntity extends InterfaceEntity {
   }
 
   public getPortsByRole(role: NdmNetworkRole): PortEntity[] {
-    return this.collection
+    return this.deviceEntities
       .filter(isPortEntity)
       .filter((port) => port.roles.hasRole(role) && port.roles.getRoleOwner()?.name === this.name);
   }

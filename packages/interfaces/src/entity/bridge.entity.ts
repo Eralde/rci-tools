@@ -45,7 +45,7 @@ export class BridgeEntity extends InterfaceEntity {
 
   public getRelatedIpvcEntities(): Array<DslEntity | IpvcEntity> {
     return this.getRelatedIpvcItems()
-      .map((ipvc) => this.collection.find((item) => item.name === ipvc.id))
+      .map((ipvc) => this.deviceEntities.find((item) => item.name === ipvc.id))
       .filter((item): item is DslEntity | IpvcEntity => item instanceof DslEntity || item instanceof IpvcEntity);
   }
 
@@ -65,7 +65,7 @@ export class BridgeEntity extends InterfaceEntity {
     }
 
     const parentDslId = this.NDM.getParentDslInterface();
-    const parentDslEntity = this.collection.find((entity) => entity.name === parentDslId);
+    const parentDslEntity = this.deviceEntities.find((entity) => entity.name === parentDslId);
 
     if (!(parentDslEntity instanceof DslEntity)) {
       this.NDM.logger.error(

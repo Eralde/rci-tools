@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `SegmentEntity` fields `iappKey` (feature `wifi_ft`), `radiusServerAddress`, `radiusServerPort`, and `radiusSecret` (component `wpa-eap`); `AccessPointEntity.mlo` (feature `wifi7`); and router-mode-only `Isp.standby` (`StandbyField`). Added `KNOWN_COMPONENT` and `KNOWN_FEATURE` keys.
+- `entity.isDraft`, `entity.deviceEntities`, and `model.discardEntity()` for creating and removing unsaved entities.
+
 ### Breaking changes
 
 - Shared interface behavior moved from entity properties and methods onto capabilities, such as `ip`, `isp`, `igmp`,
@@ -26,3 +31,4 @@
 ### Changed without a breaking API change
 
 - `statusProcessor` is now a lazy getter.
+- `getEntityByName()` and relationship lookups no longer return draft entities.

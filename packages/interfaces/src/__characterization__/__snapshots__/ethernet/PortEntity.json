@@ -22,6 +22,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/0",
     "rename": "Desk port",
@@ -73,6 +74,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/1",
     "rename": "Office port",
@@ -124,6 +126,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/2",
     "rename": "Spare port",
@@ -175,6 +178,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/3",
     "rename": "Lab port",
@@ -225,6 +229,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/6",
     "rename": "Status probe port",
@@ -276,6 +281,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet1/0",
     "rename": "WAN port",
@@ -331,6 +337,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "XGigabitEthernet0/0",
     "rename": "SFP port",

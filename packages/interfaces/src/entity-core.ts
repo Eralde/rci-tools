@@ -8,5 +8,7 @@ export interface EntityCore {
   readonly type: NdmInterfaceType;
   readonly NDM: ModelContext;
   readonly collection: readonly InterfaceEntityType[];
+  readonly isDraft: boolean;
+  readonly deviceEntities: readonly InterfaceEntityType[];
   hasNdmTrait(trait: NdmTrait): boolean;
 }

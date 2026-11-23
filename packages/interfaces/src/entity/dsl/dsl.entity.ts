@@ -94,7 +94,7 @@ export class DslEntity extends InterfaceEntity {
   }
 
   public getIpvcList(): Array<IpvcEntity | DslEntity> {
-    return this.collection.filter((entity) =>
+    return this.deviceEntities.filter((entity) =>
       entity.name === this.name ? this.isIpvc : entity instanceof IpvcEntity
     ) as Array<IpvcEntity | DslEntity>;
   }

@@ -21,6 +21,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/0",
     "rename": "1",
@@ -80,6 +81,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/1",
     "rename": "2",
@@ -139,6 +141,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/2",
     "rename": "3",
@@ -198,6 +201,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet0/3",
     "rename": "4",
@@ -257,6 +261,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "GigabitEthernet1/0",
     "rename": "0",
@@ -320,6 +325,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "XGigabitEthernet0/0",
     "rename": "5",

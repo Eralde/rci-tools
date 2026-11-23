@@ -323,6 +323,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -334,6 +335,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {

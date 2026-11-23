@@ -13,6 +13,7 @@ import {
 import type {NdmTrait} from './ndm-trait';
 import {getNextName} from './helpers';
 import type {Constructable, GenericObject} from './rci';
+import {markAsDraft} from './entity/draft-registry';
 
 const NO_OP_LOGGER: ModelLogger = {
   info: () => undefined,
@@ -55,6 +56,9 @@ export interface EntityModel {
     entityClass: Constructable<T>,
     options?: CreateEntityOptions,
   ): T;
+
+  /** Removes a draft and its draft descendants from the collection; throws for an entity read from the device */
+  discardEntity(collection: InterfaceEntityType[], draft: InterfaceEntityType): void;
 }
 
 const sortResolvers = (resolvers: EntityResolver[]): EntityResolver[] => {
@@ -168,6 +172,8 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
 
     const instance = new entityClass(dto, context);
 
+    markAsDraft(instance);
+
     collection.push(instance);
 
     instance.attach(collection);
@@ -175,5 +181,29 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
     return instance;
   };
 
-  return {context, toDtoList, fromDto, fromResponses, createEntity};
+  const discardEntity: EntityModel['discardEntity'] = (collection, draft) => {
+    if (!draft.isDraft) {
+      throw new Error(`Cannot discard entity "${draft.name}" because it was read from the device`);
+    }
+
+    if (!collection.includes(draft)) {
+      return;
+    }
+
+    const entitiesToDiscard = collection.filter((entity) =>
+      entity === draft || (entity.isDraft && entity.name.startsWith(`${draft.name}/`))
+    );
+
+    entitiesToDiscard.forEach((entity) => {
+      const index = collection.indexOf(entity);
+
+      if (index >= 0) {
+        collection.splice(index, 1);
+      }
+
+      entity.attach([]);
+    });
+  };
+
+  return {context, toDtoList, fromDto, fromResponses, createEntity, discardEntity};
 };

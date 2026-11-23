@@ -38,12 +38,12 @@ export class Roles extends Capability<'roles'> {
   public hasRoleOwner(): boolean {
     const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
 
-    return Boolean(ifor && this.entity.collection.some((item) => item.name === ifor));
+    return Boolean(ifor && this.entity.deviceEntities.some((item) => item.name === ifor));
   }
 
   public getRoleOwner(): InterfaceEntityType | null {
     const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
 
-    return ifor ? this.entity.collection.find((item) => item.name === ifor) ?? null : null;
+    return ifor ? this.entity.deviceEntities.find((item) => item.name === ifor) ?? null : null;
   }
 }

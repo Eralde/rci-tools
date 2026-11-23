@@ -1,5 +1,8 @@
 import {describe, expect, it, vi} from 'vitest';
 import type {RuntimeInput} from '../context';
+import {AccessPointEntity} from '../entity/wifi/access-point.entity';
+import {SegmentEntity} from '../entity/segment/segment.entity';
+import {WifiStationEntity} from '../entity/wifi/wifi-station.entity';
 import {VlanEntity} from '../entity/ethernet/vlan.entity';
 import {ConnectField} from './mobile/connect.field';
 import {StringField} from './basic/string.field';
@@ -23,6 +26,18 @@ const makeEthernet = () => {
   }
 
   return {runtime, vlan};
+};
+
+const makeDeviceCapture = () => {
+  const scenario = loadScenario('device-capture');
+  const runtime: RuntimeInput = {
+    ...scenario.runtime,
+    features: {...scenario.runtime.features},
+    components: {...scenario.runtime.components},
+  };
+  const collection = scenarioModel('device-capture', runtime).fromResponses(scenario.responses);
+
+  return {runtime, deviceEntities: collection};
 };
 
 describe('field requirements', () => {
@@ -95,5 +110,75 @@ describe('field requirements', () => {
     const {vlan} = makeEthernet();
 
     expect(vlan.description.isAvailable()).toBe(true);
+  });
+});
+
+describe('requirements on entity fields', () => {
+  it('segment RADIUS fields need the wpa-eap component', () => {
+    const {runtime, deviceEntities} = makeDeviceCapture();
+    const segment = deviceEntities.find((entity) => entity.name === 'Bridge0');
+
+    if (!(segment instanceof SegmentEntity)) {
+      throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
+    }
+
+    expect(segment.radiusServerAddress.isAvailable()).toBe(true);
+    expect(segment.radiusServerPort.isAvailable()).toBe(true);
+    expect(segment.radiusSecret.isAvailable()).toBe(true);
+
+    runtime.components = {};
+
+    expect(segment.radiusServerAddress.isAvailable()).toBe(false);
+    expect(segment.radiusServerPort.isAvailable()).toBe(false);
+    expect(segment.radiusSecret.isAvailable()).toBe(false);
+    expect(segment.radiusSecret.writeConfig('x')).toEqual([]);
+  });
+
+  it('iappKey needs the wifi_ft feature', () => {
+    const {runtime, deviceEntities} = makeDeviceCapture();
+    const segment = deviceEntities.find((entity) => entity.name === 'Bridge0');
+
+    if (!(segment instanceof SegmentEntity)) {
+      throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
+    }
+
+    runtime.features = {};
+    expect(segment.iappKey.isAvailable()).toBe(false);
+
+    runtime.features = {wifi_ft: true};
+    expect(segment.iappKey.isAvailable()).toBe(true);
+    expect(segment.iappKey.writeConfig('x')).not.toEqual([]);
+  });
+
+  it('mlo needs the wifi7 feature', () => {
+    const {runtime, deviceEntities} = makeDeviceCapture();
+    const accessPoint = deviceEntities.find((entity) => entity.name === 'WifiMaster0/AccessPoint0');
+
+    if (!(accessPoint instanceof AccessPointEntity)) {
+      throw new Error('Device-capture fixture is missing AccessPointEntity WifiMaster0/AccessPoint0');
+    }
+
+    runtime.features = {};
+    expect(accessPoint.mlo.isAvailable()).toBe(false);
+
+    runtime.features = {wifi7: true};
+    expect(accessPoint.mlo.isAvailable()).toBe(true);
+    expect(accessPoint.mlo.writeConfig(true)).not.toEqual([]);
+  });
+
+  it('standby needs router mode', () => {
+    const {runtime, deviceEntities} = makeDeviceCapture();
+    const station = deviceEntities.find((entity) => entity.name === 'WifiMaster0/WifiStation0');
+
+    if (!(station instanceof WifiStationEntity)) {
+      throw new Error('Device-capture fixture is missing WifiStationEntity WifiMaster0/WifiStation0');
+    }
+
+    runtime.mode = 'router';
+    expect(station.isp.standby.isAvailable()).toBe(true);
+
+    runtime.mode = 'client';
+    expect(station.isp.standby.isAvailable()).toBe(false);
+    expect(station.isp.standby.writeConfig({isEnabled: false})).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import * as _ from 'lodash-es';
 import {IpGlobalField} from '../fields/ip/ip.global.field';
+import {StandbyField} from '../fields/standby.field';
 import {custom} from '../fields/requirements';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
@@ -10,6 +11,7 @@ export class Isp extends Capability<'isp'> {
   protected readonly entity: InterfaceEntity;
   protected readonly deps: {ip: Ipv4};
   public readonly global: IpGlobalField;
+  public readonly standby: StandbyField;
 
   constructor(entity: InterfaceEntity, deps: {ip: Ipv4}) {
     super();
@@ -18,6 +20,7 @@ export class Isp extends Capability<'isp'> {
     this.global = new IpGlobalField(entity, {
       requires: [custom(() => _.has(entity.dto, 'show.global'))],
     });
+    this.standby = new StandbyField(entity);
   }
 
   public getPriority(): number {

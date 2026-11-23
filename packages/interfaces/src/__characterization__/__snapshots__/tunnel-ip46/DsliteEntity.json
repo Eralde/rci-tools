@@ -44,6 +44,7 @@
     },
     "getUptime": 0,
     "isConnected()": true,
+    "isDraft": false,
     "isPublic": false,
     "lifecycle.makeDeletionQueries": [
       {

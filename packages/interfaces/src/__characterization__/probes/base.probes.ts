@@ -7,6 +7,7 @@ import {Ipv6} from '../../capabilities/ipv6';
 import {Isp} from '../../capabilities/isp';
 import {has} from '../../capability';
 import type {InterfaceEntity} from '../../entity/interface.entity';
+import {BaseField} from '../../fields/_base.field';
 import {fieldProbes} from '../paths';
 
 function property(entity: unknown, name: string): unknown {
@@ -32,6 +33,7 @@ function methodProbes(): Record<string, EntityProbe> {
     'name': (entity) => property(entity, 'name'),
     'type': (entity) => property(entity, 'type'),
     'rename': (entity) => property(entity, 'rename'),
+    'isDraft': (entity) => property(entity, 'isDraft'),
     'getGroup': (entity) => invoke(entity, 'getGroup'),
     'getIndex': (entity) => invoke(entity, 'getIndex'),
     'getUptime': (entity) => invoke(entity, 'getUptime'),
@@ -82,8 +84,15 @@ function optionalMethodProbes(sample: InterfaceEntity): Record<string, EntityPro
   if (has(sample, Isp)) {
     probes['isp.getPriority()'] = (entity) => invoke(property(entity, 'isp'), 'getPriority');
     probes['isp.global.isAvailable'] = (entity) => invoke(property(property(entity, 'isp'), 'global'), 'isAvailable');
+    probes['isp.standby.isAvailable'] = (entity) => invoke(property(property(entity, 'isp'), 'standby'), 'isAvailable');
     probes['isp.global.isEnabled'] = (entity) => property(property(property(entity, 'isp'), 'global'), 'isEnabled');
     probes['isp.isDefaultGateway'] = (entity) => invoke(property(entity, 'isp'), 'isDefaultGateway');
+  }
+
+  for (const fieldName of ['iappKey', 'radiusServerAddress', 'radiusServerPort', 'radiusSecret', 'mlo']) {
+    if (property(sample, fieldName) instanceof BaseField) {
+      probes[`${fieldName}.isAvailable`] = (entity) => invoke(property(entity, fieldName), 'isAvailable');
+    }
   }
 
   if (typeof property(property(sample, 'mac'), 'getCurrentMac') === 'function') {

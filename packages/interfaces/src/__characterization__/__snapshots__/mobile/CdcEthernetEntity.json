@@ -84,6 +84,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -95,6 +96,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -248,6 +256,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -259,6 +268,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -399,6 +415,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -410,6 +427,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -550,6 +574,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -561,6 +586,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -698,6 +730,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -709,6 +742,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -846,6 +886,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -857,6 +898,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -997,6 +1045,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1008,6 +1057,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1148,6 +1204,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1159,6 +1216,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1299,6 +1363,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1310,6 +1375,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1450,6 +1522,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1461,6 +1534,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1601,6 +1681,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1612,6 +1693,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1752,6 +1840,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1763,6 +1852,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -1903,6 +1999,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -1914,6 +2011,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {
@@ -2054,6 +2158,7 @@
     "ip.mtu.readConfig": "",
     "ip.mtu.writeConfig(default)": [],
     "ip.mtu.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "isp.getPriority()": -1,
     "isp.global.isAvailable": false,
@@ -2065,6 +2170,13 @@
     "isp.global.writeConfig(default)": [],
     "isp.global.writeConfig(same)": [],
     "isp.isDefaultGateway": false,
+    "isp.standby.isAvailable": true,
+    "isp.standby.readConfig": {
+      "isEnabled": false,
+      "timeout": ""
+    },
+    "isp.standby.writeConfig(default)": [],
+    "isp.standby.writeConfig(same)": [],
     "lifecycle.makeDeletionQueries": [
       {
         "data": {

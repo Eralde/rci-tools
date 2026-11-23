@@ -19,6 +19,7 @@ import {
 import type {NdmTrait} from '../ndm-trait';
 import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
 import type {EntityCore} from '../entity-core';
+import {isMarkedAsDraft} from './draft-registry';
 import {Capability, type CapabilityClass} from '../capability';
 import type {Roles} from '../capabilities/roles';
 
@@ -38,6 +39,14 @@ export abstract class InterfaceEntity implements EntityCore {
 
   public get collection(): readonly InterfaceEntityType[] {
     return this._collection;
+  }
+
+  public get isDraft(): boolean {
+    return isMarkedAsDraft(this);
+  }
+
+  public get deviceEntities(): readonly InterfaceEntityType[] {
+    return this._collection.filter((entity) => !entity.isDraft);
   }
 
   public get statusProcessor(): StatusProcessor {
@@ -98,7 +107,7 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getEntityByName(name: string): InterfaceEntityType | null {
-    return this.collection.find((entity) => entity.name === name) || null;
+    return this.deviceEntities.find((entity) => entity.name === name) || null;
   }
 
   public getUptime(): number {
@@ -120,7 +129,7 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getIp46Children(): Array<Ip46Entity> {
-    return this.collection
+    return this.deviceEntities
       .filter((entity) => entity.name.startsWith(`${this.name}/`))
       .filter((entity) => entity.hasNdmTrait('Ip46')) as Ip46Entity[];
   }
@@ -154,7 +163,7 @@ export abstract class InterfaceEntity implements EntityCore {
   public getStatus(inheritUnderlyingFailures: boolean = false): EntityStatusInfo {
     if (inheritUnderlyingFailures && _.has(this.dto.show, 'pending')) {
       const pending = this.dto.show.pending as InterfacePendingBlock;
-      const blockingEntity = this.collection.find((item) => item.name === pending?.interface);
+      const blockingEntity = this.deviceEntities.find((item) => item.name === pending?.interface);
 
       if (blockingEntity) {
         return blockingEntity.getStatus(false);

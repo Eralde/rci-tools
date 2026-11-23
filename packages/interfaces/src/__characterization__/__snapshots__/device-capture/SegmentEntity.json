@@ -47,6 +47,10 @@
       ]
     },
     "getUptime": 10276,
+    "iappKey.isAvailable": false,
+    "iappKey.readConfig": "REDACTED",
+    "iappKey.writeConfig(default)": [],
+    "iappKey.writeConfig(same)": [],
     "igmp.downstream.readConfig": true,
     "igmp.downstream.writeConfig(default)": [
       {
@@ -390,6 +394,7 @@
       }
     ],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "iseg.getAccessPorts": [
       {
@@ -460,6 +465,18 @@
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
     "name": "Bridge0",
+    "radiusSecret.isAvailable": true,
+    "radiusSecret.readConfig": "",
+    "radiusSecret.writeConfig(default)": [],
+    "radiusSecret.writeConfig(same)": [],
+    "radiusServerAddress.isAvailable": true,
+    "radiusServerAddress.readConfig": "",
+    "radiusServerAddress.writeConfig(default)": [],
+    "radiusServerAddress.writeConfig(same)": [],
+    "radiusServerPort.isAvailable": true,
+    "radiusServerPort.readConfig": "",
+    "radiusServerPort.writeConfig(default)": [],
+    "radiusServerPort.writeConfig(same)": [],
     "rename": "Home",
     "roles.getChangeRoleQuery([inet])": [
       {

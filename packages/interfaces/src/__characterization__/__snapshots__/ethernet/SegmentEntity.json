@@ -48,6 +48,10 @@
       ]
     },
     "getUptime": 0,
+    "iappKey.isAvailable": false,
+    "iappKey.readConfig": "",
+    "iappKey.writeConfig(default)": [],
+    "iappKey.writeConfig(same)": [],
     "igmp.downstream.readConfig": false,
     "igmp.downstream.writeConfig(default)": [],
     "igmp.downstream.writeConfig(same)": [],
@@ -220,6 +224,7 @@
     "ipv6.prefix.readConfig": [],
     "ipv6.prefix.writeConfig(default)": [],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "iseg.getAccessPorts": [
       {
@@ -271,6 +276,18 @@
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
     "name": "Bridge3",
+    "radiusSecret.isAvailable": false,
+    "radiusSecret.readConfig": "",
+    "radiusSecret.writeConfig(default)": [],
+    "radiusSecret.writeConfig(same)": [],
+    "radiusServerAddress.isAvailable": false,
+    "radiusServerAddress.readConfig": "",
+    "radiusServerAddress.writeConfig(default)": [],
+    "radiusServerAddress.writeConfig(same)": [],
+    "radiusServerPort.isAvailable": false,
+    "radiusServerPort.readConfig": "",
+    "radiusServerPort.writeConfig(default)": [],
+    "radiusServerPort.writeConfig(same)": [],
     "rename": "Segment-10",
     "roles.getChangeRoleQuery([inet])": [
       {
@@ -331,6 +348,10 @@
       ]
     },
     "getUptime": 0,
+    "iappKey.isAvailable": false,
+    "iappKey.readConfig": "",
+    "iappKey.writeConfig(default)": [],
+    "iappKey.writeConfig(same)": [],
     "igmp.downstream.readConfig": false,
     "igmp.downstream.writeConfig(default)": [],
     "igmp.downstream.writeConfig(same)": [],
@@ -510,6 +531,7 @@
     "ipv6.prefix.readConfig": [],
     "ipv6.prefix.writeConfig(default)": [],
     "ipv6.prefix.writeConfig(same)": [],
+    "isDraft": false,
     "isPublic": false,
     "iseg.getAccessPorts": [
       {
@@ -563,6 +585,18 @@
     "mac.writeConfig(default)": [],
     "mac.writeConfig(same)": [],
     "name": "Bridge4",
+    "radiusSecret.isAvailable": false,
+    "radiusSecret.readConfig": "",
+    "radiusSecret.writeConfig(default)": [],
+    "radiusSecret.writeConfig(same)": [],
+    "radiusServerAddress.isAvailable": false,
+    "radiusServerAddress.readConfig": "",
+    "radiusServerAddress.writeConfig(default)": [],
+    "radiusServerAddress.writeConfig(same)": [],
+    "radiusServerPort.isAvailable": false,
+    "radiusServerPort.readConfig": "",
+    "radiusServerPort.writeConfig(default)": [],
+    "radiusServerPort.writeConfig(same)": [],
     "rename": "Segment-20",
     "roles.getChangeRoleQuery([inet])": [
       {

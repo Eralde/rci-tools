@@ -72,7 +72,7 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
   public getAccessPorts(): PortEntity[] {
     const accessPortLabelList = this.readConfig().accessPorts;
 
-    return this.entity.collection
+    return this.entity.deviceEntities
       .filter(isPortEntity)
       .filter((item) => accessPortLabelList.includes(item.getLabel()));
   }

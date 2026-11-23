@@ -80,6 +80,6 @@ export class Wifi extends Capability<'wifi'> {
   }
 
   public getMasterEntity(): WifiMasterEntity {
-    return this.entity.collection.find((item) => this.entity.name.startsWith(`${item.name}/`)) as WifiMasterEntity;
+    return this.entity.deviceEntities.find((item) => this.entity.name.startsWith(`${item.name}/`)) as WifiMasterEntity;
   }
 }

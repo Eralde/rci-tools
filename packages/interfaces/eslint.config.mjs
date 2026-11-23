@@ -87,7 +87,7 @@ const TS_RULES = {
   '@typescript-eslint/consistent-type-assertions': OFF,
   '@typescript-eslint/dot-notation': WARN,
   '@typescript-eslint/explicit-member-accessibility': [
-    WARN,
+    ERROR,
     {accessibility: 'explicit', overrides: {constructors: 'no-public'}},
   ],
   '@typescript-eslint/member-ordering': OFF,
@@ -160,6 +160,15 @@ export default defineConfig(
     files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts'],
     rules: {
       '@typescript-eslint/parameter-properties': [ERROR, {prefer: 'class-property'}],
+    },
+  },
+  {
+    files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts', 'src/fields/**/*.ts', 'src/entity-status/**/*.ts'],
+    rules: {
+      'no-restricted-properties': [ERROR, {
+        property: 'collection',
+        message: 'Use deviceEntities: package lookups must not see drafts (v4 §11).',
+      }],
     },
   },
 );

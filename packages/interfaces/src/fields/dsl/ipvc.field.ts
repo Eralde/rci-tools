@@ -73,7 +73,7 @@ export class IpvcField {
 
   public getBridge(): BridgeEntity | null {
     const bridgeName = _.get(this.ipvcConfiguration, 'bridge', '');
-    const bridgeEntity = this.entity.collection
+    const bridgeEntity = this.entity.deviceEntities
       .filter((entity) => entity.type === NDM_INTERFACE_TYPE.Bridge)
       .find((entity) => bridgeName === entity.name);
 

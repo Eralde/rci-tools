@@ -42,6 +42,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "WifiMaster0",
     "rename": "",
@@ -140,6 +141,7 @@
       ]
     },
     "getUptime": 0,
+    "isDraft": false,
     "isPublic": false,
     "name": "WifiMaster1",
     "rename": "",

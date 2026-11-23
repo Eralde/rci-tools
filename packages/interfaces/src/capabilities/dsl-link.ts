@@ -21,7 +21,7 @@ export class DslLink extends Capability<'dsl'> {
   public getParentDslEntity(): DslEntity {
     const id = this.entity.NDM.getParentDslInterface();
 
-    return this.entity.collection.find((item) => item.name === id) as DslEntity;
+    return this.entity.deviceEntities.find((item) => item.name === id) as DslEntity;
   }
 
   public getInetIpvc(): IpvcEntity | null {
@@ -33,7 +33,7 @@ export class DslLink extends Capability<'dsl'> {
       return null;
     }
 
-    return this.entity.collection.find((item) => item.name === inetIpvc.id) as IpvcEntity | undefined ?? null;
+    return this.entity.deviceEntities.find((item) => item.name === inetIpvc.id) as IpvcEntity | undefined ?? null;
   }
 
   public makeIpvcQueries(ipvcModel: IpvcModel): RciQuery[] {

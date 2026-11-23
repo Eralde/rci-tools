@@ -45,7 +45,7 @@ export abstract class TunnelEntity extends InterfaceEntity {
   public getViaEntity(): InterfaceEntityType | null {
     const via = this.via.readConfig();
 
-    return via ? this.collection.find((entity) => entity.name === via) ?? null : null;
+    return via ? this.deviceEntities.find((entity) => entity.name === via) ?? null : null;
   }
 
   public override getTypeInfo(): EntityTypeInfo {

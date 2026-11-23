@@ -40,6 +40,12 @@ export interface ModelContext extends Readonly<Required<ModelConstants>> {
 // Feature names known to `model` (device features are plain strings)
 export const KNOWN_FEATURE = {
   WPA3: 'wpa3',
+  WIFI_FT: 'wifi_ft',
+  WIFI7: 'wifi7',
+} as const;
+
+export const KNOWN_COMPONENT = {
+  WPA_EAP: 'wpa-eap',
 } as const;
 
 export const DEFAULT_HOME_SEGMENT_ID = 'Bridge0';
