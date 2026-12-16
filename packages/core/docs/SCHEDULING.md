@@ -21,7 +21,8 @@ fallback with custom rules, compose them explicitly (see examples below).
 
 ## `BatchSnapshot`
 
-Schedulers receive a `BatchSnapshot<QueryPath>` on each task add:
+Schedulers receive a `BatchSnapshot<QueryPath>` on each task add and when a not-yet-sent task is removed
+(its last subscriber unsubscribed):
 
 ```ts
 interface BatchSnapshot<QueryPath extends string = string> {
@@ -33,9 +34,12 @@ interface BatchSnapshot<QueryPath extends string = string> {
 }
 ```
 
-> **Important:** Snapshots are emitted only when a new task is added to the current batch.
-> Time-based rules such as `when(s => s.elapsedMs >= 500)` will not fire while the queue is
-> idle — combine them with `after(ms)` or `TimerScheduler` if you need a timeout.
+> **Important:** Snapshots are emitted when a task is added to the current batch or when a
+> not-yet-sent task is removed from it, so counts can decrease between snapshots. When the last
+> pending task is removed, the batching window closes and the queue returns to `READY` without a
+> snapshot: a scheduler never sees `taskCount: 0`. Time-based rules such as
+> `when(s => s.elapsedMs >= 500)` will not fire while the queue is idle — combine them with
+> `after(ms)` or `TimerScheduler` if you need a timeout.
 
 ## Examples
 

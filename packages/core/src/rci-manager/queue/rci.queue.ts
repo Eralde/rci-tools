@@ -1,5 +1,5 @@
 import {BehaviorSubject, Observable, ReplaySubject, Subject, Subscription, defer, of, throwError} from 'rxjs';
-import {catchError, distinctUntilChanged, map, take} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, finalize, map, take} from 'rxjs/operators';
 import {RciPayloadHelper} from '../payload/rci.payload.helper';
 import type {QueryMap} from '../payload/rci.payload.types';
 import type {BaseHttpResponse, HttpTransport} from '../../transport/http.transport';
@@ -172,7 +172,38 @@ export class RciQueue<ResponseType extends BaseHttpResponse, QueryPath extends s
       this.emitBatchSnapshot();
     }
 
-    return task.subject.asObservable();
+    return task.subject.asObservable()
+      .pipe(
+        finalize(() => this.dropTaskIfUnobserved(task)),
+      );
+  }
+
+  // drop a task that has no remaining subscribers and has not been sent yet,
+  // so the next batch does not carry a request nobody is waiting for;
+  // in-flight tasks are never touched (their response is simply discarded)
+  private dropTaskIfUnobserved(task: QueueTask<QueryPath>): void {
+    if (task.subject.observed) {
+      return;
+    }
+
+    const index = this.pendingTasks.indexOf(task);
+
+    if (index === -1) {
+      return;
+    }
+
+    this.pendingTasks.splice(index, 1);
+
+    // an empty batching window would keep the queue busy until the scheduler fires,
+    // which a count-based scheduler never does; close it right away
+    if (this.pendingTasks.length === 0 && this.stateSub$.value === RCI_QUEUE_STATE.BATCHING_TASKS) {
+      this.closeCurrentWindow();
+      this.setState(RCI_QUEUE_STATE.READY);
+
+      return;
+    }
+
+    this.emitBatchSnapshot();
   }
 
   private prepareTask(query: RciTask<QueryPath>, saveConfiguration: boolean): QueueTask<QueryPath> {
@@ -426,6 +457,11 @@ export class RciQueue<ResponseType extends BaseHttpResponse, QueryPath extends s
     // the device may still have executed the query - see the class-level note
     subscription.unsubscribe();
 
-    this.pendingTasks = [...tasks, ...this.pendingTasks];
+    // keep only tasks someone is still waiting for; an orphaned task
+    // (its last subscriber left during the flight) would otherwise be
+    // sent again for nobody to read the answer
+    const observedTasks = tasks.filter((task) => task.subject.observed);
+
+    this.pendingTasks = [...observedTasks, ...this.pendingTasks];
   }
 }

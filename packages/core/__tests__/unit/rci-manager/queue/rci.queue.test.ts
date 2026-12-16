@@ -2,12 +2,15 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {NEVER, Subject, firstValueFrom, of, throwError} from 'rxjs';
 import {map, take, toArray} from 'rxjs/operators';
 import {
+  type BaseHttpResponse,
   type BatchScheduler,
   type BatchSnapshot,
   type GenericObject,
   QueueNotIdleError,
+  RCI_QUEUE_STATE,
   RciHttpError,
   RciQueue,
+  type RciQueueState,
   TimerScheduler,
 } from '../../../../src';
 import {makeTransport, respondToQueryArray} from '../../test.utils';
@@ -279,6 +282,132 @@ describe('RciQueue', () => {
       expect(transport.post).toHaveBeenCalledTimes(1);
 
       vi.useRealTimers();
+    });
+  });
+
+  describe('unsubscribe behavior', () => {
+    it('removes a not-yet-sent task when its subscriber unsubscribes', () => {
+      const transport = makeTransport();
+      const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
+
+      const subscription = queue.addTask({path: 'show.version'}).subscribe();
+      subscription.unsubscribe();
+
+      vi.advanceTimersByTime(100);
+
+      expect(transport.post).not.toHaveBeenCalled();
+    });
+
+    it('keeps the rest of a pending batch when one subscriber unsubscribes', () => {
+      const transport = makeTransport();
+      const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
+      const results: unknown[] = [];
+
+      const removed = queue.addTask({path: 'show.version'}).subscribe();
+      queue.addTask({path: 'show.system'}).subscribe((result) => results.push(result));
+      removed.unsubscribe();
+
+      vi.advanceTimersByTime(100);
+
+      expect(transport.post).toHaveBeenCalledTimes(1);
+      expect(transport.post).toHaveBeenCalledWith(FAKE_RCI, [{show: {system: {}}}]);
+      expect(results).toEqual([undefined]);
+    });
+
+    it('leaves an in-flight task alone when its subscriber unsubscribes', () => {
+      const transport = makeTransport();
+      const response$ = new Subject<BaseHttpResponse>();
+      vi.mocked(transport.post).mockReturnValue(response$);
+      const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});
+
+      const subscription = queue.addTask({path: 'show.version'}).subscribe();
+      vi.advanceTimersByTime(0);
+      expect(transport.post).toHaveBeenCalledTimes(1);
+
+      subscription.unsubscribe();
+
+      response$.next({status: 200, data: [{show: {version: {release: '1'}}}]});
+      response$.complete();
+
+      // the queue settles and stays usable after the abandoned response
+      queue.addTask({path: 'show.system'}).subscribe();
+      vi.advanceTimersByTime(0);
+
+      expect(transport.post).toHaveBeenCalledTimes(2);
+      expect(transport.post).toHaveBeenLastCalledWith(FAKE_RCI, [{show: {system: {}}}]);
+    });
+
+    it('still delivers to the remaining subscriber of an identical queued query', () => {
+      const transport = makeTransport();
+      const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});
+      const results: unknown[] = [];
+
+      respondToQueryArray(transport, (queryArray) => of(queryArray));
+
+      const removed = queue.addTask({path: 'show.version'}).subscribe();
+      queue.addTask({path: 'show.version'}).subscribe((result) => results.push(result));
+      removed.unsubscribe();
+
+      vi.advanceTimersByTime(0);
+
+      expect(transport.post).toHaveBeenCalledTimes(1);
+      expect(transport.post).toHaveBeenCalledWith(FAKE_RCI, [{show: {version: {}}}]);
+      expect(results).toEqual([{}]);
+    });
+
+    it('emits an updated batch snapshot when a pending task is removed', () => {
+      const transport = makeTransport();
+      const snapshots: BatchSnapshot[] = [];
+      const scheduler: BatchScheduler = {
+        schedule: (batch$) => {
+          batch$.subscribe((snapshot) => {
+            snapshots.push(snapshot);
+          });
+          return NEVER;
+        },
+      };
+      const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100, scheduler});
+
+      const removed = queue.addTask({path: 'show.version'}).subscribe();
+      queue.addTask({path: 'show.system'}).subscribe();
+      removed.unsubscribe();
+
+      expect(snapshots[snapshots.length - 1]?.taskCount).toBe(1);
+      expect(snapshots[snapshots.length - 1]?.queryPaths).toEqual(['show.system']);
+    });
+
+    it('closes the batching window when the last pending task is removed', () => {
+      const transport = makeTransport();
+      const snapshots: BatchSnapshot[] = [];
+      // a count-based scheduler that never fires for a single task
+      const scheduler: BatchScheduler = {
+        schedule: (batch$) => {
+          batch$.subscribe((snapshot) => {
+            snapshots.push(snapshot);
+          });
+          return NEVER;
+        },
+      };
+      const queue = new RciQueue(FAKE_RCI, transport, {scheduler});
+      const states: RciQueueState[] = [];
+
+      queue.state$.subscribe((state) => states.push(state));
+
+      const subscription = queue.addTask({path: 'show.version'}).subscribe();
+
+      expect(states[states.length - 1]).toBe(RCI_QUEUE_STATE.BATCHING_TASKS);
+
+      subscription.unsubscribe();
+
+      expect(states[states.length - 1]).toBe(RCI_QUEUE_STATE.READY);
+      expect(queue.isBusy).toBe(false);
+      expect(snapshots.every((snapshot) => snapshot.taskCount > 0)).toBe(true);
+
+      // the queue opens a new window for the next task
+      queue.addTask({path: 'show.system'}).subscribe();
+
+      expect(states[states.length - 1]).toBe(RCI_QUEUE_STATE.BATCHING_TASKS);
+      expect(snapshots[snapshots.length - 1]?.queryPaths).toEqual(['show.system']);
     });
   });
 

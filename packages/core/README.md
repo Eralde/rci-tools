@@ -442,12 +442,33 @@ The `RciManager` provides two methods for sending API queries:
     - Batches multiple queries into a single HTTP request
     - Removes duplicate queries from the batch
     - Waits for a configurable timeout before sending (to allow more queries to be added)
+    - Drops a query that has not been sent yet when you unsubscribe
     - Handles priority queries via a separate priority queue, blocking the default one
 
 Both methods return a [rxjs Observable](https://rxjs.dev/guide/observable)
 that you must subscribe to in order to receive the result. Below are a few usage examples.
 If the HTTP request fails or the batch reply is not an array, the Observable errors with `RciHttpError`.
 If there is no reply within `requestTimeout` (60 seconds by default), it errors with an RxJS `TimeoutError`.
+
+#### Unsubscribing from `queue()`
+
+Unsubscribing before the batch is sent cancels the query: it is removed from the batch and never reaches
+the device. This applies to commands that change the configuration too, `saveConfiguration` included.
+Once the batch is sent, unsubscribing only discards the response: the device may still execute the command.
+This matches `execute()` and `AbortSignal` semantics.
+
+Keep the subscription until the result arrives if the command must run: do not tie it to a component's lifetime.
+
+```typescript
+// the command may be cancelled: `destroy$` can fire before the batch is sent
+rciManager.queue({path: 'system.description', data: 'Home'}, {saveConfiguration: true})
+  .pipe(takeUntil(destroy$))
+  .subscribe();
+
+// the command is sent: the subscription lives until the result arrives
+rciManager.queue({path: 'system.description', data: 'Home'}, {saveConfiguration: true})
+  .subscribe();
+```
 
 #### Typed queries
 
