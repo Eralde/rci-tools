@@ -31,7 +31,8 @@
     "access": "public"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "clean": "rimraf dist tsconfig.tsbuildinfo",
