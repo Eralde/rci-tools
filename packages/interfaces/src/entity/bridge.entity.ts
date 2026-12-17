@@ -16,6 +16,7 @@ import {
   type NdmRciIpvcListItem,
 } from '../entity-model.types';
 import type {ModelContext} from '../context';
+import {findDeviceEntity, interlayerLists, type InterfaceCollection} from '../collection';
 import {MacAddressField} from '../fields';
 import {PVC_SUFFIX, VLAN_SUFFIX} from '../entity-model.constants';
 import {NDM_NETWORK_ROLE} from '../rci';
@@ -35,17 +36,17 @@ export class BridgeEntity extends InterfaceEntity {
   public readonly include = this.use(new Include(this));
   public readonly mac = new MacAddressField(this);
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
   }
 
   public getRelatedIpvcItems(): NdmRciIpvcListItem[] {
-    return _.filter(this.dto.allIpvc, (item) => _.get(item, 'bridge', '') === this.name);
+    return _.filter(interlayerLists(this).ipvc, (item) => _.get(item, 'bridge', '') === this.name);
   }
 
   public getRelatedIpvcEntities(): Array<DslEntity | IpvcEntity> {
     return this.getRelatedIpvcItems()
-      .map((ipvc) => this.deviceEntities.find((item) => item.name === ipvc.id))
+      .map((ipvc) => findDeviceEntity(this, ipvc.id))
       .filter((item): item is DslEntity | IpvcEntity => item instanceof DslEntity || item instanceof IpvcEntity);
   }
 
@@ -65,7 +66,7 @@ export class BridgeEntity extends InterfaceEntity {
     }
 
     const parentDslId = this.ctx.getParentDslInterface();
-    const parentDslEntity = this.deviceEntities.find((entity) => entity.name === parentDslId);
+    const parentDslEntity = findDeviceEntity(this, parentDslId);
 
     if (!(parentDslEntity instanceof DslEntity)) {
       this.ctx.logger.error(

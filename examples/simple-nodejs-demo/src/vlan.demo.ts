@@ -4,6 +4,7 @@ import type {RciQuery} from '@rci-tools/core';
 import {
   type EntityModel,
   type InterfaceEntityType,
+  type InterfaceCollection,
   type ModelLogger,
   type RuntimeInput,
   VlanEntity,
@@ -35,9 +36,9 @@ const toFlags = (value: unknown): Record<string, boolean> => {
 };
 
 // The demo uses a high VLAN ID so it does not take an ID a real network may need.
-// `createEntity()` could pick the first free index itself, but that would start from 1.
-export const pickFreeVlanIndex = (collection: InterfaceEntityType[], parent: InterfaceEntityType): number => {
-  const names = new Set(collection.map((entity) => entity.name));
+// `collection.create()` could pick the first free index itself, but that would start from 1.
+export const pickFreeVlanIndex = (collection: InterfaceCollection, parent: InterfaceEntityType): number => {
+  const names = new Set(collection.entities.map((entity) => entity.name));
 
   for (let index = FIRST_DEMO_VLAN_ID; index <= LAST_DEMO_VLAN_ID; index += 1) {
     if (!names.has(`${parent.name}/Vlan${index}`)) {
@@ -121,7 +122,7 @@ const readRuntime = async (rciService: RciService): Promise<RuntimeInput> => {
 };
 
 // Reads the interfaces from the device. Every call returns a new collection without drafts.
-const readCollection = async (rciService: RciService, model: EntityModel): Promise<InterfaceEntityType[]> => {
+const readCollection = async (rciService: RciService, model: EntityModel): Promise<InterfaceCollection> => {
   const [show, sc] = await firstValueFrom(
     rciService.executeStrict([
       {path: 'show.interface'},
@@ -132,8 +133,8 @@ const readCollection = async (rciService: RciService, model: EntityModel): Promi
   return model.fromResponses({show: asRecord(show), sc: asRecord(sc)});
 };
 
-const findVlan = (collection: InterfaceEntityType[], name: string): VlanEntity | null => {
-  const entity = collection.find((item) => item.name === name);
+const findVlan = (collection: InterfaceCollection, name: string): VlanEntity | null => {
+  const entity = collection.get(name);
 
   return entity instanceof VlanEntity ? entity : null;
 };
@@ -188,7 +189,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
   };
   const model = createEntityModel({runtime: () => runtime, logger});
   const collection = await readCollection(rciService, model);
-  const parent = collection.find((entity) => entity.name === 'GigabitEthernet0');
+  const parent = collection.get('GigabitEthernet0');
 
   if (!parent) {
     console.log('VLAN demo skipped: GigabitEthernet0 was not found.');
@@ -197,7 +198,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
 
   const index = pickFreeVlanIndex(collection, parent);
   // A draft: it exists only in `collection` until its queries are sent
-  const draft = model.createEntity(collection, VlanEntity, {parent, index});
+  const draft = collection.create(VlanEntity, {parent, index});
   const {name} = draft;
 
   console.log(
@@ -207,7 +208,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
 
   if (!(await confirmCreation())) {
     // The queries were not sent: remove the draft from the collection
-    model.discardEntity(collection, draft);
+    collection.discard(draft);
     console.log('VLAN demo cancelled; device configuration was not changed.');
     return;
   }
@@ -240,7 +241,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
     throw error;
   } finally {
     // The queries were sent, so the draft is no longer needed in any case
-    model.discardEntity(collection, draft);
+    collection.discard(draft);
 
     try {
       await deleteVlan(rciService, model, name);

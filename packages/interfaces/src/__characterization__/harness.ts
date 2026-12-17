@@ -2,8 +2,8 @@ import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {type DeviceResponses, type EntityModel, createEntityModel} from '../entity-model';
+import type {InterfaceCollection} from '../collection';
 import type {RuntimeInput} from '../context';
-import type {EntityDto, InterfaceEntityType} from '../entity-model.types';
 import {serialize} from './serialize';
 
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -25,7 +25,7 @@ export const DEFAULT_RUNTIME: RuntimeInput = {
 
 export interface ProbeContext {
   model: EntityModel;
-  collection: InterfaceEntityType[];
+  collection: InterfaceCollection;
   scenario: string;
 }
 
@@ -66,27 +66,15 @@ export function scenarioModel(name: string, runtime?: RuntimeInput): EntityModel
   return createEntityModel({runtime: () => scenarioRuntime});
 }
 
-function makeScenario(name: string): {model: EntityModel; collection: InterfaceEntityType[]} {
+function makeScenario(name: string): {model: EntityModel; collection: InterfaceCollection} {
   const {responses, runtime} = loadScenario(name);
   const model = scenarioModel(name, runtime);
 
   return {model, collection: model.fromResponses(responses)};
 }
 
-export function buildScenario(name: string): InterfaceEntityType[] {
+export function buildScenario(name: string): InterfaceCollection {
   return makeScenario(name).collection;
-}
-
-export function scenarioDto(name: string, entityName: string): EntityDto {
-  const {responses, runtime} = loadScenario(name);
-  const dto = scenarioModel(name, runtime).toDtoList(responses)
-    .find((item) => item.show['id'] === entityName);
-
-  if (!dto) {
-    throw new Error(`Scenario "${name}" has no entity "${entityName}"`);
-  }
-
-  return dto;
 }
 
 function asThrows(error: unknown): {$throws: string} {
@@ -106,7 +94,7 @@ function runEntityProbes(
   for (const [probeId, probe] of orderedEntityProbes) {
     const fresh = makeScenario(scenario);
     const freshCollection = fresh.collection;
-    const entity = freshCollection.find((candidate) => candidate.name === entityName);
+    const entity = freshCollection.get(entityName);
 
     if (!entity) {
       entityResult[probeId] = {$throws: `Scenario "${scenario}" has no entity "${entityName}"`};
@@ -162,7 +150,7 @@ export function runProbes(
 
     for (const classProbes of probes) {
       const className = classProbes.ctor.name;
-      const entities = sample.collection
+      const entities = sample.collection.entities
         .filter((entity) => entity.constructor === classProbes.ctor);
 
       if (entities.length === 0) {

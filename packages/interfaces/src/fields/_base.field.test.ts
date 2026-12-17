@@ -3,22 +3,20 @@ import type {AccessPointEntity} from '../entity/wifi/access-point.entity';
 import type {IpoeEntity} from '../entity/ethernet/ipoe.entity';
 import type {VlanEntity} from '../entity/ethernet/vlan.entity';
 import {WrappedStringField} from './basic/wrapped.string.field';
-import {scenarioDto, scenarioModel} from '../__characterization__/harness';
+import {loadScenario, scenarioModel} from '../__characterization__/harness';
 
 const model = scenarioModel('ethernet');
-const dtoOf = (name: string) => scenarioDto('ethernet', name);
 const wifiModel = scenarioModel('wifi');
-const wifiDtoOf = (name: string) => scenarioDto('wifi', name);
 
 describe('BaseField baseline', () => {
   it('computes the baseline without delayed init actions', () => {
-    const vlan = model.fromDto(dtoOf('GigabitEthernet0/Vlan1')) as VlanEntity;
+    const vlan = model.fromResponses(loadScenario('ethernet').responses).get('GigabitEthernet0/Vlan1') as VlanEntity;
 
     expect(vlan.description.writeConfig(vlan.description.readConfig())).toEqual([]);
   });
 
   it('reads the baseline once', () => {
-    const vlan = model.fromDto(dtoOf('GigabitEthernet0/Vlan1')) as VlanEntity;
+    const vlan = model.fromResponses(loadScenario('ethernet').responses).get('GigabitEthernet0/Vlan1') as VlanEntity;
     const spy = vi.spyOn(vlan.ip.mtu, 'readConfig');
 
     vlan.ip.mtu.writeConfig('1');
@@ -28,13 +26,14 @@ describe('BaseField baseline', () => {
   });
 
   it('IpoeField baseline sees the subclass configuration', () => {
-    const ipoe = model.fromDto(dtoOf('GigabitEthernet1')) as IpoeEntity;
+    const scenario = loadScenario('ethernet');
+    const ipoe = model.fromResponses(scenario.responses).get('GigabitEthernet1') as IpoeEntity;
 
     expect(ipoe.ipoe.writeConfig(ipoe.ipoe.readConfig())).toEqual([]);
   });
 
   it('ObjectListField keeps deletions as working state', () => {
-    const vlan = model.fromDto(dtoOf('GigabitEthernet0/Vlan1')) as VlanEntity;
+    const vlan = model.fromResponses(loadScenario('ethernet').responses).get('GigabitEthernet0/Vlan1') as VlanEntity;
     const [first, second] = vlan.ip.dns.getScalarList();
     const firstRecord = vlan.ip.dns.readConfig()[0];
 
@@ -51,7 +50,7 @@ describe('BaseField baseline', () => {
 
 describe('WrappedStringField', () => {
   it('reads wrapped config paths and preserves options', () => {
-    const ap = wifiModel.fromDto(wifiDtoOf('WifiMaster0/AccessPoint0')) as AccessPointEntity;
+    const ap = wifiModel.fromResponses(loadScenario('wifi').responses).get('WifiMaster0/AccessPoint0') as AccessPointEntity;
 
     expect(ap.wifi.psk.readConfig()).toBe('REDACTED');
 

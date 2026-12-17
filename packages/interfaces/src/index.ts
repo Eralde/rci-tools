@@ -1,7 +1,9 @@
 // Model construction and runtime inputs.
 export {createEntityModel} from './entity-model';
 export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
-export type {CreateEntityOptions, DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
+export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
+export {InterfaceCollection} from './collection';
+export type {CreateEntityOptions, InterfaceCollectionOptions} from './collection';
 export type {ModelConstants, ModelContext, ModelLogger, RuntimeInput} from './context';
 export type {EntityResolver, ModelPlugin} from './plugin.types';
 

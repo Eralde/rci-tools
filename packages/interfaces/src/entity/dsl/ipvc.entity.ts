@@ -7,6 +7,7 @@ import {Isp} from '../../capabilities/isp';
 import {InterlayerDeletable, ipvcCreation} from '../../capabilities/lifecycle';
 import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {IpvcField, type IpvcModel, MacAddressField} from '../../fields';
 import {
   type EntityDto,
@@ -70,8 +71,8 @@ export class IpvcEntity extends InterfaceEntity {
   public readonly parentDslId = this.ctx.getParentDslInterface();
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
   }
 
   public override getTypeInfo(): EntityTypeInfo {

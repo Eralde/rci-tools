@@ -12,6 +12,7 @@ import {
   NDM_INTERLAYER_NAME,
 } from '../../entity-model.types';
 import {KNOWN_COMPONENT, KNOWN_FEATURE, type ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {IsegField} from '../../fields/iseg';
 import {MacAddressField, StringField} from '../../fields';
 import {component, feature} from '../../fields/requirements';
@@ -48,8 +49,8 @@ export class SegmentEntity extends InterfaceEntity {
   });
   public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
   }
 

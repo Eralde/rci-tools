@@ -1,5 +1,6 @@
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../context';
+import {interlayerLists, type InterfaceCollection} from '../collection';
 import {Roles} from '../capabilities/roles';
 import {
   type EntityDto,
@@ -26,7 +27,7 @@ class PortRoles extends Roles {
       return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NdmNetworkRole);
     }
 
-    const ipvcOwner = _.find(this.entity.dto.allIpvc, (ipvc) => ipvc.port.includes(this.label));
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
 
     if (ipvcOwner) {
       return [ipvcOwner.role];
@@ -44,13 +45,13 @@ class PortRoles extends Roles {
       return this.entity.getEntityByName(ifor);
     }
 
-    const ipvcOwner = _.find(this.entity.dto.allIpvc, (ipvc) => ipvc.port.includes(this.label));
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
 
     if (ipvcOwner) {
       return this.entity.getEntityByName(ipvcOwner.id);
     }
 
-    const ipoeOwner = _.find(this.entity.dto.allIpoe, (ipoe) => ipoe['inet-port'] === this.label);
+    const ipoeOwner = _.find(interlayerLists(this.entity).ipoe, (ipoe) => ipoe['inet-port'] === this.label);
 
     return ipoeOwner ? this.entity.getEntityByName(ipoeOwner.id) : null;
   }
@@ -60,7 +61,7 @@ class PortRoles extends Roles {
   }
 
   private getIpoeOwner(): NdmRciIpoeListItem | null {
-    return _.find(this.entity.dto.allIpoe, (ipoe) => {
+    return _.find(interlayerLists(this.entity).ipoe, (ipoe) => {
       return ipoe['inet-port'] === this.label
         || ipoe['iptv-port'].includes(this.label)
         || ipoe['voip-port'].includes(this.label);
@@ -73,8 +74,8 @@ export class PortEntity extends InterfaceEntity {
   protected readonly label: string = _.get(this.dto, 'show.label', '');
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
   }
 

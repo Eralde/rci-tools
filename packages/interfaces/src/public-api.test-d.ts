@@ -1,3 +1,4 @@
+import {expectTypeOf} from 'vitest';
 import type {
   AccessPointEntity,
   AddressConfigModel,
@@ -52,6 +53,8 @@ import type {
   IndestructibleEntityType,
   Igmp,
   Include,
+  InterfaceCollection,
+  InterfaceCollectionOptions,
   InterfaceEntity,
   InterfaceEntityType,
   InterfaceIpoeConfiguration,
@@ -215,6 +218,8 @@ export type PublicTypes = [
   IndestructibleEntityType,
   Igmp,
   Include,
+  InterfaceCollection,
+  InterfaceCollectionOptions,
   InterfaceEntity,
   InterfaceEntityType,
   InterfaceIpoeConfiguration,
@@ -316,3 +321,5 @@ export type PublicTypes = [
 ];
 
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
+
+expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();

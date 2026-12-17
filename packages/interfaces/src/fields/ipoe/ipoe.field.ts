@@ -1,5 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
+import {interlayerLists} from '../../collection';
 import type {IpoeEntity} from '../../entity/ethernet/ipoe.entity';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import type {MinimalIpoeModel, NetworkIpoeModel} from './ipoe.types';
@@ -15,8 +16,7 @@ export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
   ) {
     super(entity, '');
 
-    const allIpoe = _.get(this.entity.dto, 'allIpoe', []) as NdmRciIpoeListItem[];
-    const ipoeConfiguration = allIpoe.find((item) => item.id === this.entity.name);
+    const ipoeConfiguration = interlayerLists(this.entity).ipoe.find((item) => item.id === this.entity.name);
 
     if (!ipoeConfiguration) {
       throw new Error(`NetworkIpoeField: can't find matching 'ipoe' object for ${this.entity.name}`);

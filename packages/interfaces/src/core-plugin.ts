@@ -72,17 +72,17 @@ export const corePlugin: ModelPlugin = {
       // Ethernet connection
       id: 'core:ipoe',
       priority: PRIORITY.IPOE,
-      match: (dto) => dto.allIpoe.some((item) => item.id === _.get(dto, 'show.id')),
+      match: (dto, _ctx, collection) => collection.ipoe.some((item) => item.id === _.get(dto, 'show.id')),
       ctor: IpoeEntity,
     },
     {
       // VDSL w/o inet VLAN -> 'Dsl0' is the 'inet ipvc'
       id: 'core:ipvc-dsl-root',
       priority: PRIORITY.IPVC_DSL_ROOT,
-      match: (dto, ctx) => {
+      match: (dto, ctx, collection) => {
         const id = _.get(dto, 'show.id');
 
-        return dto.allIpvc.some((item) => item.id === id) && id === ctx.getParentDslInterface();
+        return collection.ipvc.some((item) => item.id === id) && id === ctx.getParentDslInterface();
       },
       ctor: DslEntity,
     },
@@ -90,7 +90,7 @@ export const corePlugin: ModelPlugin = {
       // A part of a DSL connection
       id: 'core:ipvc',
       priority: PRIORITY.IPVC,
-      match: (dto) => dto.allIpvc.some((item) => item.id === _.get(dto, 'show.id')),
+      match: (dto, _ctx, collection) => collection.ipvc.some((item) => item.id === _.get(dto, 'show.id')),
       ctor: IpvcEntity,
     },
     {

@@ -42,7 +42,7 @@ export function createTunnelIp46Probes(): ClassProbes[] {
     } else {
       classProbes.static = {
         'lifecycle.makeCreationQueries': lifecycleCreationProbe(ctor, (ctx) => {
-          const parent = ctx.collection.find((entity) => entity instanceof IpoeEntity);
+          const parent = ctx.collection.entities.find((entity) => entity instanceof IpoeEntity);
 
           if (!(parent instanceof IpoeEntity)) {
             throw new Error(`Scenario "${ctx.scenario}" has no IpoeEntity parent`);

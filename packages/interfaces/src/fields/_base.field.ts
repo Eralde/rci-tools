@@ -27,7 +27,8 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
     this.readPath = options.readPath ?? `sc.${writePath}`;
   }
 
-  // `readConfig()` must not read entity.collection: fields may be read before the collection is attached.
+  // `readConfig()` must not look up other entities: the collection is empty during construction and absent on direct
+  // instances.
   protected get configValue(): Partial<ValueType> {
     this.#baseline ??= {value: this.readConfig()};
 

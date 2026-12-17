@@ -30,6 +30,7 @@ const PUBLIC_VALUES = [
   'GigabitEthernetEntity',
   'Igmp',
   'Include',
+  'InterfaceCollection',
   'InterfaceEntity',
   'InterlayerDeletable',
   'IpGlobalField',

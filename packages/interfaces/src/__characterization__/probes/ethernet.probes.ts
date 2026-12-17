@@ -32,7 +32,7 @@ function staticProbes(ctor: ClassProbes['ctor']): Record<string, ClassProbe> | u
   if (ctor === VlanEntity) {
     return {
       'lifecycle.makeCreationQueries': lifecycleCreationProbe(VlanEntity, (ctx) => {
-        const parent = ctx.collection.find((entity) => entity.name === 'GigabitEthernet0');
+        const parent = ctx.collection.get('GigabitEthernet0');
 
         return parent ? {parent} : undefined;
       }),

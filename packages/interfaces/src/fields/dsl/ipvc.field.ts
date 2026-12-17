@@ -1,5 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
+import {findDeviceEntity, interlayerLists} from '../../collection';
 import type {IpvcEntity} from '../../entity/dsl/ipvc.entity';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {NDM_INTERFACE_TYPE, NDM_INTERLAYER_NAME, type NdmRciIpvcListItem} from '../../entity-model.types';
@@ -18,8 +19,7 @@ export class IpvcField {
   ) {
     this.roles = new IpvcRolesField(this.entity);
 
-    const allIpvc = this.entity.dto.allIpvc;
-    const ipvcConfiguration = allIpvc.find((item) => item.id === this.entity.name);
+    const ipvcConfiguration = interlayerLists(this.entity).ipvc.find((item) => item.id === this.entity.name);
 
     if (!ipvcConfiguration) {
       throw new Error(`IpvcField: can't find matching ipvc object for ${this.entity.name}`);
@@ -73,11 +73,8 @@ export class IpvcField {
 
   public getBridge(): BridgeEntity | null {
     const bridgeName = _.get(this.ipvcConfiguration, 'bridge', '');
-    const bridgeEntity = this.entity.deviceEntities
-      .filter((entity) => entity.type === NDM_INTERFACE_TYPE.Bridge)
-      .find((entity) => bridgeName === entity.name);
+    const bridgeEntity = findDeviceEntity(this.entity, bridgeName);
 
-    return bridgeEntity as BridgeEntity
-      || null;
+    return bridgeEntity?.type === NDM_INTERFACE_TYPE.Bridge ? bridgeEntity as BridgeEntity : null;
   }
 }

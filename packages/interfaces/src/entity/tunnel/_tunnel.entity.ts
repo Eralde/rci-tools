@@ -6,6 +6,7 @@ import {Isp} from '../../capabilities/isp';
 import {Creatable} from '../../capabilities/lifecycle';
 import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {AdjustMssField, AuthField, BooleanField, IpRemoteField, StringField, ViaField} from '../../fields';
 import type {EntityDto, EntityLabelData, EntityTypeInfo, InterfaceEntityType} from '../../entity-model.types';
 import {PppProcessor} from '../../entity-status';
@@ -29,8 +30,8 @@ export abstract class TunnelEntity extends InterfaceEntity {
   public readonly remote = new IpRemoteField(this);
   public readonly via = new ViaField(this);
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(PppProcessor);
   }
 
@@ -45,7 +46,7 @@ export abstract class TunnelEntity extends InterfaceEntity {
   public getViaEntity(): InterfaceEntityType | null {
     const via = this.via.readConfig();
 
-    return via ? this.deviceEntities.find((entity) => entity.name === via) ?? null : null;
+    return via ? this.getEntityByName(via) : null;
   }
 
   public override getTypeInfo(): EntityTypeInfo {

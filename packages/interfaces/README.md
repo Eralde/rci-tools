@@ -86,25 +86,32 @@ const segmentQueries = SegmentEntity.creation.makeQueries(segmentConfig);
 
 The entity's `lifecycle` capability is absent when that entity cannot be created or deleted through these operations.
 
+## Interface collection
+
+`model.fromResponses()` returns an `InterfaceCollection`. It preserves response order and provides `get(name)`, `entities`,
+`deviceEntities`, `size`, and iteration. `get()` returns a device entity or `null`; drafts are visible in `entities` and
+iteration, but not through `get()` or `deviceEntities`. Every entity built from responses points to the same collection
+through `entity.collection`. The collection holds the `ctx`, `ipoe`, and `ipvc` data shared by those entities, so that
+data does not get copied into each entity's DTO.
+
 ## Drafts
 
-`model.createEntity()` returns a draft. Its read-only `entity.isDraft` property is `true`; entities from `fromDto()` and
-`fromResponses()` are not drafts. Drafts remain in `collection`, so consumers can include them in filters or exclude
-them with `!entity.isDraft`. `deviceEntities` contains only entities read from the device. Package lookups such as
-`getEntityByName()` and relationship searches use that device-only list. Name selection still counts drafts in the full
-collection.
+`collection.create()` returns a draft. Its read-only `entity.isDraft` property is `true`; entities from
+`fromResponses()` are not drafts. Drafts remain in `collection.entities`, so consumers can include them in filters or
+exclude them with `!entity.isDraft`. `collection.deviceEntities` contains only entities read from the device. Collection
+lookups use that device-only set; name selection still counts drafts.
 
 Do not use a draft after sending its requests. Read current state again with `fromResponses()`; a draft cannot be
 converted to a saved entity in place. If requests were not sent or the device rejected them, remove the draft and its
-draft descendants with `model.discardEntity(collection, draft)`. It throws if passed an entity read from the device.
+draft descendants with `collection.discard(draft)`. It throws if passed an entity read from the device.
 
 ```typescript
-const draft = model.createEntity(collection, VlanEntity, {parent, index});
+const draft = collection.create(VlanEntity, {parent, index});
 const queries = draft.lifecycle.makeCreationQueries();
 try {
   await firstValueFrom(rciService.execute(queries));
 } catch (error) {
-  model.discardEntity(collection, draft);
+  collection.discard(draft);
   throw error;
 }
 ```
@@ -133,6 +140,8 @@ The initialization rules in this section apply to consumer subclasses too. The p
 - Do not use parameter properties in entity constructors. Declare fields on the class and initialize them there.
 - `InterfaceEntity` assigns its own state in its constructor. Initialize subclass state in field initializers; keep
   subclass constructors for registering status processors.
+- If a subclass declares a constructor, accept `collection: InterfaceCollection | null` and pass all three arguments to
+  `super(dto, ctx, collection)`. Interlayer-backed base classes read collection data during field initialization.
 - Field initializers run in declaration order. They can read initialized base fields and earlier initialized fields on
   the same class.
 - A capability or field constructor must not read other entity fields implicitly. Pass dependencies in its arguments,

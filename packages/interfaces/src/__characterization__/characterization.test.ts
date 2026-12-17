@@ -27,7 +27,7 @@ function required<T>(value: T | undefined): T {
 
 describe('serialize', () => {
   it('marks undefined, replaces entities by name, calls l10n functions, sorts keys', () => {
-    const vlan = required(buildScenario('ethernet').find((entity) => entity.name === 'GigabitEthernet0/Vlan1'));
+    const vlan = required(buildScenario('ethernet').get('GigabitEthernet0/Vlan1'));
 
     expect(serialize({b: undefined, a: vlan, f: (lang: string) => lang}))
       .toEqual({a: {$entity: 'GigabitEthernet0/Vlan1'}, b: {$undefined: true}, f: {$fn: 'en'}});
@@ -61,7 +61,7 @@ describe('runProbes', () => {
         b_read: (entity) => (entity as VlanEntity).ip.dns.getScalarList(),
       }),
     }];
-    const originalEntity = buildScenario('ethernet').find((entity) => entity.name === 'GigabitEthernet0/Vlan1');
+    const originalEntity = buildScenario('ethernet').get('GigabitEthernet0/Vlan1');
 
     if (!(originalEntity instanceof VlanEntity)) {
       throw new Error('Ethernet fixture is missing VlanEntity');
@@ -93,7 +93,7 @@ describe('runProbes', () => {
 
 describe('characterization snapshots', () => {
   it('entities have no isIsp/findIspTunnel', () => {
-    const offenders = SCENARIOS.flatMap((scenario) => buildScenario(scenario))
+    const offenders = SCENARIOS.flatMap((scenario) => buildScenario(scenario).entities)
       .filter((entity) => 'isIsp' in entity || 'findIspTunnel' in entity)
       .map((entity) => entity.name);
 

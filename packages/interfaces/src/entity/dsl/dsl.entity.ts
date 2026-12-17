@@ -8,6 +8,7 @@ import {Isp} from '../../capabilities/isp';
 import {IpvcDeletable} from '../../capabilities/lifecycle';
 import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
+import {interlayerLists, type InterfaceCollection} from '../../collection';
 import {DslIspProfileField, IpvcField, MacAddressField, OpmodeField, StringField} from '../../fields';
 import {
   type EntityDto,
@@ -54,7 +55,7 @@ class DslRoles extends Roles {
 /** Main DSL interface (Dsl0 or UsbDsl0), including its line settings and status. */
 export class DslEntity extends InterfaceEntity {
   public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Dsl;
-  public readonly isIpvc = _.some(this.dto.allIpvc, (item) => _.get(item, 'id', '') === this.name);
+  public readonly isIpvc = _.some(interlayerLists(this).ipvc, (item) => _.get(item, 'id', '') === this.name);
   public readonly ipvc = this.isIpvc ? new IpvcField(this) : null;
   public readonly dsl = this.use(new DslLink(this, {ipvc: this.ipvc}));
   public readonly roles: DslRoles = this.use(new DslRoles(this, {ipvc: this.ipvc}));
@@ -68,8 +69,8 @@ export class DslEntity extends InterfaceEntity {
   public readonly ispProfile = new DslIspProfileField(this);
   public readonly carrier = new StringField(this, 'vdsl.carrier');
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(DslProcessor);
 
     if (this.name.startsWith('UsbDsl')) { this.plugProcessor(UsbProcessor); }

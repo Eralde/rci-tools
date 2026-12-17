@@ -1,6 +1,7 @@
 import * as _ from 'lodash-es';
 import {BooleanField, StringField} from '../fields';
 import type {ModelContext} from '../context';
+import {deviceEntitiesFor, findDeviceEntity, type InterfaceCollection} from '../collection';
 import {
   ConfLayerProcessor,
   ENTITY_STATUS,
@@ -34,11 +35,11 @@ export abstract class InterfaceEntity implements EntityCore {
   public readonly schedule: StringField;
   public readonly status: {link: boolean; up: boolean; connected: boolean};
   public abstract readonly roles: Roles;
-  protected _collection: readonly InterfaceEntityType[] = [];
+  #collection: InterfaceCollection | null = null;
   #statusProcessor: StatusProcessor | undefined;
 
-  public get collection(): readonly InterfaceEntityType[] {
-    return this._collection;
+  public get collection(): InterfaceCollection | null {
+    return this.#collection;
   }
 
   public get isDraft(): boolean {
@@ -46,7 +47,7 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public get deviceEntities(): readonly InterfaceEntityType[] {
-    return this._collection.filter((entity) => !entity.isDraft);
+    return deviceEntitiesFor(this);
   }
 
   public get statusProcessor(): StatusProcessor {
@@ -55,9 +56,10 @@ export abstract class InterfaceEntity implements EntityCore {
     return this.#statusProcessor;
   }
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     this.dto = dto;
     this.ctx = ctx;
+    this.#collection = collection;
     this.name = _.get(dto, 'show.id', '');
     this.type = _.get(dto, 'show.type', '') as EntityCore['type'];
     this.rename = _.get(dto, 'sc.rename', '');
@@ -72,8 +74,8 @@ export abstract class InterfaceEntity implements EntityCore {
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
   }
 
-  public attach(collection: readonly InterfaceEntityType[]): void {
-    this._collection = collection;
+  public attach(collection: InterfaceCollection | null): void {
+    this.#collection = collection;
   }
 
   protected use<C extends Capability>(capability: C): C {
@@ -107,7 +109,7 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getEntityByName(name: string): InterfaceEntityType | null {
-    return this.deviceEntities.find((entity) => entity.name === name) || null;
+    return findDeviceEntity(this, name);
   }
 
   public getUptime(): number {
@@ -163,7 +165,7 @@ export abstract class InterfaceEntity implements EntityCore {
   public getStatus(inheritUnderlyingFailures: boolean = false): EntityStatusInfo {
     if (inheritUnderlyingFailures && _.has(this.dto.show, 'pending')) {
       const pending = this.dto.show.pending as InterfacePendingBlock;
-      const blockingEntity = this.deviceEntities.find((item) => item.name === pending?.interface);
+      const blockingEntity = findDeviceEntity(this, String(pending?.interface ?? ''));
 
       if (blockingEntity) {
         return blockingEntity.getStatus(false);

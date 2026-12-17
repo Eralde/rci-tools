@@ -1,19 +1,16 @@
 import * as _ from 'lodash-es';
 import {type ModelContext, type ModelLogger, type RuntimeInput, createModelContext} from './context';
+import {InterfaceCollection} from './collection';
 import {corePlugin} from './core-plugin';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
 import {
-  type CreatableEntityType,
   type EntityDto,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
   type NdmRciIpoeListItem,
   type NdmRciIpvcListItem,
 } from './entity-model.types';
 import type {NdmTrait} from './ndm-trait';
-import {getNextName} from './helpers';
-import type {Constructable, GenericObject} from './rci';
-import {markAsDraft} from './entity/draft-registry';
+import type {GenericObject} from './rci';
 
 const NO_OP_LOGGER: ModelLogger = {
   info: () => undefined,
@@ -35,30 +32,13 @@ export interface DeviceResponses {
   ipvc?: GenericObject; // `show sc interface ipvc`
 }
 
-export interface CreateEntityOptions {
-  parent?: InterfaceEntityType | null;
-  index?: number | null;
-}
-
 export interface EntityModel {
   readonly context: ModelContext;
 
   toDtoList(responses: DeviceResponses): EntityDto[];
 
-  /** The entity is not attached to any collection (see `entity.collection`) */
-  fromDto(dto: EntityDto): InterfaceEntityType;
-
-  /** Entities share a single collection; `trait` limits the collection to the matching entities */
-  fromResponses(responses: DeviceResponses, options?: {trait?: NdmTrait}): InterfaceEntityType[];
-
-  createEntity<T extends CreatableEntityType>(
-    collection: InterfaceEntityType[],
-    entityClass: Constructable<T>,
-    options?: CreateEntityOptions,
-  ): T;
-
-  /** Removes a draft and its draft descendants from the collection; throws for an entity read from the device */
-  discardEntity(collection: InterfaceEntityType[], draft: InterfaceEntityType): void;
+  /** Builds a collection of entities sharing their model context and interlayer data. */
+  fromResponses(responses: DeviceResponses, options?: {trait?: NdmTrait}): InterfaceCollection;
 }
 
 const sortResolvers = (resolvers: EntityResolver[]): EntityResolver[] => {
@@ -85,125 +65,57 @@ const collectResolvers = (plugins: ModelPlugin[]): EntityResolver[] => {
   return sortResolvers(resolvers);
 };
 
-// eslint-disable-next-line max-lines-per-function
 export const createEntityModel = (options: EntityModelOptions): EntityModel => {
   const context = createModelContext(options.runtime, options.logger ?? NO_OP_LOGGER);
   const resolvers = collectResolvers(options.plugins ?? []);
 
-  const toDtoList = (responses: DeviceResponses): EntityDto[] => {
-    const ipoeList = _.map(
+  const toInterlayerLists = (responses: DeviceResponses): {
+    ipoe: NdmRciIpoeListItem[];
+    ipvc: NdmRciIpvcListItem[];
+  } => ({
+    ipoe: _.map(
       responses.ipoe ?? {},
       (ipoe, id): NdmRciIpoeListItem => ({...ipoe, id}) as NdmRciIpoeListItem,
-    );
-    const ipvcList = _.map(
+    ),
+    ipvc: _.map(
       responses.ipvc ?? {},
       (ipvc, id): NdmRciIpvcListItem => ({...ipvc, id}) as NdmRciIpvcListItem,
-    );
+    ),
+  });
 
+  const toDtoList = (responses: DeviceResponses): EntityDto[] => {
     return _.values(responses.show).map((showData: GenericObject): EntityDto => {
       // It is possible that data from the `show interface` command,
       // which is not present in the data from the `show sc interface` command
       const sc = _.get(responses.sc, showData['id'], {}); // interface configuration (cached)
 
-      return {
-        sc,
-        show: showData,
-        allIpoe: ipoeList,
-        allIpvc: ipvcList,
-      };
+      return {sc, show: showData};
     });
   };
 
-  const fromDto = (dto: EntityDto): InterfaceEntityType => {
-    const resolver = resolvers.find((item) => item.match(dto, context));
+  const resolveEntity = (dto: EntityDto, collection: InterfaceCollection): InterfaceEntityType => {
+    const resolver = resolvers.find((item) => item.match(dto, context, collection));
 
     if (!resolver) {
       throw new Error(`model: no resolver found for "${_.get(dto, 'show.id')}"`);
     }
 
-    return new resolver.ctor(dto, context);
-  };
-
-  const attachCollection = (collection: InterfaceEntityType[]): InterfaceEntityType[] => {
-    // We add a reference to the entire collection to each entity.
-    // This makes finding related entities much more convenient.
-    collection.forEach((entity) => {
-      entity.attach(collection);
-    });
-
-    return collection;
+    return new resolver.ctor(dto, context, collection);
   };
 
   const fromResponses: EntityModel['fromResponses'] = (responses, {trait} = {}) => {
-    const entities = toDtoList(responses).map(fromDto);
+    const interlayers = toInterlayerLists(responses);
+    const dtos = toDtoList(responses);
 
-    return attachCollection(trait ? entities.filter((entity) => entity.hasNdmTrait(trait)) : entities);
-  };
+    return new InterfaceCollection({ctx: context, ...interlayers}, (collection) => {
+      const entities = dtos.map((dto) => resolveEntity(dto, collection));
+      const selectedEntities = trait ? entities.filter((entity) => entity.hasNdmTrait(trait)) : entities;
 
-  const createEntity: EntityModel['createEntity'] = (collection, entityClass, {parent = null, index = null} = {}) => {
-    const type: string = _.get(entityClass, 'NDM_TYPE', '');
+      selectedEntities.forEach((entity) => entity.attach(collection));
 
-    const firstEntity = collection[0];
-    const allIpoe = _.get(firstEntity, 'dto.allIpoe', []);
-    const allIpvc = _.get(firstEntity, 'dto.allIpvc', []);
-
-    const usedNames: string[] = collection
-      .filter((entity) => String(entity.type) === type)
-      .filter((entity) => !parent || entity.name.startsWith(parent.name))
-      .map((entity) => entity.name);
-
-    // VLAN interface index must be positive
-    const startIndex = type === NDM_INTERFACE_TYPE.Vlan ? 1 : 0;
-    const prefix = parent ? `${parent.name}/` : '';
-    // Changing `name` once an entity is created won't work as expected:
-    // `this.entity.name` inside field properties will reference the initial name value (an empty string).
-    //
-    // So we need to pass proper 'free' id to the entity constructor
-    const id = index !== null
-      ? `${prefix}${type}${index}`
-      : getNextName(type, usedNames, {prefix, startIndex});
-
-    if (usedNames.includes(id)) {
-      throw new Error(`Can't create ${type} entity with used index = ${index}`);
-    }
-
-    // Minimal proper DTO object
-    const dto = {sc: {}, show: {type, id}, allIpoe, allIpvc};
-
-    const instance = new entityClass(dto, context);
-
-    markAsDraft(instance);
-
-    collection.push(instance);
-
-    instance.attach(collection);
-
-    return instance;
-  };
-
-  const discardEntity: EntityModel['discardEntity'] = (collection, draft) => {
-    if (!draft.isDraft) {
-      throw new Error(`Cannot discard entity "${draft.name}" because it was read from the device`);
-    }
-
-    if (!collection.includes(draft)) {
-      return;
-    }
-
-    const entitiesToDiscard = collection.filter((entity) =>
-      entity === draft || (entity.isDraft && entity.name.startsWith(`${draft.name}/`))
-    );
-
-    entitiesToDiscard.forEach((entity) => {
-      const index = collection.indexOf(entity);
-
-      if (index >= 0) {
-        collection.splice(index, 1);
-      }
-
-      entity.attach([]);
+      return selectedEntities;
     });
   };
 
-  return {context, toDtoList, fromDto, fromResponses, createEntity, discardEntity};
+  return {context, toDtoList, fromResponses};
 };

@@ -1,4 +1,5 @@
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {Igmp} from '../../capabilities/igmp';
 import {Ipv4} from '../../capabilities/ipv4';
 import {Ipv6} from '../../capabilities/ipv6';
@@ -20,8 +21,8 @@ export abstract class EthernetSwitchEntity extends InterfaceEntity {
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
   }
 

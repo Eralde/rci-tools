@@ -28,7 +28,7 @@ const makeCollection = () => {
     },
     sc: {},
   });
-  const parent = collection.find((entity) => entity.name === 'GigabitEthernet0');
+  const parent = collection.get('GigabitEthernet0');
 
   if (!parent) {
     throw new Error('Test fixture is missing GigabitEthernet0');
@@ -37,11 +37,11 @@ const makeCollection = () => {
   return {model, collection, parent};
 };
 
-describe('EntityModel.createEntity', () => {
+describe('InterfaceCollection.create', () => {
   it('creates the next free child VLAN name and its insertion and deletion queries', () => {
-    const {model, collection, parent} = makeCollection();
+    const {collection, parent} = makeCollection();
 
-    const vlan = model.createEntity(collection, VlanEntity, {parent});
+    const vlan = collection.create(VlanEntity, {parent});
 
     expect(vlan.name).toBe('GigabitEthernet0/Vlan2');
     expect(vlan.lifecycle.makeCreationQueries()).toEqual([
@@ -61,8 +61,8 @@ describe('EntityModel.createEntity', () => {
   });
 
   it('writes the description configuration query', () => {
-    const {model, collection, parent} = makeCollection();
-    const vlan = model.createEntity(collection, VlanEntity, {parent});
+    const {collection, parent} = makeCollection();
+    const vlan = collection.create(VlanEntity, {parent});
 
     expect(vlan.description.writeConfig('x')).toEqual([
       {
@@ -74,9 +74,9 @@ describe('EntityModel.createEntity', () => {
   });
 
   it('rejects an explicit index when that child VLAN name already exists', () => {
-    const {model, collection, parent} = makeCollection();
+    const {collection, parent} = makeCollection();
 
-    expect(() => model.createEntity(collection, VlanEntity, {parent, index: 1}))
+    expect(() => collection.create(VlanEntity, {parent, index: 1}))
       .toThrow('Can\'t create Vlan entity with used index = 1');
   });
 });

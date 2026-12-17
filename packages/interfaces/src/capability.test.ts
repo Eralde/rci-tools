@@ -76,8 +76,6 @@ function createDto(show: Record<string, unknown> = {}): EntityDto {
   return {
     sc: {},
     show: {id: 'Test0', type: 'Test', ...show},
-    allIpoe: [],
-    allIpvc: [],
   };
 }
 
@@ -143,7 +141,7 @@ describe('capability lookup', () => {
   it('works without a collection', () => {
     const entity = new CapabilityEntity(createDto());
 
-    expect(entity.collection).toEqual([]);
+    expect(entity.collection).toBeNull();
     expect(entity.getEntityByName('missing')).toBeNull();
     expect(entity.getStatus().status).toBe(ENTITY_STATUS.UNKNOWN);
     expect(entity.description.writeConfig(entity.description.readConfig())).toEqual([]);

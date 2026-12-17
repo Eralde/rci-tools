@@ -12,6 +12,7 @@ import {
   NDM_INTERFACE_TYPE,
 } from '../../entity-model.types';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {MacAddressField} from '../../fields';
 import {InterfaceEntity} from '../interface.entity';
 import {getIpvcRoleLabelData} from '../role-label';
@@ -27,8 +28,8 @@ export class PvcEntity extends InterfaceEntity {
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
   }
 
   public override getLabelData(): EntityLabelData {

@@ -19,7 +19,7 @@ const makeEthernet = () => {
   };
   const vlan = scenarioModel('ethernet', runtime)
     .fromResponses(scenario.responses)
-    .find((entity) => entity.name === 'GigabitEthernet0/Vlan1');
+    .get('GigabitEthernet0/Vlan1');
 
   if (!(vlan instanceof VlanEntity)) {
     throw new Error('Ethernet fixture is missing GigabitEthernet0/Vlan1');
@@ -37,7 +37,7 @@ const makeDeviceCapture = () => {
   };
   const collection = scenarioModel('device-capture', runtime).fromResponses(scenario.responses);
 
-  return {runtime, deviceEntities: collection};
+  return {runtime, interfaces: collection};
 };
 
 describe('field requirements', () => {
@@ -93,7 +93,7 @@ describe('field requirements', () => {
     const scenario = loadScenario('mobile');
     const mobile = scenarioModel('mobile')
       .fromResponses(scenario.responses)
-      .find((entity) => entity.name === 'CdcEthernet0');
+      .get('CdcEthernet0');
 
     if (!mobile) {
       throw new Error('Mobile fixture is missing CdcEthernet0');
@@ -115,8 +115,8 @@ describe('field requirements', () => {
 
 describe('requirements on entity fields', () => {
   it('segment RADIUS fields need the wpa-eap component', () => {
-    const {runtime, deviceEntities} = makeDeviceCapture();
-    const segment = deviceEntities.find((entity) => entity.name === 'Bridge0');
+    const {runtime, interfaces} = makeDeviceCapture();
+    const segment = interfaces.get('Bridge0');
 
     if (!(segment instanceof SegmentEntity)) {
       throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
@@ -135,8 +135,8 @@ describe('requirements on entity fields', () => {
   });
 
   it('iappKey needs the wifi_ft feature', () => {
-    const {runtime, deviceEntities} = makeDeviceCapture();
-    const segment = deviceEntities.find((entity) => entity.name === 'Bridge0');
+    const {runtime, interfaces} = makeDeviceCapture();
+    const segment = interfaces.get('Bridge0');
 
     if (!(segment instanceof SegmentEntity)) {
       throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
@@ -151,8 +151,8 @@ describe('requirements on entity fields', () => {
   });
 
   it('mlo needs the wifi7 feature', () => {
-    const {runtime, deviceEntities} = makeDeviceCapture();
-    const accessPoint = deviceEntities.find((entity) => entity.name === 'WifiMaster0/AccessPoint0');
+    const {runtime, interfaces} = makeDeviceCapture();
+    const accessPoint = interfaces.get('WifiMaster0/AccessPoint0');
 
     if (!(accessPoint instanceof AccessPointEntity)) {
       throw new Error('Device-capture fixture is missing AccessPointEntity WifiMaster0/AccessPoint0');
@@ -167,8 +167,8 @@ describe('requirements on entity fields', () => {
   });
 
   it('standby needs router mode', () => {
-    const {runtime, deviceEntities} = makeDeviceCapture();
-    const station = deviceEntities.find((entity) => entity.name === 'WifiMaster0/WifiStation0');
+    const {runtime, interfaces} = makeDeviceCapture();
+    const station = interfaces.get('WifiMaster0/WifiStation0');
 
     if (!(station instanceof WifiStationEntity)) {
       throw new Error('Device-capture fixture is missing WifiStationEntity WifiMaster0/WifiStation0');

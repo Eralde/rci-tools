@@ -9,6 +9,7 @@ import {Roles} from '../../capabilities/roles';
 import type {EntityDto, EntityLabelData} from '../../entity-model.types';
 import {AuthField, BooleanField, EnumField, WrappedStringField} from '../../fields';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {MobileProcessor, UsbProcessor} from '../../entity-status';
 import {MOBILE_PDP, type MobilePdp} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
@@ -26,8 +27,8 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
   public readonly plmn = new WrappedStringField(this, 'mobile.operator', 'plmn');
   public readonly mobilePdp = new EnumField<MobilePdp>(this, MOBILE_PDP.IPV4, 'mobile.pdp');
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
   }

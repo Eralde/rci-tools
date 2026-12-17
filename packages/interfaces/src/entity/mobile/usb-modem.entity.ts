@@ -7,6 +7,7 @@ import {Roles} from '../../capabilities/roles';
 import {AuthField, ConnectField, ObjectListField, StringField} from '../../fields';
 import {type EntityDto, type InterfaceEntityType, NDM_INTERFACE_TYPE} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {MobileProcessor, PppProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
 
@@ -27,8 +28,8 @@ export class UsbModemEntity extends InterfaceEntity {
     'tty.init',
   );
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
     this.plugProcessor(PppProcessor);

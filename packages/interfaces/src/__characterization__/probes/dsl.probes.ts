@@ -81,7 +81,7 @@ export function createDslProbes(): ClassProbes[] {
     if (ctor === IpvcEntity) {
       classProbes.static = {
         'creation.makeQueries': (ctx) => {
-          const parent = ctx.collection.find((entity) => entity instanceof DslEntity);
+          const parent = ctx.collection.entities.find((entity) => entity instanceof DslEntity);
 
           if (!(parent instanceof DslEntity)) {
             throw new Error(`Scenario "${ctx.scenario}" has no DslEntity parent`);

@@ -4,6 +4,7 @@ import {Ipv6} from '../../capabilities/ipv6';
 import {Roles} from '../../capabilities/roles';
 import {Wifi} from '../../capabilities/wifi';
 import {KNOWN_FEATURE, type ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {BooleanField, MacAddressField, StringField} from '../../fields';
 import {feature} from '../../fields/requirements';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
@@ -23,8 +24,8 @@ export class AccessPointEntity extends InterfaceEntity {
   public readonly rrm = new BooleanField(this, 'rrm');
   public readonly mlo = new BooleanField(this, 'mlo.enable', {requires: [feature(KNOWN_FEATURE.WIFI7)]});
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(WifiProcessor);
   }
 

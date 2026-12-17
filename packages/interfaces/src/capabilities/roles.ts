@@ -44,6 +44,6 @@ export class Roles extends Capability<'roles'> {
   public getRoleOwner(): InterfaceEntityType | null {
     const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
 
-    return ifor ? this.entity.deviceEntities.find((item) => item.name === ifor) ?? null : null;
+    return ifor ? this.entity.getEntityByName(ifor) : null;
   }
 }

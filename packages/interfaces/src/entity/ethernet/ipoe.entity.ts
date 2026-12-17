@@ -1,5 +1,6 @@
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../../context';
+import {interlayerLists, type InterfaceCollection} from '../../collection';
 import {Igmp} from '../../capabilities/igmp';
 import {Ipv4} from '../../capabilities/ipv4';
 import {Ipv6} from '../../capabilities/ipv6';
@@ -32,13 +33,13 @@ export class IpoeEntity extends InterfaceEntity {
   public readonly mac = new MacAddressField(this);
   public readonly ipoe = new IpoeField(this);
   private readonly ipoeConfiguration: NdmRciIpoeListItem | undefined = _.find(
-    this.dto.allIpoe,
+    interlayerLists(this).ipoe,
     (item) => item.id === this.name,
   );
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpoeEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
   }
 

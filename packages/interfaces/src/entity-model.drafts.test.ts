@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {ClatEntity} from './entity/ip46/clat.entity';
 import {PppoeEntity} from './entity/tunnel/pppoe.entity';
-import {loadScenario, scenarioDto, scenarioModel} from './__characterization__/harness';
+import {loadScenario, scenarioModel} from './__characterization__/harness';
 
 const SCENARIO = 'tunnel-ip46';
 
@@ -10,7 +10,7 @@ function modelAndCollection() {
   const {responses, runtime} = loadScenario(SCENARIO);
   const model = scenarioModel(SCENARIO, runtime);
   const collection = model.fromResponses(responses);
-  const ipoe = collection.find((entity) => entity.name === 'GigabitEthernet1');
+  const ipoe = collection.get('GigabitEthernet1');
 
   if (!ipoe) {
     throw new Error('Test fixture is missing GigabitEthernet1');
@@ -23,121 +23,119 @@ describe('EntityModel drafts', () => {
   it('marks only created entities as drafts', () => {
     const {model, collection} = modelAndCollection();
 
-    expect(collection.every((entity) => entity.isDraft === false)).toBe(true);
-    expect(model.fromDto(scenarioDto(SCENARIO, 'GigabitEthernet1')).isDraft).toBe(false);
+    expect(collection.entities.every((entity) => entity.isDraft === false)).toBe(true);
+    expect(collection.get('GigabitEthernet1')?.isDraft).toBe(false);
 
-    const draft = model.createEntity(collection, PppoeEntity);
+    const draft = collection.create(PppoeEntity);
 
     expect(draft.isDraft).toBe(true);
     expect(
-      model.fromResponses(loadScenario(SCENARIO).responses).every((entity) => entity.isDraft === false),
+      model.fromResponses(loadScenario(SCENARIO).responses).entities.every((entity) => entity.isDraft === false),
     ).toBe(true);
   });
 
   it('keeps drafts in the collection and excludes them from deviceEntities', () => {
-    const {model, collection, ipoe} = modelAndCollection();
-    const draft = model.createEntity(collection, ClatEntity, {parent: ipoe});
+    const {collection, ipoe} = modelAndCollection();
+    const draft = collection.create(ClatEntity, {parent: ipoe});
 
-    expect(ipoe.collection).toContain(draft);
+    expect(ipoe.collection?.entities).toContain(draft);
     expect(ipoe.deviceEntities).not.toContain(draft);
   });
 
   it('counts drafts when choosing a name', () => {
-    const {model, collection} = modelAndCollection();
-    const first = model.createEntity(collection, PppoeEntity);
-    const second = model.createEntity(collection, PppoeEntity);
+    const {collection} = modelAndCollection();
+    const first = collection.create(PppoeEntity);
+    const second = collection.create(PppoeEntity);
 
     expect(second.name).not.toBe(first.name);
   });
 
   it('ignores drafts in package lookups', () => {
-    const {model, collection, ipoe} = modelAndCollection();
+    const {collection, ipoe} = modelAndCollection();
     const childrenBeforeDraft = ipoe.getIp46Children().map((entity) => entity.name);
-    const draft = model.createEntity(collection, ClatEntity, {parent: ipoe});
+    const draft = collection.create(ClatEntity, {parent: ipoe});
 
     draft.dto.show['traits'] = ['Ip46'];
 
-    expect(ipoe.getEntityByName(draft.name)).toBeNull();
-    expect(ipoe.collection.filter((entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasNdmTrait('Ip46')))
+    expect(collection.get(draft.name)).toBeNull();
+    expect(ipoe.collection?.entities.filter((entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasNdmTrait('Ip46')))
       .toContain(draft);
     expect(ipoe.getIp46Children().map((entity) => entity.name)).toEqual(childrenBeforeDraft);
     expect(draft.getEntityByName(ipoe.name)).toBe(ipoe);
   });
 });
 
-describe('EntityModel.discardEntity', () => {
+describe('InterfaceCollection.discard', () => {
   it('removes a draft', () => {
-    const {model, collection} = modelAndCollection();
-    const draft = model.createEntity(collection, PppoeEntity);
+    const {collection} = modelAndCollection();
+    const draft = collection.create(PppoeEntity);
 
-    model.discardEntity(collection, draft);
+    collection.discard(draft);
 
-    expect(collection).not.toContain(draft);
-    expect(draft.collection).toEqual([]);
+    expect(collection.entities).not.toContain(draft);
+    expect(draft.collection).toBeNull();
   });
 
   it('refuses to discard an entity read from the device', () => {
-    const {model, collection, ipoe} = modelAndCollection();
-    const lengthBeforeDiscard = collection.length;
+    const {collection, ipoe} = modelAndCollection();
+    const sizeBeforeDiscard = collection.size;
 
-    expect(() => model.discardEntity(collection, ipoe)).toThrow(ipoe.name);
-    expect(collection).toHaveLength(lengthBeforeDiscard);
+    expect(() => collection.discard(ipoe)).toThrow(ipoe.name);
+    expect(collection.size).toBe(sizeBeforeDiscard);
   });
 
   it('frees the name of a discarded draft', () => {
-    const {model, collection} = modelAndCollection();
-    const first = model.createEntity(collection, PppoeEntity);
+    const {collection} = modelAndCollection();
+    const first = collection.create(PppoeEntity);
     const firstName = first.name;
 
-    model.discardEntity(collection, first);
+    collection.discard(first);
 
-    const second = model.createEntity(collection, PppoeEntity);
+    const second = collection.create(PppoeEntity);
 
     expect(second.name).toBe(firstName);
   });
 
   it('ignores a draft that is not in the collection', () => {
-    const {model, collection} = modelAndCollection();
-    const draft = model.createEntity(collection, PppoeEntity);
+    const {collection} = modelAndCollection();
+    const draft = collection.create(PppoeEntity);
 
-    model.discardEntity(collection, draft);
+    collection.discard(draft);
 
-    expect(() => model.discardEntity(collection, draft)).not.toThrow();
+    expect(() => collection.discard(draft)).not.toThrow();
   });
 });
 
-describe('EntityModel.discardEntity draft descendants', () => {
-  it('discards draft descendants', () => {
+describe('InterfaceCollection.discard draft descendants', () => {
+  it('discards draft descendants but keeps device descendants', () => {
     const {responses, runtime} = loadScenario('ethernet');
+    const savedClatId = 'GigabitEthernet0/Vlan77/Clat9';
+
+    responses.show[savedClatId] = {type: 'Clat', id: savedClatId, traits: ['Ip46']};
+
     const model = scenarioModel('ethernet', runtime);
     const collection = model.fromResponses(responses);
-    const parent = collection.find((entity) => entity.name === 'GigabitEthernet0');
+    const parent = collection.get('GigabitEthernet0');
 
     if (!parent) {
       throw new Error('Test fixture is missing GigabitEthernet0');
     }
 
-    const vlan = model.createEntity(collection, VlanEntity, {parent});
-    const clat = model.createEntity(collection, ClatEntity, {parent: vlan});
-    const saved = model.fromDto({
-      sc: {},
-      show: {type: 'Clat', id: `${vlan.name}/Clat9`, traits: ['Ip46']},
-      allIpoe: [],
-      allIpvc: [],
-    });
+    const vlan = collection.create(VlanEntity, {parent, index: 77});
+    const clat = collection.create(ClatEntity, {parent: vlan});
+    const savedClat = collection.get(savedClatId);
 
-    collection.push(saved);
-    saved.attach(collection);
+    if (!savedClat) {
+      throw new Error(`Test fixture is missing ${savedClatId}`);
+    }
 
-    expect(saved.isDraft).toBe(false);
+    collection.discard(vlan);
 
-    model.discardEntity(collection, vlan);
-
-    expect(collection).not.toContain(vlan);
-    expect(collection).not.toContain(clat);
-    expect(collection).toContain(saved);
-    expect(vlan.collection).toEqual([]);
-    expect(clat.collection).toEqual([]);
-    expect(saved.collection).toBe(collection);
+    expect(collection.entities).not.toContain(vlan);
+    expect(collection.entities).not.toContain(clat);
+    expect(collection.entities).toContain(savedClat);
+    expect(collection.get(savedClatId)).toBe(savedClat);
+    expect(vlan.collection).toBeNull();
+    expect(clat.collection).toBeNull();
   });
 });

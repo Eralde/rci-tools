@@ -86,8 +86,6 @@ export interface NdmRciIpvcListItem extends InterfaceIpvcReadConfiguration {
 export interface EntityDto {
   sc: GenericObject; // saved configuration
   show: GenericObject; // status
-  allIpoe: NdmRciIpoeListItem[];
-  allIpvc: NdmRciIpvcListItem[];
 }
 
 type EntityL10nValue =

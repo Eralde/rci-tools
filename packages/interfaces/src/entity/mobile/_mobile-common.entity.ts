@@ -7,6 +7,7 @@ import {Mobile} from '../../capabilities/mobile';
 import {Roles} from '../../capabilities/roles';
 import type {EntityDto} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {MobileProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
 
@@ -18,8 +19,8 @@ export abstract class MobileCommonEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly mobile = this.use(new Mobile(this));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
   }

@@ -1,4 +1,5 @@
 import * as _ from 'lodash-es';
+import {findDeviceEntity} from '../collection';
 import {
   BooleanField,
   IP_GATEWAY,
@@ -70,8 +71,8 @@ export class Ipv4 extends Capability<'ip'> {
 
   public hasConflictWith(): With<typeof Ipv4> | null {
     const conflict = _.get(this.entity.dto, 'show.conflict.interface');
-    const ipEntities = this.entity.deviceEntities.filter((entity) => has(entity, Ipv4));
+    const entity = findDeviceEntity(this.entity, String(conflict ?? ''));
 
-    return ipEntities.find((entity) => entity.name === conflict) as With<typeof Ipv4> | undefined ?? null;
+    return entity && has(entity, Ipv4) ? entity : null;
   }
 }

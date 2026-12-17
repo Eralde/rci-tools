@@ -1,6 +1,7 @@
 import * as _ from 'lodash-es';
 import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {ChannelField, StringField} from '../../fields';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, STATUS_TYPE, WifiProcessor} from '../../entity-status';
@@ -13,8 +14,8 @@ export class WifiMasterEntity extends InterfaceEntity {
   public readonly channelWidth = new StringField(this, 'channel.width');
   public readonly channel = new ChannelField(this);
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(WifiProcessor);
   }
 

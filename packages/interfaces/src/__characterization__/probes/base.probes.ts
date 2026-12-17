@@ -70,12 +70,12 @@ function optionalMethodProbes(sample: InterfaceEntity): Record<string, EntityPro
   if (has(sample, Include)) {
     probes['include.getIncludedEntities'] = (entity) => invoke(property(entity, 'include'), 'getIncludedEntities');
     probes['include.getIncludeQueries(<first Port>)'] = (entity, ctx) => {
-      const firstPort = ctx.collection.find((candidate) => candidate.type === 'Port');
+      const firstPort = ctx.collection.entities.find((candidate) => candidate.type === 'Port');
 
       return invoke(property(entity, 'include'), 'getIncludeQueries', firstPort?.name ?? '');
     };
     probes['include.getExcludeQueries(<first Port>)'] = (entity, ctx) => {
-      const firstPort = ctx.collection.find((candidate) => candidate.type === 'Port');
+      const firstPort = ctx.collection.entities.find((candidate) => candidate.type === 'Port');
 
       return invoke(property(entity, 'include'), 'getExcludeQueries', firstPort?.name ?? '');
     };

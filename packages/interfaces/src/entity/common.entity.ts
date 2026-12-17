@@ -4,6 +4,7 @@ import {Deletable} from '../capabilities/lifecycle';
 import {Roles} from '../capabilities/roles';
 import type {EntityDto, InterfaceEntityType} from '../entity-model.types';
 import type {ModelContext} from '../context';
+import type {InterfaceCollection} from '../collection';
 import {InterfaceEntity} from './interface.entity';
 
 /**
@@ -15,8 +16,8 @@ export class CommonEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly lifecycle = this.use(new Deletable(this));
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
   }
 }
 

@@ -6,6 +6,7 @@ import {Isp} from '../../capabilities/isp';
 import {Roles} from '../../capabilities/roles';
 import {Wifi} from '../../capabilities/wifi';
 import type {ModelContext} from '../../context';
+import type {InterfaceCollection} from '../../collection';
 import {BooleanField, MacAddressField, StringField} from '../../fields';
 import type {
   EntityDto,
@@ -29,8 +30,8 @@ export class WifiStationEntity extends InterfaceEntity {
   public readonly bssid = new StringField(this, 'mac.bssid');
   public readonly backhaul = new BooleanField(this, 'backhaul');
 
-  constructor(dto: EntityDto, ctx: ModelContext) {
-    super(dto, ctx);
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
     this.plugProcessor(WifiProcessor);
   }
 
