@@ -307,5 +307,49 @@ describe('XHRTransport', () => {
       const endpoint = header.match(/endpoint="([^"]+)"/)?.[1];
       expect(endpoint).toBe('/auth');
     });
+
+    it('keeps WWW-Authenticate values that Firefox joins with a bare newline', async () => {
+      const promise = firstValueFrom(transport.get('http://example.com/auth'));
+
+      xhrMock.instances[0]!.respond(
+        401,
+        '',
+        [
+          'content-length: 0',
+          'www-authenticate: x-ndw2-interactive realm="Keenetic Hopper" challenge="abc" session_id="s1"'
+          + ' session_cookie="c1"\nx-ndw4-interactive endpoint="/auth" data="e30="',
+          'x-ndm-challenge: abc',
+          'x-ndm-data: e30=',
+          '',
+        ].join('\r\n'),
+      );
+
+      const error = await promise.catch((caught: RciHttpError<XHRTransportResponse>) => caught);
+      const response = (error as RciHttpError<XHRTransportResponse>).response as XHRTransportResponse;
+      const header = transport.getHeader(response, 'WWW-Authenticate');
+
+      expect(header).toContain('x-ndw2-interactive');
+      expect(header).toContain('x-ndw4-interactive endpoint="/auth" data="e30="');
+      expect(transport.getHeader(response, 'X-NDM-Challenge')).toBe('abc');
+      expect(transport.getHeader(response, 'X-NDM-Data')).toBe('e30=');
+    });
+
+    it('treats a continuation line holding a colon as part of the previous value', async () => {
+      const promise = firstValueFrom(transport.get('http://example.com/auth'));
+
+      xhrMock.instances[0]!.respond(
+        200,
+        '',
+        [
+          'WWW-Authenticate: x-ndw2-interactive realm="a"\nx-ndw4-interactive endpoint="/auth" realm="b: c"',
+          'X-NDM-Data: e30=',
+        ].join('\r\n'),
+      );
+
+      const response = await promise;
+
+      expect(transport.getHeader(response, 'WWW-Authenticate')).toContain('realm="b: c"');
+      expect(transport.getHeader(response, 'x-ndw4-interactive endpoint="/auth" realm="b')).toBeNull();
+    });
   });
 });

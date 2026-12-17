@@ -142,6 +142,60 @@ describe('RciQueue with a busy blocker queue', () => {
     expect(results).toHaveLength(1);
   });
 
+  it('does not re-send an in-flight task whose subscriber unsubscribed', () => {
+    const {transport, calls} = makeDeferredTransport();
+    const priorityQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});
+    const batchQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0, blockerQueue: priorityQueue});
+
+    const subscription = batchQueue.addTask({path: 'show.version'}).subscribe();
+    vi.advanceTimersByTime(0);
+
+    // the batch is in flight, its response withheld
+    expect(calls).toHaveLength(1);
+
+    subscription.unsubscribe();
+
+    // a priority task preempts the in-flight batch and is sent itself
+    priorityQueue.addTask({path: 'show.system'}).subscribe();
+    vi.advanceTimersByTime(0);
+
+    expect(calls).toHaveLength(2);
+
+    // releasing the priority queue must not re-send the orphaned task
+    calls[1]!.respond();
+    vi.advanceTimersByTime(0);
+
+    expect(calls).toHaveLength(2);
+    expect(calls.filter((call) => containsShowVersion(call.queryArray))).toHaveLength(1);
+  });
+
+  it('resumes the blocked queue when the blocker drops its only pending task', () => {
+    const {transport, calls} = makeDeferredTransport();
+    const priorityQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
+    const batchQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0, blockerQueue: priorityQueue});
+
+    batchQueue.addTask({path: 'show.version'}).subscribe();
+    vi.advanceTimersByTime(0);
+
+    expect(calls).toHaveLength(1);
+
+    // the priority task opens a batching window and preempts the in-flight batch
+    const subscription = priorityQueue.addTask({path: 'show.system'}).subscribe();
+
+    expect(batchQueue.isBusy).toBe(true);
+
+    // dropping the only priority task frees the blocker right away
+    subscription.unsubscribe();
+
+    expect(priorityQueue.isBusy).toBe(false);
+    expect(calls).toHaveLength(2);
+    expect(containsShowVersion(calls[1]!.queryArray)).toBe(true);
+
+    vi.advanceTimersByTime(100);
+
+    expect(calls).toHaveLength(2);
+  });
+
   it('defers an open batching window when the blocker queue becomes busy before the flush', () => {
     const {transport, calls} = makeDeferredTransport();
     const priorityQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});

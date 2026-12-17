@@ -7,24 +7,33 @@ export interface XHRTransportResponse extends BaseHttpResponse {
   headers: XHRHeaders;
 }
 
+// an RFC 9110 token: a header name never holds spaces, quotes or `=`
+const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+
 export class XHRHeaders {
   private readonly entries = new Map<string, string>();
 
   public static fromRaw(raw: string): XHRHeaders {
     const headers = new XHRHeaders();
+    let previousName: string | null = null;
 
     for (const line of raw.split(/\r?\n/)) {
       const separator = line.indexOf(':');
+      const name = separator > 0 ? line.slice(0, separator).trim() : '';
 
-      if (separator <= 0) {
+      if (HEADER_NAME_PATTERN.test(name)) {
+        headers.append(name, line.slice(separator + 1).trim());
+        previousName = name;
+
         continue;
       }
 
-      const name = line.slice(0, separator).trim();
-      const value = line.slice(separator + 1).trim();
+      // Firefox joins repeated `WWW-Authenticate` values with a bare `\n` inside one header,
+      // so a line that does not start with a header name continues the previous value
+      const continuation = line.trim();
 
-      if (name) {
-        headers.append(name, value);
+      if (previousName && continuation) {
+        headers.append(previousName, continuation);
       }
     }
 

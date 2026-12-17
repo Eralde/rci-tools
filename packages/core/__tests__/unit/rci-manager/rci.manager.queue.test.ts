@@ -83,6 +83,39 @@ describe('RciManager.queue', () => {
     expect(batchResults).toEqual([{release: '1'}]);
   });
 
+  it('drops a not-yet-sent task when its subscriber unsubscribes', () => {
+    const transport = makeTransport();
+    const manager = new RciManager('http://device', transport, {batchTimeout: 50});
+
+    const removed = manager.queue({path: 'show.version'}).subscribe();
+    manager.queue({path: 'show.system'}).subscribe();
+    removed.unsubscribe();
+
+    vi.advanceTimersByTime(50);
+
+    expect(transport.post).toHaveBeenCalledTimes(1);
+    expect(transport.post).toHaveBeenCalledWith(RCI, [{show: {system: {}}}]);
+  });
+
+  it('queues a new task when an unsubscribed Observable is subscribed again', () => {
+    const transport = makeTransport();
+    const manager = new RciManager('http://device', transport, {batchTimeout: 50});
+    const results: unknown[] = [];
+
+    respondToQueryArray(transport, queries => of(queries));
+
+    const version$ = manager.queue({path: 'show.version'});
+
+    version$.subscribe().unsubscribe();
+    version$.subscribe(result => results.push(result));
+
+    vi.advanceTimersByTime(50);
+
+    expect(transport.post).toHaveBeenCalledTimes(1);
+    expect(transport.post).toHaveBeenCalledWith(RCI, [{show: {version: {}}}]);
+    expect(results).toEqual([{}]);
+  });
+
   it('sends the save query last and drops its result', () => {
     const transport = makeTransport();
     const manager = new RciManager('http://device', transport);
