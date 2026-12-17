@@ -198,7 +198,18 @@
           "path": "interface"
         }
       ],
-      []
+      [
+        {
+          "data": {
+            "ipv6": {
+              "address": []
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
     ],
     "ipv6.address.deleteAll>writeConfig(original)": [
       [
@@ -215,22 +226,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.deleteOne(first)+getScalarList": {
       "queries": [
@@ -250,7 +246,9 @@
           "path": "interface"
         }
       ],
-      "rest": []
+      "rest": [
+        "auto"
+      ]
     },
     "ipv6.address.deleteOne(first)>writeConfig(original)": [
       [
@@ -270,22 +268,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [
       "auto"
@@ -362,7 +345,18 @@
           "path": "interface"
         }
       ],
-      []
+      [
+        {
+          "data": {
+            "ipv6": {
+              "prefix": []
+            },
+            "name": "GigabitEthernet1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
     ],
     "ipv6.prefix.deleteAll>writeConfig(original)": [
       [
@@ -379,22 +373,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.deleteOne(first)+getScalarList": {
       "queries": [
@@ -414,7 +393,9 @@
           "path": "interface"
         }
       ],
-      "rest": []
+      "rest": [
+        "auto"
+      ]
     },
     "ipv6.prefix.deleteOne(first)>writeConfig(original)": [
       [
@@ -434,22 +415,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": true
-                }
-              ]
-            },
-            "name": "GigabitEthernet1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [
       "auto"

@@ -157,22 +157,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -276,22 +261,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -1178,22 +1148,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -1297,22 +1252,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -2139,22 +2079,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint2"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -2258,22 +2183,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint2"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -3100,22 +3010,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint3"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -3219,22 +3114,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint3"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -4061,22 +3941,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint4"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -4180,22 +4045,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint4"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -5022,22 +4872,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint5"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -5141,22 +4976,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint5"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -5983,22 +5803,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint6"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -6102,22 +5907,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster0/AccessPoint6"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -6955,22 +6745,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -7074,22 +6849,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint0"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -7976,22 +7736,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -8095,22 +7840,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -8937,22 +8667,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint2"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -9056,22 +8771,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint2"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -9898,22 +9598,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint3"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -10017,22 +9702,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint3"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -10859,22 +10529,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint4"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -10978,22 +10633,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint4"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -11820,22 +11460,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint5"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -11939,22 +11564,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint5"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [
@@ -12781,22 +12391,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint6"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -12900,22 +12495,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "WifiMaster1/AccessPoint6"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [

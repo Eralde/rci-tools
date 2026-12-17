@@ -117,7 +117,18 @@
           "path": "interface"
         }
       ],
-      []
+      [
+        {
+          "data": {
+            "ip": {
+              "name-server": []
+            },
+            "name": "GigabitEthernet0/Vlan1"
+          },
+          "extractData": false,
+          "path": "interface"
+        }
+      ]
     ],
     "ip.dns.deleteAll>writeConfig(original)": [
       [
@@ -134,27 +145,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ip": {
-              "name-server": [
-                {
-                  "name-server": "203.0.113.53",
-                  "port": ""
-                },
-                {
-                  "name-server": "198.51.100.53",
-                  "port": ""
-                }
-              ]
-            },
-            "name": "GigabitEthernet0/Vlan1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ip.dns.deleteOne(first)+getScalarList": {
       "queries": [
@@ -176,6 +167,7 @@
         }
       ],
       "rest": [
+        "203.0.113.53",
         "198.51.100.53"
       ]
     },
@@ -198,27 +190,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ip": {
-              "name-server": [
-                {
-                  "name-server": "203.0.113.53",
-                  "port": ""
-                },
-                {
-                  "name-server": "198.51.100.53",
-                  "port": ""
-                }
-              ]
-            },
-            "name": "GigabitEthernet0/Vlan1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ip.dns.getScalarList": [
       "203.0.113.53",

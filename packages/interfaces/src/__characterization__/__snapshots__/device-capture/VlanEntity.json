@@ -165,22 +165,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "address": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "GigabitEthernet0/Vlan1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.address.getScalarList": [],
     "ipv6.address.readConfig": [
@@ -284,22 +269,7 @@
           "path": "interface"
         }
       ],
-      [
-        {
-          "data": {
-            "ipv6": {
-              "prefix": [
-                {
-                  "auto": false
-                }
-              ]
-            },
-            "name": "GigabitEthernet0/Vlan1"
-          },
-          "extractData": false,
-          "path": "interface"
-        }
-      ]
+      []
     ],
     "ipv6.prefix.getScalarList": [],
     "ipv6.prefix.readConfig": [

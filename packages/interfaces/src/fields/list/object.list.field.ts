@@ -35,8 +35,6 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
       return [];
     }
 
-    this.#items = [];
-
     return this.makeQueries(NO_COMMAND);
   }
 
@@ -66,11 +64,10 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
       return [];
     }
 
-    const currentLength = this.configValue.length;
+    const currentItems = this.configValue;
+    const remainingItems = _.filter(currentItems, (_item) => !_.isEqual(_item, item));
 
-    this.#items = _.filter(this.configValue, (_item) => !_.isEqual(_item, item));
-
-    if (this.configValue.length === currentLength) {
+    if (remainingItems.length === currentItems.length) {
       return [];
     }
 

@@ -32,25 +32,30 @@ describe('BaseField baseline', () => {
     expect(ipoe.ipoe.writeConfig(ipoe.ipoe.readConfig())).toEqual([]);
   });
 
-  it('ObjectListField keeps deletions as working state', () => {
+  it('ObjectListField deletion queries do not change list state', () => {
     const vlan = model.fromResponses(loadScenario('ethernet').responses).get('GigabitEthernet0/Vlan1') as VlanEntity;
-    const [first, second] = vlan.ip.dns.getScalarList();
+    const original = vlan.ip.dns.getScalarList();
     const firstRecord = vlan.ip.dns.readConfig()[0];
 
-    if (first === undefined || second === undefined || firstRecord === undefined) {
+    if (original[0] === undefined || original[1] === undefined || firstRecord === undefined) {
       throw new Error('Ethernet fixture must contain two DNS records');
     }
 
     expect(vlan.ip.dns.deleteOne(firstRecord)).not.toEqual([]);
-    expect(vlan.ip.dns.getScalarList()).toEqual([second]);
-    expect(vlan.ip.dns.deleteAll()).not.toEqual([]);
-    expect(vlan.ip.dns.deleteAll()).toEqual([]);
+    expect(vlan.ip.dns.getScalarList()).toEqual(original);
+
+    const deleteAllQueries = vlan.ip.dns.deleteAll();
+
+    expect(deleteAllQueries).not.toEqual([]);
+    expect(vlan.ip.dns.getScalarList()).toEqual(original);
+    expect(vlan.ip.dns.deleteAll()).toEqual(deleteAllQueries);
   });
 });
 
 describe('WrappedStringField', () => {
   it('reads wrapped config paths and preserves options', () => {
-    const ap = wifiModel.fromResponses(loadScenario('wifi').responses).get('WifiMaster0/AccessPoint0') as AccessPointEntity;
+    const ap = wifiModel.fromResponses(loadScenario('wifi').responses)
+      .get('WifiMaster0/AccessPoint0') as AccessPointEntity;
 
     expect(ap.wifi.psk.readConfig()).toBe('REDACTED');
 
