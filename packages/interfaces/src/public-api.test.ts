@@ -94,8 +94,10 @@ const PUBLIC_VALUES = [
   'createEntityModel',
   'custom',
   'feature',
+  'fromResults',
   'getIpvcTypeInfo',
   'has',
+  'readQueries',
   'unavailable',
 ];
 

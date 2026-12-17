@@ -36,6 +36,33 @@ Shared behavior lives on capabilities stored under their key:
 
 Not every entity has every capability. Use `has()` before accessing an optional capability.
 
+## Reading from a device
+
+`readQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and
+`ipvc`) and a read group. It always includes `show.interface` in the `live` group and `show.sc.interface` plus
+`show.sc.interface.ipoe` in the `config` group; it adds `show.sc.interface.ipvc` for DSL devices. Send the returned
+queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`:
+
+```typescript
+import {firstValueFrom} from 'rxjs';
+import {fromResults, readQueries} from '@rci-tools/interfaces';
+
+const queries = readQueries(runtime);
+const replies = await firstValueFrom(rci.queue(queries));
+const results = Object.fromEntries(queries.map((query, index) => [query.key, replies[index]]));
+const collection = model.fromResponses(fromResults(results));
+```
+
+The live group contains current link and status data and can be refreshed often; the config group contains saved
+configuration and can be cached separately until the device's saved configuration changes. The host reads the groups
+apart so it can refresh live status each tick without re-reading config replies, which change only on a save. A host
+can detect a save with `show last-change`; this package exposes no API for it.
+
+Use the standard write → save → re-read sequence: send entity write queries, send `system configuration save`, then
+read again and build a new collection. `fromResponses()` reads configuration from `show sc interface`, so an unsaved
+change is not visible there. The saved `show sc` values update at the save reply, so the re-read after that reply sees
+the change.
+
 ## Checking and using capabilities
 
 `has()` narrows an entity to the capability-bearing type. `With<>` names that narrowed type. `get()` returns the

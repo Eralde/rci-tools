@@ -1,5 +1,12 @@
 // Model construction and runtime inputs.
 export {createEntityModel} from './entity-model';
+export {fromResults, readQueries} from './read-recipe';
+export type {
+  InterfaceReadQuery,
+  InterfaceReadQueryGroup,
+  InterfaceReadQueryKey,
+  InterfaceReadResults,
+} from './read-recipe';
 export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
 export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
 export {InterfaceCollection} from './collection';

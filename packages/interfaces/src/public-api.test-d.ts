@@ -59,6 +59,10 @@ import type {
   InterfaceIpvcConfiguration,
   InterfaceIpvcReadConfiguration,
   InterfaceIsegConfiguration,
+  InterfaceReadQuery,
+  InterfaceReadQueryGroup,
+  InterfaceReadQueryKey,
+  InterfaceReadResults,
   InterfaceStatusDetails,
   InterlayerCreation,
   InterlayerDeletable,
@@ -219,6 +223,10 @@ export type PublicTypes = [
   InterfaceIpvcConfiguration,
   InterfaceIpvcReadConfiguration,
   InterfaceIsegConfiguration,
+  InterfaceReadQuery,
+  InterfaceReadQueryGroup,
+  InterfaceReadQueryKey,
+  InterfaceReadResults,
   InterfaceStatusDetails,
   InterlayerCreation<unknown>,
   InterlayerDeletable,
@@ -313,6 +321,17 @@ export type PublicTypes = [
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<InterfaceReadQuery['key']>().toEqualTypeOf<InterfaceReadQueryKey>();
+expectTypeOf<InterfaceReadQuery['group']>().toEqualTypeOf<InterfaceReadQueryGroup>();
+expectTypeOf<InterfaceReadQuery['path']>().toEqualTypeOf<
+  'show.interface' | 'show.sc.interface' | 'show.sc.interface.ipoe' | 'show.sc.interface.ipvc'
+>();
+expectTypeOf<InterfaceReadResults>().toEqualTypeOf<
+  Readonly<Partial<Record<InterfaceReadQueryKey, Record<string, unknown>>>>
+>();
+expectTypeOf<Parameters<typeof import('./index').readQueries>>().toEqualTypeOf<[RuntimeInput]>();
+expectTypeOf<ReturnType<typeof import('./index').readQueries>>().toEqualTypeOf<InterfaceReadQuery[]>();
+expectTypeOf<ReturnType<typeof import('./index').fromResults>>().toEqualTypeOf<DeviceResponses>();
 expectTypeOf<RuntimeInput>().toEqualTypeOf<{
   mode: string;
   components: Record<string, boolean>;

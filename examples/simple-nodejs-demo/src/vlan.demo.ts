@@ -5,10 +5,13 @@ import {
   type EntityModel,
   type InterfaceEntityType,
   type InterfaceCollection,
+  type InterfaceReadQueryKey,
   type ModelLogger,
   type RuntimeInput,
   VlanEntity,
   createEntityModel,
+  fromResults,
+  readQueries,
 } from '@rci-tools/interfaces';
 import type {RciService} from './rci.service';
 
@@ -112,15 +115,24 @@ const readRuntime = async (rciService: RciService): Promise<RuntimeInput> => {
 };
 
 // Reads the interfaces from the device. Every call returns a new collection without drafts.
-const readCollection = async (rciService: RciService, model: EntityModel): Promise<InterfaceCollection> => {
-  const [show, sc] = await firstValueFrom(
-    rciService.executeStrict([
-      {path: 'show.interface'},
-      {path: 'show.sc.interface'},
-    ]),
-  ) as unknown[];
+const readCollection = async (
+  rciService: RciService,
+  model: EntityModel,
+  runtime: RuntimeInput,
+): Promise<InterfaceCollection> => {
+  const queries = readQueries(runtime);
+  const replies = await firstValueFrom(rciService.executeStrict(queries)) as unknown[];
+  const results: Partial<Record<InterfaceReadQueryKey, RecordValue>> = {};
 
-  return model.fromResponses({show: asRecord(show), sc: asRecord(sc)});
+  queries.forEach(({key}, index) => {
+    const reply = replies[index];
+
+    if (reply !== undefined) {
+      results[key] = asRecord(reply);
+    }
+  });
+
+  return model.fromResponses(fromResults(results));
 };
 
 const findVlan = (collection: InterfaceCollection, name: string): VlanEntity | null => {
@@ -143,8 +155,13 @@ const confirmCreation = async (): Promise<boolean> => {
 };
 
 // Deletes the VLAN using the entity read from the device, then checks that it is gone
-const deleteVlan = async (rciService: RciService, model: EntityModel, name: string): Promise<void> => {
-  const saved = findVlan(await readCollection(rciService, model), name);
+const deleteVlan = async (
+  rciService: RciService,
+  model: EntityModel,
+  runtime: RuntimeInput,
+  name: string,
+): Promise<void> => {
+  const saved = findVlan(await readCollection(rciService, model, runtime), name);
 
   if (!saved) {
     console.log(`VLAN interface ${name} was not created; nothing to delete.`);
@@ -158,7 +175,7 @@ const deleteVlan = async (rciService: RciService, model: EntityModel, name: stri
     throw deletionError;
   }
 
-  const isGone = !findVlan(await readCollection(rciService, model), name);
+  const isGone = !findVlan(await readCollection(rciService, model, runtime), name);
 
   console.log(`VLAN interface ${name} ${isGone ? 'is gone' : 'is still present'}.`);
 
@@ -178,7 +195,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
     error: (message, ...data) => console.error(message, ...data),
   };
   const model = createEntityModel({runtime: () => runtime, logger});
-  const collection = await readCollection(rciService, model);
+  const collection = await readCollection(rciService, model, runtime);
   const parent = collection.get('GigabitEthernet0');
 
   if (!parent) {
@@ -214,7 +231,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
     }
 
     // Do not use the draft after sending its queries: read the interface from the device again
-    const saved = findVlan(await readCollection(rciService, model), name);
+    const saved = findVlan(await readCollection(rciService, model, runtime), name);
 
     if (!saved) {
       throw new Error(`VLAN interface ${name} was not found after creation`);
@@ -234,7 +251,7 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
     collection.discard(draft);
 
     try {
-      await deleteVlan(rciService, model, name);
+      await deleteVlan(rciService, model, runtime, name);
     } catch (cleanupError) {
       console.error('VLAN cleanup failed:', cleanupError);
       console.error(`Manual cleanup command: no interface ${name}`);
