@@ -7,9 +7,7 @@ import {Isp} from '../capabilities/isp';
 import {Creatable} from '../capabilities/lifecycle';
 import {Roles} from '../capabilities/roles';
 import {
-  type DslPvc,
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
@@ -18,10 +16,8 @@ import {
 import type {ModelContext} from '../context';
 import {findDeviceEntity, interlayerLists, type InterfaceCollection} from '../collection';
 import {MacAddressField} from '../fields';
-import {PVC_SUFFIX, VLAN_SUFFIX} from '../entity-model.constants';
 import {NDM_NETWORK_ROLE} from '../rci';
 import {InterfaceEntity} from './interface.entity';
-import {getIpoeRoleLabelData} from './role-label';
 import {DslEntity} from './dsl/dsl.entity';
 import {IpvcEntity, getIpvcTypeInfo} from './dsl/ipvc.entity';
 
@@ -52,69 +48,6 @@ export class BridgeEntity extends InterfaceEntity {
 
   public isDslBridge(): boolean {
     return this.getRelatedIpvcEntities().length > 0;
-  }
-
-  public override getLabelData(): EntityLabelData {
-    if (!this.roles.hasAnyRole()) {
-      return super.getLabelData();
-    }
-
-    const relatedIpvcItems = this.getRelatedIpvcItems();
-
-    if (relatedIpvcItems.length === 0) {
-      return getIpoeRoleLabelData(this);
-    }
-
-    const parentDslId = this.ctx.getParentDslInterface();
-    const parentDslEntity = findDeviceEntity(this, parentDslId);
-
-    if (!(parentDslEntity instanceof DslEntity)) {
-      this.ctx.logger.error(
-        `BridgeEntity.getLabelData: failed to get "parent" DSL interface for a DSL-related bridge [${this.name}]`,
-        `Related ipvcs: ${relatedIpvcItems.map((item) => item.id).join(', ')}`,
-      );
-
-      return super.getLabelData();
-    }
-
-    const labelData = this.description.readConfig() ? super.getLabelData() : parentDslEntity.getLabelData();
-    const includedEntities = this.include.getIncludedEntities();
-
-    if (includedEntities.some((entity) => entity.name === parentDslId)) {
-      labelData.suffixData = {
-        dslOpmode: parentDslEntity.getCurrentOpmode(),
-        role: this.roles.getRoles()[0],
-      };
-
-      return labelData;
-    }
-
-    const vlanList: string[] = [];
-    const pvcList: DslPvc[] = [];
-
-    includedEntities.forEach((entity) => {
-      if (entity.name.includes(PVC_SUFFIX) && !entity.name.includes(VLAN_SUFFIX)) {
-        const vpi = _.get(entity.dto, 'show.vpi', '');
-        const vci = _.get(entity.dto, 'show.vci', '');
-        const encapsulation = _.get(entity.dto, 'show.encapsulation', '');
-
-        if (vpi && vci) {
-          pvcList.push({vpi, vci, encapsulation});
-        }
-      }
-
-      if (entity.name.includes(VLAN_SUFFIX)) {
-        vlanList.push(String(entity.name.split(VLAN_SUFFIX)[1]));
-      }
-    });
-
-    labelData.suffixData = {
-      vlanList: _.uniq(vlanList),
-      pvcList,
-      role: this.roles.getRoles()[0],
-    };
-
-    return labelData;
   }
 
   public override getTypeInfo(): EntityTypeInfo {

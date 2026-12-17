@@ -32,9 +32,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Primary bridge configuration"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -446,9 +443,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Secondary bridge configuration"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

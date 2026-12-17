@@ -5,12 +5,10 @@ import {Ipv4} from '../../capabilities/ipv4';
 import {Ipv6} from '../../capabilities/ipv6';
 import {Isp} from '../../capabilities/isp';
 import {Roles} from '../../capabilities/roles';
-import type {EntityDto, EntityLabelData, EntityTypeInfo} from '../../entity-model.types';
+import type {EntityDto, EntityTypeInfo} from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
 import {MacAddressField} from '../../fields';
 import {InterfaceEntity} from '../interface.entity';
-import {IpvcEntity} from '../dsl/ipvc.entity';
-import {getIpoeRoleLabelData, getIpvcRoleLabelData} from '../role-label';
 import {IpoeEntity} from './ipoe.entity';
 
 export abstract class EthernetSwitchEntity extends InterfaceEntity {
@@ -24,20 +22,6 @@ export abstract class EthernetSwitchEntity extends InterfaceEntity {
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
-  }
-
-  public override getLabelData(): EntityLabelData {
-    const roleOwner = this.roles.getRoleOwner();
-
-    if (!roleOwner) {
-      return super.getLabelData();
-    }
-
-    if (roleOwner instanceof IpvcEntity) {
-      return getIpvcRoleLabelData(this, roleOwner);
-    }
-
-    return getIpoeRoleLabelData(this);
   }
 
   public override getTypeInfo(): EntityTypeInfo {

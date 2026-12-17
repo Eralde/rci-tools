@@ -8,7 +8,7 @@ import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {AdjustMssField, AuthField, BooleanField, IpRemoteField, StringField, ViaField} from '../../fields';
-import type {EntityDto, EntityLabelData, EntityTypeInfo, InterfaceEntityType} from '../../entity-model.types';
+import type {EntityDto, EntityTypeInfo, InterfaceEntityType} from '../../entity-model.types';
 import {PppProcessor} from '../../entity-status';
 import {NDM_NETWORK_ROLE} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
@@ -33,14 +33,6 @@ export abstract class TunnelEntity extends InterfaceEntity {
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(PppProcessor);
-  }
-
-  public override getLabelData(): EntityLabelData {
-    if (!this.isComplexIspPart()) { return super.getLabelData(); }
-
-    const viaEntity = this.getViaEntity();
-
-    return viaEntity ? _.omit(viaEntity.getLabelData(), ['suffixData']) : super.getLabelData();
   }
 
   public getViaEntity(): InterfaceEntityType | null {

@@ -21,9 +21,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Yota0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

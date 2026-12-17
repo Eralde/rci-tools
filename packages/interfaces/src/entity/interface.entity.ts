@@ -11,7 +11,6 @@ import {
 } from '../entity-status';
 import {
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type EntityTypePart,
   type InterfaceEntityType,
@@ -94,10 +93,6 @@ export abstract class InterfaceEntity implements EntityCore {
     const value = (this as unknown as Record<string, unknown>)[Cap.key];
 
     return value instanceof Cap ? value : undefined;
-  }
-
-  public getLabelData(): EntityLabelData {
-    return {label: this.description.readConfig() || this.name};
   }
 
   public getIndex(): number {

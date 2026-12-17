@@ -33,9 +33,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Home network"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

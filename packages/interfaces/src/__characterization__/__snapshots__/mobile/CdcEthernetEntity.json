@@ -21,9 +21,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet0"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -191,9 +188,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet1"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -350,9 +344,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet10"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -509,9 +500,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet11"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -668,9 +656,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet12"
-    },
     "getStatus": {
       "kind": "connecting",
       "status": "UNKNOWN",
@@ -824,9 +809,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet13"
-    },
     "getStatus": {
       "kind": "pending",
       "status": "UNKNOWN",
@@ -980,9 +962,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet2"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -1139,9 +1118,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet3"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -1298,9 +1274,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet4"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -1457,9 +1430,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet5"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": "Initializing"
@@ -1616,9 +1586,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet6"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -1775,9 +1742,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet7"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -1934,9 +1898,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet8"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""
@@ -2093,9 +2054,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "CdcEthernet9"
-    },
     "getStatus": {
       "extraInfo": {
         "connectionState": ""

@@ -11,14 +11,12 @@ import type {InterfaceCollection} from '../../collection';
 import {IpvcField, type IpvcModel, MacAddressField} from '../../fields';
 import {
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERLAYER_NAME,
 } from '../../entity-model.types';
 import type {DslEntity} from './dsl.entity';
 import {InterfaceEntity} from '../interface.entity';
-import {getIpvcRoleLabelData} from '../role-label';
 import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
 
 export function getIpvcTypeInfo(entity: InterfaceEntity): EntityTypeInfo {
@@ -77,9 +75,6 @@ export class IpvcEntity extends InterfaceEntity {
 
   public override getTypeInfo(): EntityTypeInfo {
     return getIpvcTypeInfo(this);
-  }
-  public override getLabelData(): EntityLabelData {
-    return getIpvcRoleLabelData(this, this.roles.getRoleOwner());
   }
 }
 

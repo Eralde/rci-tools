@@ -33,9 +33,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Inherited VLAN segment"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -333,9 +330,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Included VLAN segment"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

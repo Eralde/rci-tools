@@ -8,15 +8,6 @@ const runtime: RuntimeInput = {
   mode: 'router',
   components: {},
   features: {},
-  constants: {
-    MASTER: 'WifiMaster0',
-    WAN: 'WAN',
-    WAN_DESCRIPTION: 'WAN',
-    LAN_DESCRIPTION: 'Home',
-    GUEST: 'Guest',
-    GUEST_DESCRIPTION: 'Guest',
-    INTERNAL_LTE_DESCRIPTION: 'LTE',
-  },
 };
 
 const makeCollection = () => {

@@ -7,9 +7,6 @@
     "getGroup": "Bridge0",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "XGigabitEthernet0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

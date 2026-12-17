@@ -1,7 +1,10 @@
-import type {ModelTranslator} from '../rci';
 import {InterfaceEntity} from '../entity/interface.entity';
 
-export const STUB_TRANSLATOR: ModelTranslator = {
+interface CharacterizationTranslator {
+  instant(key: string, params?: Record<string, unknown>): string;
+}
+
+export const STUB_TRANSLATOR: CharacterizationTranslator = {
   instant: (key, params) => `t(${key}${params ? ` ${JSON.stringify(params)}` : ''})`,
 };
 
@@ -16,7 +19,10 @@ export function serialize(value: unknown): unknown {
 
   if (typeof value === 'function') {
     try {
-      return {$fn: (value as (language: string, translator: ModelTranslator) => unknown)('en', STUB_TRANSLATOR)};
+      return {$fn: (value as (language: string, translator: CharacterizationTranslator) => unknown)(
+        'en',
+        STUB_TRANSLATOR,
+      )};
     } catch (error) {
       return {$fn: {$throws: error instanceof Error ? error.message : String(error)}};
     }

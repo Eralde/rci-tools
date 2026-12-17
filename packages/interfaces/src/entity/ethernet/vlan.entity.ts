@@ -8,7 +8,6 @@ import {Creatable} from '../../capabilities/lifecycle';
 import {Roles} from '../../capabilities/roles';
 import {
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
@@ -16,8 +15,6 @@ import {
 import {EthernetProcessor} from '../../entity-status';
 import {MacAddressField} from '../../fields';
 import {IpoeEntity} from './ipoe.entity';
-import {IpvcEntity} from '../dsl/ipvc.entity';
-import {getIpoeRoleLabelData, getIpvcRoleLabelData} from '../role-label';
 import {InterfaceEntity} from '../interface.entity';
 
 // Can't extend `EthernetSwitchEntity` here because switches can't be created or deleted
@@ -34,18 +31,6 @@ export class VlanEntity extends InterfaceEntity {
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
-  }
-
-  public override getLabelData(): EntityLabelData {
-    const roleOwner = this.roles.getRoleOwner();
-
-    if (!roleOwner) {
-      return super.getLabelData();
-    }
-
-    return roleOwner instanceof IpvcEntity
-      ? getIpvcRoleLabelData(this, roleOwner)
-      : getIpoeRoleLabelData(this);
   }
 
   public override getTypeInfo(): EntityTypeInfo {

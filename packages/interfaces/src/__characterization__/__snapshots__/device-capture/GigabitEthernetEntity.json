@@ -7,9 +7,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

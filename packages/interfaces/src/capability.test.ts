@@ -58,15 +58,6 @@ function createContext(): ModelContext {
       mode: 'router',
       components: {},
       features: {},
-      constants: {
-        MASTER: 'WifiMaster0',
-        WAN: 'WAN',
-        WAN_DESCRIPTION: 'Provider',
-        LAN_DESCRIPTION: 'Home network',
-        GUEST: 'Guest',
-        GUEST_DESCRIPTION: 'Guest network',
-        INTERNAL_LTE_DESCRIPTION: 'Mobile connection',
-      },
     }),
     {info: () => undefined, warning: () => undefined, error: () => undefined},
   );

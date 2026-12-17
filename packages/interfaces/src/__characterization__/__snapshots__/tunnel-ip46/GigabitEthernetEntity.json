@@ -7,9 +7,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet2"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -201,9 +198,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet3"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

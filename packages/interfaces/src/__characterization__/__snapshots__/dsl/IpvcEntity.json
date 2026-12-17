@@ -51,14 +51,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Dsl0/Ipvc0",
-      "suffixData": {
-        "pvcList": [],
-        "role": "inet",
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
@@ -294,14 +286,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Dsl0/Ipvc0",
-      "suffixData": {
-        "pvcList": [],
-        "role": "iptv",
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",

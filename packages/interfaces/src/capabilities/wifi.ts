@@ -4,6 +4,7 @@ import {KNOWN_FEATURE} from '../context';
 import {BooleanField, StringField, WrappedStringField} from '../fields';
 import {WIFI_BAND, WIFI_ENCRYPTION, type WifiBand, type WifiEncryption, WifiEncryptionHelper} from '../rci';
 import {Capability} from '../capability';
+import {WIFI_MASTER_ID} from '../entity-model.constants';
 import type {InterfaceEntity} from '../entity/interface.entity';
 import type {WifiMasterEntity} from '../entity/wifi';
 import {makeConfigurationQueries} from '../helpers/query.helper';
@@ -34,7 +35,7 @@ export class Wifi extends Capability<'wifi'> {
   public band(): WifiBand {
     const id = String(_.get(this.entity.dto, 'show.id', ''));
 
-    return id.startsWith(this.entity.ctx.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return id.startsWith(WIFI_MASTER_ID) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public encryption(enterpriseOptionsAvailable: boolean = false): WifiEncryption {

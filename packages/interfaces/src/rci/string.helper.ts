@@ -1,21 +1,6 @@
 import * as _ from 'lodash-es';
 
-const DEFAULT_LANGUAGE = 'en';
-
 export class StringHelper {
-  public static getDecimalSeparator(lang: string): string {
-    const numberWithDecimalSeparator = 1.1;
-    const locale = lang?.length === 2 ? lang : DEFAULT_LANGUAGE;
-
-    const parts = Intl?.NumberFormat(locale)?.formatToParts(numberWithDecimalSeparator);
-
-    if (!parts) {
-      return '.';
-    }
-
-    return parts?.find((part) => part.type === 'decimal')?.value ?? '.';
-  }
-
   public static stringToNumberArray(
     str: string = '',
     separator: string = ',',

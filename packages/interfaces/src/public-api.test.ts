@@ -94,8 +94,6 @@ const PUBLIC_VALUES = [
   'createEntityModel',
   'custom',
   'feature',
-  'getIpoeRoleLabelData',
-  'getIpvcRoleLabelData',
   'getIpvcTypeInfo',
   'has',
   'unavailable',

@@ -32,9 +32,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Home VLAN config"
-    },
     "getStatus": {
       "extraInfo": {
         "address": "192.0.2.1"
@@ -441,9 +438,6 @@
     "getGroup": "",
     "getIndex": 10,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "VLAN 10"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -645,9 +639,6 @@
     "getGroup": "",
     "getIndex": 11,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan11"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -848,9 +839,6 @@
     "getGroup": "",
     "getIndex": 12,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan12"
-    },
     "getStatus": {
       "details": {
         "layer": "ipv4",
@@ -1056,9 +1044,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan2"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "DISABLED",
@@ -1270,9 +1255,6 @@
     "getGroup": "",
     "getIndex": 20,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "VLAN 20"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -1474,9 +1456,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan3"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "DISABLED_ON_SCHEDULE",
@@ -1677,9 +1656,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan4"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "DISABLED_VIA_MWS",
@@ -1880,9 +1856,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan5"
-    },
     "getStatus": {
       "kind": "pending",
       "status": "ON_STANDBY",
@@ -2083,9 +2056,6 @@
     "getGroup": "",
     "getIndex": 6,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan6"
-    },
     "getStatus": {
       "details": {
         "layer": "conf",
@@ -2290,9 +2260,6 @@
     "getGroup": "",
     "getIndex": 7,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan7"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "NO_IPV4",
@@ -2493,9 +2460,6 @@
     "getGroup": "",
     "getIndex": 8,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan8"
-    },
     "getStatus": {
       "details": {
         "layer": "ipv4",
@@ -2702,9 +2666,6 @@
     "getGroup": "",
     "getIndex": 9,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/Vlan9"
-    },
     "getStatus": {
       "details": {
         "layer": "ipv4",

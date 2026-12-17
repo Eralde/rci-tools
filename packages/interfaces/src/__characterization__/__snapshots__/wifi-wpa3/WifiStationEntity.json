@@ -15,29 +15,12 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "l10nData": {
-        "band": {
-          "$fn": "5 t(unit.ghz)"
-        }
-      },
-      "label": "Upstream network",
-      "suffixData": {
-        "ssid": "Upstream network"
-      },
-      "typeLabel": "interface-translation.WISP"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
       "type": "SUCCESS"
     },
     "getTypeInfo": {
-      "l10nData": {
-        "band": {
-          "$fn": "5 t(unit.ghz)"
-        }
-      },
       "parts": [
         "WifiStation"
       ]

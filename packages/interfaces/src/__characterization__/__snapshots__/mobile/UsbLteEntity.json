@@ -28,9 +28,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbLte0"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

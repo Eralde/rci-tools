@@ -46,9 +46,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "L2TP0"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

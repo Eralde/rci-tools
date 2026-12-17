@@ -32,9 +32,6 @@
     "getGroup": "Bridge0",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Home VLAN"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

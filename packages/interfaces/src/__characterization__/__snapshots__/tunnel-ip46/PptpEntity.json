@@ -58,9 +58,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPTP0"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

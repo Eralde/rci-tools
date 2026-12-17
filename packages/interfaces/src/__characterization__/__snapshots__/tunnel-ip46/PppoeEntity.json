@@ -46,9 +46,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet1"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",
@@ -376,9 +373,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE1"
-    },
     "getStatus": {
       "details": {
         "layer": "link",
@@ -626,9 +620,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE2"
-    },
     "getStatus": {
       "extraInfo": {
         "via": ""
@@ -875,9 +866,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE3"
-    },
     "getStatus": {
       "kind": "connecting",
       "status": "CONNECTING",
@@ -1121,9 +1109,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE4"
-    },
     "getStatus": {
       "details": {
         "last-fail": "conflict",
@@ -1373,9 +1358,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE5"
-    },
     "getStatus": {
       "details": {
         "last-fail": "auth",
@@ -1624,9 +1606,6 @@
     "getGroup": "",
     "getIndex": 6,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE6"
-    },
     "getStatus": {
       "details": {
         "last-fail": "resolve",
@@ -1875,9 +1854,6 @@
     "getGroup": "",
     "getIndex": 7,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE7"
-    },
     "getStatus": {
       "details": {
         "last-fail": "other",
@@ -2129,9 +2105,6 @@
     "getGroup": "",
     "getIndex": 8,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "PPPoE8"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

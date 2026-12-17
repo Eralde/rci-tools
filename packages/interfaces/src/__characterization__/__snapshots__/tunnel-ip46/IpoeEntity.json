@@ -36,13 +36,6 @@
         "$entity": "GigabitEthernet1/Clat0"
       }
     ],
-    "getLabelData": {
-      "label": "GigabitEthernet1",
-      "suffixData": {
-        "role": "inet",
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "extraInfo": {
         "address": "203.0.113.2"

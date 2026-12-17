@@ -1,0 +1,3 @@
+# R3 removes label probes and Wi-Fi label metadata from type info.
+- * :: * :: * :: getLabelData
+~ * :: WifiStationEntity :: * :: getTypeInfo

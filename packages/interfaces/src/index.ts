@@ -4,7 +4,7 @@ export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
 export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
 export {InterfaceCollection} from './collection';
 export type {CreateEntityOptions, InterfaceCollectionOptions} from './collection';
-export type {ModelConstants, ModelContext, ModelLogger, RuntimeInput} from './context';
+export type {ModelContext, ModelLogger, RuntimeInput} from './context';
 export type {EntityResolver, ModelPlugin} from './plugin.types';
 
 // Entity classes and the types used by the model and entity signatures.
@@ -39,8 +39,6 @@ export type {
   CreatableEntityType,
   CustomInterfaceType,
   EntityDto,
-  EntityLabelData,
-  EntityL10nData,
   EntityTypeInfo,
   EntityTypePart,
   DeletableOnlyEntityType,
@@ -53,8 +51,6 @@ export type {
   NdmRciIpvcListItem,
 } from './entity-model.types';
 export type {NdmTrait} from './ndm-trait';
-export type {DslPvc} from './entity-model.types';
-export {getIpoeRoleLabelData, getIpvcRoleLabelData} from './entity/role-label';
 export {CUSTOM_INTERFACE_TYPE, NDM_INTERFACE_TYPE, NDM_INTERLAYER_NAME} from './entity-model.types';
 export {PVC_SUFFIX, VLAN_SUFFIX} from './entity-model.constants';
 
@@ -158,7 +154,6 @@ export type {
   Ipv6AddressValue,
   Ipv6NameServerValue,
   Ipv6PrefixValue,
-  ModelTranslator,
   NdmDetailsItem,
   NdmLayerName,
   NdmLayerStatus,

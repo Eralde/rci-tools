@@ -18,9 +18,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Main Ethernet switch"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

@@ -126,11 +126,6 @@ export interface IpConflictInfo {
   elapsed: number;
 }
 
-// The minimal part of a translation service used by `model` (e.g., `TranslateService` from `@ngx-translate/core`)
-export interface ModelTranslator {
-  instant(key: string, params?: Record<string, unknown>): string;
-}
-
 export interface WepKeyConfiguration {
   hex: string;
   id: number;

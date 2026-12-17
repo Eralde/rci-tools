@@ -35,13 +35,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Provider link",
-      "suffixData": {
-        "role": "inet",
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "extraInfo": {
         "address": "203.0.113.10"

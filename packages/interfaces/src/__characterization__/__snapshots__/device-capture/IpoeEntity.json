@@ -35,13 +35,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Broadband connection",
-      "suffixData": {
-        "role": "inet",
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

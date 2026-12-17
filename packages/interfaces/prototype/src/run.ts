@@ -50,7 +50,7 @@ const main = async (): Promise<void> => {
   const source = process.argv[2] ?? 'http://192.168.1.1';
   const responses = await loadResponses(source);
 
-  const runtime = {mode: 'router', components: {}, features: {}, constants: {}} as any;
+  const runtime = {mode: 'router', components: {}, features: {}} as any;
   const model = createEntityModel({runtime: () => runtime});
   const oldCollection = model.fromResponses(responses);
   const collection = buildCollection(model.toDtoList(responses));

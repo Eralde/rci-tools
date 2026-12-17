@@ -74,9 +74,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbModem0"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
@@ -295,9 +292,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbModem1"
-    },
     "getStatus": {
       "kind": "detached",
       "status": "UNPLUGGED",
@@ -501,9 +495,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbModem2"
-    },
     "getStatus": {
       "extraInfo": {
         "via": ""
@@ -710,9 +701,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbModem3"
-    },
     "getStatus": {
       "kind": "detached",
       "status": "UNPLUGGED",

@@ -18,9 +18,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "10G uplink"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

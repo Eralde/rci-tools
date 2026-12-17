@@ -1,9 +1,7 @@
 import * as _ from 'lodash-es';
 import {NO_COMMAND} from './no-command';
-import {WIFI_BAND, WIFI_ENCRYPTION, type WifiBand, type WifiEncryption} from './constants';
-import {StringHelper} from './string.helper';
+import {WIFI_ENCRYPTION, type WifiEncryption} from './constants';
 import type {
-  ModelTranslator,
   WepKeyConfiguration,
   WifiAuthenticationWriteType,
   WifiEncryptionWriteConfigurationType,
@@ -38,18 +36,7 @@ export interface GetEncryptionConfigurationArguments {
   supportsWpa3: boolean;
 }
 
-const UNIT_GHZ_L10N_KEY = 'unit.ghz';
-
 export class WifiEncryptionHelper {
-  public static getBandL10n(band: WifiBand, language: string, translate: ModelTranslator): string {
-    const unit = translate.instant(UNIT_GHZ_L10N_KEY);
-    const decimalSeparator = StringHelper.getDecimalSeparator(language);
-
-    return band === WIFI_BAND.BAND_2_GHZ
-      ? `2${decimalSeparator}4 ${unit}`
-      : `5 ${unit}`;
-  }
-
   public static getEncryptionFromConfiguration(
     wifiInterfaceConfiguration: WifiInterfaceReadConfiguration,
     enterpriseOptionsAvailable: boolean,

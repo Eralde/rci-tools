@@ -28,22 +28,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Dsl0/Ipvc0",
-      "suffixData": {
-        "pvcList": [
-          {
-            "encapsulation": "",
-            "vci": "",
-            "vpi": ""
-          }
-        ],
-        "role": {
-          "$undefined": true
-        },
-        "vlanList": []
-      }
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",

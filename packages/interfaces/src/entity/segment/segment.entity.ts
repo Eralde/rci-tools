@@ -7,7 +7,6 @@ import {InterlayerDeletable, segmentCreation} from '../../capabilities/lifecycle
 import {Roles} from '../../capabilities/roles';
 import {
   type EntityDto,
-  type EntityLabelData,
   type InterfaceEntityType,
   NDM_INTERLAYER_NAME,
 } from '../../entity-model.types';
@@ -19,6 +18,7 @@ import {component, feature} from '../../fields/requirements';
 import {type AccessPointEntity, isAccessPointEntity} from '../wifi/access-point.entity';
 import {EthernetProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
+import {HOME_SEGMENT_ID} from '../../entity-model.constants';
 
 const WPA_EAP_SETTINGS_PATH = 'wpa-eap.radius';
 const WPA_EAP_SERVER_PATH = `${WPA_EAP_SETTINGS_PATH}.server`;
@@ -55,25 +55,11 @@ export class SegmentEntity extends InterfaceEntity {
   }
 
   public isHomeSegment(): boolean {
-    return this.name === this.ctx.HOME_SEGMENT_ID || this.rename === this.ctx.HOME_SEGMENT_ID;
+    return this.name === HOME_SEGMENT_ID || this.rename === HOME_SEGMENT_ID;
   }
 
   public getAccessPoints(): AccessPointEntity[] {
     return this.include.getIncludedEntities().filter(isAccessPointEntity);
-  }
-
-  public override getLabelData(): EntityLabelData {
-    const description = this.description.readConfig();
-
-    if (this.name === this.ctx.HOME_SEGMENT_ID && description === this.ctx.LAN_DESCRIPTION) {
-      return {labelL10n: 'interface-translation.Home'};
-    }
-
-    if (this.rename === this.ctx.GUEST && description === this.ctx.GUEST_DESCRIPTION) {
-      return {labelL10n: 'interface-translation.Guest'};
-    }
-
-    return super.getLabelData();
   }
 }
 

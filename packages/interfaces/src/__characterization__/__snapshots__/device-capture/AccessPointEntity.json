@@ -21,9 +21,6 @@
     "getGroup": "Bridge0",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Wi-Fi access point"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -1045,9 +1042,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint1"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -2009,9 +2003,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint2"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -2973,9 +2964,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint3"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -3937,9 +3925,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint4"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -4901,9 +4886,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint5"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -5865,9 +5847,6 @@
     "getGroup": "",
     "getIndex": 6,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint6"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -6840,9 +6819,6 @@
     "getGroup": "Bridge0",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "5GHz Wi-Fi access point"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -7864,9 +7840,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint1"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -8828,9 +8801,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint2"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -9792,9 +9762,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint3"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -10756,9 +10723,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint4"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -11720,9 +11684,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint5"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -12684,9 +12645,6 @@
     "getGroup": "",
     "getIndex": 6,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1/AccessPoint6"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

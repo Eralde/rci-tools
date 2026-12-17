@@ -32,9 +32,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "DSL internet bridge"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",

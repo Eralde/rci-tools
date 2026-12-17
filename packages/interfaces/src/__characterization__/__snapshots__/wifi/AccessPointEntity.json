@@ -10,9 +10,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint0"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
@@ -865,9 +862,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "Guest"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
@@ -1691,9 +1685,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint2"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "WIFI_MASTER_OFF",
@@ -2496,9 +2487,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint3"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "WIFI_DISCONNECTED",
@@ -3301,9 +3289,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint4"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "WIFI_MASTER_IDLE",
@@ -4106,9 +4091,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint5"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "WIFI_HWSTATE_OFF",
@@ -4911,9 +4893,6 @@
     "getGroup": "",
     "getIndex": 6,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0/AccessPoint6"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "DISABLED",

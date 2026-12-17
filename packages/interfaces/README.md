@@ -15,6 +15,10 @@ Each entity represents one interface. Common values such as `name`, `description
 `InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity where they are specific to
 that entity, such as `vlan.description` or `vlan.mac`.
 
+`RuntimeInput` contains the device mode, installed components, and feature flags. The model uses internal IDs
+`WifiMaster0` for the default 2.4 GHz Wi-Fi master and `Bridge0` for the home segment. DSL device detection uses the
+`dsl` or `usbdsl` component flag.
+
 Shared behavior lives on capabilities stored under their key:
 
 | Capability | Entity property | Examples |

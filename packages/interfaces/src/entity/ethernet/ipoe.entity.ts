@@ -9,7 +9,6 @@ import {InterlayerDeletable, ipoeCreation} from '../../capabilities/lifecycle';
 import {Roles} from '../../capabilities/roles';
 import {
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERLAYER_NAME,
@@ -19,7 +18,7 @@ import {IpoeField, MacAddressField} from '../../fields';
 import {EthernetProcessor} from '../../entity-status';
 import {type PortEntity, isPortEntity} from '../port.entity';
 import {InterfaceEntity} from '../interface.entity';
-import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
+import type {NdmNetworkRole} from '../../rci';
 
 export class IpoeEntity extends InterfaceEntity {
   public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.IPOE;
@@ -41,19 +40,6 @@ export class IpoeEntity extends InterfaceEntity {
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
-  }
-
-  public override getLabelData(): EntityLabelData {
-    const description = this.description.readConfig();
-    const labelData = this.rename === this.ctx.WAN && description === this.ctx.WAN_DESCRIPTION
-      ? {labelL10n: 'interface-translation.ISP'}
-      : {label: description || this.name};
-    const vlan = this.ipoeConfiguration?.['inet-vlan'];
-
-    return {
-      ...labelData,
-      suffixData: {vlanList: vlan ? [vlan] : [], role: NDM_NETWORK_ROLE.INET},
-    };
   }
 
   public getBusyVlanList(): number[] {

@@ -28,9 +28,6 @@
     "getGroup": "",
     "getIndex": -1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "UsbQmi0"
-    },
     "getStatus": {
       "extraInfo": {},
       "kind": "running",

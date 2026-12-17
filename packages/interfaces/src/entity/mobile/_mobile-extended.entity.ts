@@ -6,7 +6,7 @@ import {Isp} from '../../capabilities/isp';
 import {Creatable} from '../../capabilities/lifecycle';
 import {ExtendedMobile} from '../../capabilities/mobile';
 import {Roles} from '../../capabilities/roles';
-import type {EntityDto, EntityLabelData} from '../../entity-model.types';
+import type {EntityDto} from '../../entity-model.types';
 import {AuthField, BooleanField, EnumField, WrappedStringField} from '../../fields';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
@@ -35,13 +35,5 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
 
   public isInternalModem(): boolean {
     return Boolean(_.get(this.dto, 'show.embedded'));
-  }
-
-  public override getLabelData(): EntityLabelData {
-    if (this.isInternalModem() && this.description.readConfig() === this.ctx.INTERNAL_LTE_DESCRIPTION) {
-      return {labelL10n: 'interface-translation.LTE-ISP'};
-    }
-
-    return super.getLabelData();
   }
 }

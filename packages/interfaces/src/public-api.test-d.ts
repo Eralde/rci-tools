@@ -31,12 +31,9 @@ import type {
   DslIspProfileField,
   DslIspProfileModel,
   DslLink,
-  DslPvc,
   DsliteEntity,
   EntityCore,
   EntityDto,
-  EntityLabelData,
-  EntityL10nData,
   EntityModel,
   EntityModelOptions,
   EntityResolver,
@@ -101,11 +98,9 @@ import type {
   Mobile,
   MobileConnectionInfo,
   MobilePdp,
-  ModelConstants,
   ModelContext,
   ModelLogger,
   ModelPlugin,
-  ModelTranslator,
   NdmDetailsItem,
   NdmDnsRecord,
   NdmInterfaceType,
@@ -196,12 +191,9 @@ export type PublicTypes = [
   DslIspProfileField,
   DslIspProfileModel,
   DslLink,
-  DslPvc,
   DsliteEntity,
   EntityCore,
   EntityDto,
-  EntityLabelData,
-  EntityL10nData,
   EntityModel,
   EntityModelOptions,
   EntityResolver,
@@ -265,11 +257,9 @@ export type PublicTypes = [
   Mobile,
   MobileConnectionInfo,
   MobilePdp,
-  ModelConstants,
   ModelContext,
   ModelLogger,
   ModelPlugin,
-  ModelTranslator,
   NdmDetailsItem,
   NdmDnsRecord,
   NdmInterfaceType,
@@ -323,3 +313,11 @@ export type PublicTypes = [
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<RuntimeInput>().toEqualTypeOf<{
+  mode: string;
+  components: Record<string, boolean>;
+  features: Record<string, boolean>;
+}>();
+expectTypeOf<keyof ModelContext>().toEqualTypeOf<
+  'logger' | 'hasFeature' | 'isComponentInstalled' | 'isInRouterMode' | 'isDslDevice' | 'getParentDslInterface'
+>();

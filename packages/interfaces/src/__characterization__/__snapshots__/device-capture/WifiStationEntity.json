@@ -15,29 +15,12 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "l10nData": {
-        "band": {
-          "$fn": "2.4 t(unit.ghz)"
-        }
-      },
-      "label": "",
-      "suffixData": {
-        "ssid": ""
-      },
-      "typeLabel": "interface-translation.WISP"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
       "type": "INFO"
     },
     "getTypeInfo": {
-      "l10nData": {
-        "band": {
-          "$fn": "2.4 t(unit.ghz)"
-        }
-      },
       "parts": [
         "WifiStation"
       ]
@@ -1030,29 +1013,12 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "l10nData": {
-        "band": {
-          "$fn": "5 t(unit.ghz)"
-        }
-      },
-      "label": "",
-      "suffixData": {
-        "ssid": ""
-      },
-      "typeLabel": "interface-translation.WISP"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
       "type": "INFO"
     },
     "getTypeInfo": {
-      "l10nData": {
-        "band": {
-          "$fn": "5 t(unit.ghz)"
-        }
-      },
       "parts": [
         "WifiStation"
       ]

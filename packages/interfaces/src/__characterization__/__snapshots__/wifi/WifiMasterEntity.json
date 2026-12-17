@@ -27,9 +27,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster0"
-    },
     "getRemainingDfsCheckDuration()": 75,
     "getStatus": {
       "kind": "disabled",
@@ -89,9 +86,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "WifiMaster1"
-    },
     "getRemainingDfsCheckDuration()": 0,
     "getStatus": {
       "kind": "running",

@@ -4,6 +4,7 @@ import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {ChannelField, StringField} from '../../fields';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
+import {WIFI_MASTER_ID} from '../../entity-model.constants';
 import {ENTITY_STATUS, type EntityStatusInfo, STATUS_TYPE, WifiProcessor} from '../../entity-status';
 import {WIFI_BAND, type WifiBand} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
@@ -20,7 +21,7 @@ export class WifiMasterEntity extends InterfaceEntity {
   }
 
   public band(): WifiBand {
-    return this.name === this.ctx.MASTER ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return this.name === WIFI_MASTER_ID ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public getRemainingDfsCheckDuration(): number {

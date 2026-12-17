@@ -13,15 +13,6 @@ const FIXTURE_FILES = [
 const OPTIONAL_FIXTURE_FILES = new Set(['show_sc_interface_ipoe.json', 'show_sc_interface_ipvc.json']);
 const VERSION_PATH = '/rci/show/version';
 const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '../src/__characterization__/fixtures');
-const CONSTANTS = {
-  MASTER: 'WifiMaster0',
-  WAN: 'WAN',
-  WAN_DESCRIPTION: 'WAN',
-  LAN_DESCRIPTION: 'Home',
-  GUEST: 'Guest',
-  GUEST_DESCRIPTION: 'Guest',
-  INTERNAL_LTE_DESCRIPTION: 'LTE',
-};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -90,7 +81,6 @@ async function capture(baseUrlText: string, scenario: string): Promise<string[]>
     mode: 'router',
     components: readComponents(version),
     features: {},
-    constants: CONSTANTS,
   };
   const scenarioDir = join(FIXTURES_DIR, scenario);
   const fixtureFiles = responses.flatMap((response) => response.kind === 'captured'

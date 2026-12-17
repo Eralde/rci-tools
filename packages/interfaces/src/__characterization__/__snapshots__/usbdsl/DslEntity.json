@@ -18,13 +18,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "UNCONFIGURED",

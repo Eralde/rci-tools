@@ -33,9 +33,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "labelL10n": "interface-translation.Home"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",
@@ -313,9 +310,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "labelL10n": "interface-translation.Guest"
-    },
     "getStatus": {
       "kind": "running",
       "status": "CONNECTED",

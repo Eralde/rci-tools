@@ -10,13 +10,11 @@ import type {InterfaceCollection} from '../../collection';
 import {BooleanField, MacAddressField, StringField} from '../../fields';
 import type {
   EntityDto,
-  EntityL10nData,
-  EntityLabelData,
-  EntityTypeInfo,
   InterfaceEntityType,
 } from '../../entity-model.types';
+import {WIFI_MASTER_ID} from '../../entity-model.constants';
 import {WifiProcessor} from '../../entity-status';
-import {type ModelTranslator, WIFI_BAND, type WifiBand, WifiEncryptionHelper} from '../../rci';
+import {WIFI_BAND, type WifiBand} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
 
 export class WifiStationEntity extends InterfaceEntity {
@@ -36,35 +34,11 @@ export class WifiStationEntity extends InterfaceEntity {
   }
 
   public getBand(): WifiBand {
-    return this.name.startsWith(this.ctx.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return this.name.startsWith(WIFI_MASTER_ID) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public getCurrentSsid(): string {
     return String(this.dto.show?.['ssid'] ?? '');
-  }
-
-  public override getLabelData(): EntityLabelData {
-    const description = this.description.readConfig();
-    const ssid = this.wifi.ssid.readConfig();
-
-    return {
-      label: description || ssid,
-      typeLabel: 'interface-translation.WISP',
-      l10nData: this.getAdditionalInfo(),
-      suffixData: {ssid},
-    };
-  }
-
-  public override getTypeInfo(): EntityTypeInfo {
-    return {...super.getTypeInfo(), l10nData: this.getAdditionalInfo()};
-  }
-
-  protected getAdditionalInfo(): EntityL10nData {
-    return {
-      band: (language: string, translate: ModelTranslator) => {
-        return WifiEncryptionHelper.getBandL10n(this.getBand(), language, translate);
-      },
-    };
   }
 }
 

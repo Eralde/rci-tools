@@ -12,8 +12,6 @@ import {
   type GenericObject,
   type InterfaceIpoeReadConfiguration,
   type InterfaceIpvcReadConfiguration,
-  type ModelTranslator,
-  type NdmNetworkRole,
   type Values,
 } from './rci';
 
@@ -88,56 +86,10 @@ export interface EntityDto {
   show: GenericObject; // status
 }
 
-type EntityL10nValue =
-  | string
-  // dynamic data which needs to be translated before being used as a parameter inside the `label`
-  | ((language: string, translate: ModelTranslator) => string);
-
-// additional data that will be passed to the translation service
-// to generate the entity label
-// (e.g., Wi-Fi band for a WifiStation interface)
-export type EntityL10nData = Record<string, EntityL10nValue>;
-
-export interface DslPvc {
-  vpi: string;
-  vci: string;
-  encapsulation: string;
-}
-
-/**
- * This interface represents data, required to generate human-readable entity label
- */
-export interface EntityLabelData {
-  // user-defined label (defaults to the `interface description` value)
-  // or labelL10n for a translation id (e.g. 'interface-translation.Home')
-  label?: string;
-  labelL10n?: string;
-  typeLabel?: string; // a translation id to use instead of entity type while generating entity label
-
-  // Additional data that will be passed to the translation service to generate entity label
-  // (e.g. Wi-Fi band for a WifiStation interface)
-  l10nData?: EntityL10nData;
-
-  // data, required to generate a suffix string which will help to distinguish
-  // different parts of a composite ISP
-  // (e.g. in an "ipoe + tunnel" aggregate both ipoe and tunnel interfaces will have the same description)
-  suffixData?: Partial<{
-    ssid: string;
-    dslOpmode: string;
-    vlanList: Array<string>;
-    isAdditionalVlan: boolean;
-    pvcList: DslPvc[];
-    role: NdmNetworkRole | undefined;
-  }>;
-}
-
 export type EntityTypePart = NdmInterlayerName | NdmInterfaceType | CustomInterfaceType;
 
 export interface EntityTypeInfo {
   parts: Array<EntityTypePart>;
-  // Additional data that will be passed to the translation service to generate entity label
-  // (e.g. Wi-Fi band for a WifiStation interface)
-  l10nData?: EntityL10nData;
   // If this flag is true, then any element in the `parts` array
   // will be treated as being "over IPsec" (e.g. L2TP/IPsec);
   // At this point we assume that in this scenario the `parts` array

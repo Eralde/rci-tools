@@ -31,13 +31,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "vdsl2-cpe"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "kind": "connecting",
       "status": "DSL_LINE_CONNECTING",
@@ -252,13 +245,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "kind": "disabled",
       "status": "UNCONFIGURED",
@@ -462,13 +448,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "extraInfo": {
         "noCarrierTime": 0
@@ -675,13 +654,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "extraInfo": {
         "noCarrierTime": 4
@@ -888,13 +860,6 @@
     "getGroup": "",
     "getIndex": 4,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "kind": "connecting",
       "status": "DSL_LINE_CONNECTING",
@@ -1098,13 +1063,6 @@
     "getGroup": "",
     "getIndex": 5,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "",
-      "suffixData": {
-        "dslOpmode": "undefined"
-      },
-      "typeLabel": "DSL"
-    },
     "getStatus": {
       "kind": "connecting",
       "status": "UNKNOWN",

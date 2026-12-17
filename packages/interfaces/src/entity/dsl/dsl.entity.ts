@@ -12,7 +12,6 @@ import {interlayerLists, type InterfaceCollection} from '../../collection';
 import {DslIspProfileField, IpvcField, MacAddressField, OpmodeField, StringField} from '../../fields';
 import {
   type EntityDto,
-  type EntityLabelData,
   type EntityTypeInfo,
   type InterfaceEntityType,
   NDM_INTERFACE_TYPE,
@@ -78,10 +77,6 @@ export class DslEntity extends InterfaceEntity {
 
   public static toDslLevel(value: string): string {
     return value === 'NA' || !value ? '-' : value.split(' ')[0] ?? '-';
-  }
-
-  public override getLabelData(): EntityLabelData {
-    return {label: this.description.readConfig(), typeLabel: 'DSL', suffixData: {dslOpmode: this.getCurrentOpmode()}};
   }
 
   public isCableDown(): boolean {

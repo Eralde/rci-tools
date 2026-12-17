@@ -7,9 +7,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -67,9 +64,6 @@
     "getGroup": "",
     "getIndex": 1,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/1"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -127,9 +121,6 @@
     "getGroup": "",
     "getIndex": 2,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/2"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -187,9 +178,6 @@
     "getGroup": "",
     "getIndex": 3,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet0/3"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -247,9 +235,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet1/0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",
@@ -311,9 +296,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "XGigabitEthernet0/0"
-    },
     "getStatus": {
       "kind": "unknown",
       "status": "UNKNOWN",

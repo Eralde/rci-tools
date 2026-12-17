@@ -40,7 +40,6 @@ function methodProbes(): Record<string, EntityProbe> {
     'isPublic': (entity) => invoke(entity, 'isPublic'),
     'getIp46Children': (entity) => invoke(entity, 'getIp46Children'),
     'getConnectedIp46Child': (entity) => invoke(entity, 'getConnectedIp46Child'),
-    'getLabelData': (entity) => invoke(entity, 'getLabelData'),
     'getTypeInfo': (entity) => invoke(entity, 'getTypeInfo'),
     'getStatus': (entity) => invoke(entity, 'getStatus', false),
     'roles.getRoles': (entity) => invoke(property(entity, 'roles'), 'getRoles'),

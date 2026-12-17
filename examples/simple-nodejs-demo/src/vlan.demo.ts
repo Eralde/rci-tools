@@ -108,16 +108,6 @@ const readRuntime = async (rciService: RciService): Promise<RuntimeInput> => {
     mode: String(asRecord(systemMode)['active'] || 'router'),
     components: toFlags(ndw['components']),
     features: toFlags(ndw['features']),
-    // Placeholder values only affect entity labels in this demo.
-    constants: {
-      MASTER: 'WifiMaster0',
-      WAN: 'WAN',
-      WAN_DESCRIPTION: 'WAN',
-      LAN_DESCRIPTION: 'Home network',
-      GUEST: 'Guest',
-      GUEST_DESCRIPTION: 'Guest network',
-      INTERNAL_LTE_DESCRIPTION: 'LTE connection',
-    },
   };
 };
 

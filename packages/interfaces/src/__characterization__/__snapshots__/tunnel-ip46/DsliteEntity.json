@@ -26,9 +26,6 @@
     "getGroup": "",
     "getIndex": 0,
     "getIp46Children": [],
-    "getLabelData": {
-      "label": "GigabitEthernet1/DsLite0"
-    },
     "getStatus": {
       "extraInfo": {
         "address": "192.0.2.20"
