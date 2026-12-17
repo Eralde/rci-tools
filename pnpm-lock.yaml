@@ -318,9 +318,6 @@ importers:
 
   packages/interfaces:
     dependencies:
-      '@rci-tools/core':
-        specifier: workspace:*
-        version: link:../core
       lodash-es:
         specifier: ^4.18.1
         version: 4.18.1
@@ -328,6 +325,9 @@ importers:
       '@eslint/js':
         specifier: 9.39.4
         version: 9.39.4
+      '@rci-tools/core':
+        specifier: workspace:*
+        version: link:../core
       '@stylistic/eslint-plugin':
         specifier: 5.10.0
         version: 5.10.0(eslint@9.39.4)

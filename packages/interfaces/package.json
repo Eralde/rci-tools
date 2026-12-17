@@ -33,6 +33,7 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup",
@@ -43,9 +44,13 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
+  "peerDependencies": {
+    "@rci-tools/core": "^0.7.0"
+  },
   "devDependencies": {
     "@eslint/js": "9.39.4",
     "@stylistic/eslint-plugin": "5.10.0",
+    "@rci-tools/core": "workspace:*",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "22.13.14",
     "eslint": "9.39.4",
@@ -55,7 +60,6 @@
     "vitest": "^0.34.6"
   },
   "dependencies": {
-    "@rci-tools/core": "workspace:*",
     "lodash-es": "^4.18.1"
   }
 }
