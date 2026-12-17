@@ -36,6 +36,14 @@ Shared behavior lives on capabilities stored under their key:
 
 Not every entity has every capability. Use `has()` before accessing an optional capability.
 
+## Ports
+
+`PortEntity.link` maps the live speed to Mbps, link toggles to booleans, and `last-change` to seconds; unavailable or
+unrecognized values are `null`. `medium` reports the active `'ethernet'` or `'sfp'` side, or `null` when a combo
+transceiver state is unknown. `sfp` describes combo status and an inserted module; DDMI values are numeric °C, V, mA,
+and dBm readings, with `null` for missing or unparseable readings. `InterfaceEntity.getCurrentMac()` returns live
+`show.mac` or an empty string when absent.
+
 ## Reading from a device
 
 `readQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and

@@ -111,6 +111,12 @@ export abstract class InterfaceEntity implements EntityCore {
     return _.get(this.dto.show, 'uptime', 0) as number;
   }
 
+  public getCurrentMac(): string {
+    const mac = _.get(this.dto.show, 'mac');
+
+    return typeof mac === 'string' ? mac : '';
+  }
+
   public isPublic(): boolean {
     return _.get(this.dto, 'show.security-level', '') === SECURITY_LEVEL.PUBLIC;
   }

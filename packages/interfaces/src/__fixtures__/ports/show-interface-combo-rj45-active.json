@@ -1,0 +1,18 @@
+{
+  "id": "GigabitEthernet0/4",
+  "index": 4,
+  "label": "5",
+  "type": "Port",
+  "traits": ["EthernetPort", "SwitchPort"],
+  "summary": {
+    "layer": {"conf": "running", "link": "running", "ipv4": "disabled", "ipv6": "disabled", "ctrl": "disabled"}
+  },
+  "link": "up",
+  "speed": "1000",
+  "duplex": "full",
+  "auto-negotiation": "on",
+  "flow-control": "off",
+  "eee": "off",
+  "sfp": {"transceiver": "internal", "combo": true},
+  "cable-diagnostics": true
+}

@@ -31,6 +31,7 @@ export {MaptEntity} from './entity/ip46/mapt.entity';
 export {PppoeEntity} from './entity/tunnel/pppoe.entity';
 export {PptpEntity} from './entity/tunnel/pptp.entity';
 export {PortEntity} from './entity/port.entity';
+export type {PortLink, PortMedium, PortSfp, SfpDdmi, SfpModule} from './entity/port.entity';
 export {PvcEntity} from './entity/dsl/pvc.entity';
 export {SegmentEntity} from './entity/segment/segment.entity';
 export {UsbLteEntity} from './entity/mobile/usb-lte.entity';

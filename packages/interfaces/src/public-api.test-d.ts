@@ -123,6 +123,11 @@ import type {
   PppoeEntity,
   PptpEntity,
   PortEntity,
+  PortLink,
+  PortMedium,
+  PortSfp,
+  SfpDdmi,
+  SfpModule,
   PvcEntity,
   ProcessLayerArgument,
   ReadableField,
@@ -286,6 +291,9 @@ export type PublicTypes = [
   PppoeEntity,
   PptpEntity,
   PortEntity,
+  PortLink,
+  PortMedium,
+  PortSfp,
   PvcEntity,
   ProcessLayerArgument,
   ReadableField<unknown>,
@@ -293,6 +301,8 @@ export type PublicTypes = [
   RciQuery,
   Roles,
   RuntimeInput,
+  SfpDdmi,
+  SfpModule,
   SegmentEntity,
   SimCardState,
   SimMobile,
@@ -321,6 +331,12 @@ export type PublicTypes = [
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string>();
+expectTypeOf<PortEntity['link']>().toEqualTypeOf<PortLink>();
+expectTypeOf<PortEntity['medium']>().toEqualTypeOf<PortMedium>();
+expectTypeOf<PortEntity['sfp']>().toEqualTypeOf<PortSfp | null>();
+expectTypeOf<PortSfp['module']>().toEqualTypeOf<SfpModule | null>();
+expectTypeOf<SfpModule['ddmi']>().toEqualTypeOf<SfpDdmi | null>();
 expectTypeOf<InterfaceReadQuery['key']>().toEqualTypeOf<InterfaceReadQueryKey>();
 expectTypeOf<InterfaceReadQuery['group']>().toEqualTypeOf<InterfaceReadQueryGroup>();
 expectTypeOf<InterfaceReadQuery['path']>().toEqualTypeOf<
