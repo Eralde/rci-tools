@@ -3,6 +3,12 @@
 TypeScript model for network interfaces returned by the Keenetic / Netcraze REST Core Interface. It turns device
 responses into typed entity objects with fields, status, and capability objects.
 
+## Public API
+
+The package root exports the explicit list in `src/index.ts`. It includes documented names, names imported by known
+consumers, and types used by those public signatures. Helpers and implementation details stay internal. The runtime
+export list and type surface are checked by `src/public-api.test.ts` and `src/public-api.test-d.ts`.
+
 ## Entity model
 
 Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` live on

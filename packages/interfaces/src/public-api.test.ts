@@ -1,56 +1,115 @@
 import {describe, expect, it} from 'vitest';
-import {scenarioModel} from './__characterization__/harness';
 import * as api from './index';
-import type {AssertNever, EntityCore, KeyMismatches, With} from './index';
-import type {InterfaceEntityType} from './entity-model.types';
-import type {Ipv4} from './capabilities/ipv4';
 
-const CAPABILITY_EXPORTS = [
-  'has',
-  'InterfaceEntity',
+const PUBLIC_VALUES = [
+  'AUTH_TYPE',
+  'AccessPointEntity',
+  'AdjustMssField',
+  'ApnField',
+  'AuthField',
+  'BaseField',
+  'BooleanField',
+  'BridgeEntity',
+  'CELLULAR_STANDARD',
+  'CUSTOM_INTERFACE_TYPE',
   'Capability',
-  'Ipv4',
-  'Isp',
-  'Igmp',
-  'Ipv6',
-  'Roles',
-  'Deletable',
+  'CdcEthernetEntity',
+  'ChannelField',
+  'ClatEntity',
+  'CommonEntity',
+  'ConnectField',
   'Creatable',
-  'InterlayerDeletable',
+  'Deletable',
+  'DslEntity',
+  'DslIspProfileField',
   'DslLink',
-  'Mobile',
-  'SimMobile',
-  'Wifi',
+  'DsliteEntity',
+  'ENTITY_STATUS',
+  'EnumField',
+  'ExtendedMobile',
+  'GigabitEthernetEntity',
+  'Igmp',
   'Include',
-  'interlayerCreation',
+  'InterfaceEntity',
+  'InterlayerDeletable',
+  'IpGlobalField',
+  'IpRemoteField',
+  'IpoeEntity',
+  'IpoeField',
+  'Ipv4',
+  'Ipv4AddressField',
+  'Ipv6',
+  'Ipv6AddressField',
+  'Ipv6NameServerField',
+  'Ipv6PrefixField',
+  'IpvcDeletable',
+  'IpvcEntity',
+  'IpvcField',
+  'IpvcRolesField',
+  'IsegField',
+  'Isp',
+  'KNOWN_COMPONENT',
+  'KNOWN_FEATURE',
+  'L2tpEntity',
+  'MAC_ADDRESS_MODE',
+  'MOBILE_ACQ',
+  'MOBILE_PDP',
+  'MacAddressField',
+  'MaptEntity',
+  'Mobile',
+  'NDM_INTERFACE_TYPE',
+  'NDM_INTERLAYER_NAME',
+  'NDM_NETWORK_ROLE',
+  'ObjectListField',
+  'OpmodeField',
+  'PVC_SUFFIX',
+  'PortEntity',
+  'PppoeEntity',
+  'PptpEntity',
+  'PvcEntity',
+  'Roles',
+  'SIM_CARD_STATE',
+  'STATUS_TYPE',
+  'SegmentEntity',
+  'SimMobile',
+  'StandbyField',
+  'StatusProcessor',
+  'StringField',
+  'UsbLteEntity',
+  'UsbModemEntity',
+  'UsbQmiEntity',
+  'VLAN_SUFFIX',
+  'ViaField',
+  'VlanEntity',
+  'WIFI_BAND',
+  'WIFI_ENCRYPTION',
+  'Wifi',
+  'WifiMasterEntity',
+  'WifiStationEntity',
+  'WrappedStringField',
+  'XGigabitEthernetEntity',
+  'YotaEntity',
+  'component',
+  'createEntityModel',
+  'custom',
+  'feature',
+  'getIpoeRoleLabelData',
+  'getIpvcRoleLabelData',
+  'getIpvcTypeInfo',
+  'has',
+  'unavailable',
 ];
-
-const MIXIN_EXPORTS = [
-  'BaseTrait',
-  'IpTrait',
-  'RolesTrait',
-  'DelayedInitActions',
-  'CreateDeleteTrait',
-  'markAsDraft',
-  'isMarkedAsDraft',
-];
-
-export type PublicApiTypes = [With<typeof Ipv4>, AssertNever<KeyMismatches<InterfaceEntityType>>, EntityCore];
 
 describe('public API', () => {
-  it('exports the capability model', () => {
-    for (const name of CAPABILITY_EXPORTS) {
-      expect(name in api).toBe(true);
-    }
+  it('exports exactly the public runtime values', () => {
+    expect(Object.keys(api).sort()).toEqual(PUBLIC_VALUES);
+  });
 
-    expect(typeof scenarioModel('tunnel-ip46').discardEntity).toBe('function');
-    expect(typeof api.StandbyField).toBe('function');
+  it('keeps component requirement ids stable', () => {
     expect(api.KNOWN_COMPONENT.WPA_EAP).toBe('wpa-eap');
   });
 
-  it('drops the mixin model', () => {
-    for (const name of MIXIN_EXPORTS) {
-      expect(name in api).toBe(false);
-    }
+  it('keeps known feature ids stable', () => {
+    expect(api.KNOWN_FEATURE.WIFI_FT).toBe('wifi_ft');
   });
 });
