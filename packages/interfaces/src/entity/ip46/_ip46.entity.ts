@@ -10,8 +10,8 @@ export abstract class Ip46Entity extends InterfaceEntity {
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly lifecycle = this.use(new Creatable(this));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
   }
 
   public abstract getCurrentSource(): string;

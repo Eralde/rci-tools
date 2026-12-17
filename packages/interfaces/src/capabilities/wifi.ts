@@ -34,7 +34,7 @@ export class Wifi extends Capability<'wifi'> {
   public band(): WifiBand {
     const id = String(_.get(this.entity.dto, 'show.id', ''));
 
-    return id.startsWith(this.entity.NDM.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return id.startsWith(this.entity.ctx.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public encryption(enterpriseOptionsAvailable: boolean = false): WifiEncryption {
@@ -46,7 +46,7 @@ export class Wifi extends Capability<'wifi'> {
       encryptionProtocol: encryption,
       passkey,
       defaultKeyIdx: 1,
-      supportsWpa3: this.entity.NDM.hasFeature(KNOWN_FEATURE.WPA3),
+      supportsWpa3: this.entity.ctx.hasFeature(KNOWN_FEATURE.WPA3),
     });
 
     return makeConfigurationQueries(this.entity.name, encryptionConfiguration);

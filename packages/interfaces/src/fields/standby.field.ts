@@ -13,7 +13,7 @@ export interface StandbyConfiguration {
 
 export class StandbyField extends BaseField<StandbyConfiguration> {
   constructor(entity: EntityCore) {
-    super(entity, 'standby', {requires: [custom(() => entity.NDM.isInRouterMode())]});
+    super(entity, 'standby', {requires: [custom(() => entity.ctx.isInRouterMode())]});
   }
 
   public override readConfig(): StandbyConfiguration {

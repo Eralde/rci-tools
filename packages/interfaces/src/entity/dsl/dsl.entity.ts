@@ -33,7 +33,7 @@ class DslRoles extends Roles {
     return this.ipvc?.roles.readConfig() ?? [];
   }
   public override getChangeRoleQuery(_roles: NdmNetworkRole[]): RciQuery[] {
-    this.entity.NDM.logger.warning('DslEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
+    this.entity.ctx.logger.warning('DslEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
 
     return [];
   }
@@ -68,8 +68,8 @@ export class DslEntity extends InterfaceEntity {
   public readonly ispProfile = new DslIspProfileField(this);
   public readonly carrier = new StringField(this, 'vdsl.carrier');
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(DslProcessor);
 
     if (this.name.startsWith('UsbDsl')) { this.plugProcessor(UsbProcessor); }

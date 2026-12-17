@@ -27,8 +27,8 @@ export class UsbModemEntity extends InterfaceEntity {
     'tty.init',
   );
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
     this.plugProcessor(PppProcessor);

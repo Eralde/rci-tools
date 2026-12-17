@@ -38,7 +38,7 @@ class IpvcRoles extends Roles {
     return this.ipvc.roles.readConfig();
   }
   public override getChangeRoleQuery(_roles: NdmNetworkRole[]): RciQuery[] {
-    this.entity.NDM.logger.warning('IpvcEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
+    this.entity.ctx.logger.warning('IpvcEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
 
     return [];
   }
@@ -67,11 +67,11 @@ export class IpvcEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
-  public readonly parentDslId = this.NDM.getParentDslInterface();
+  public readonly parentDslId = this.ctx.getParentDslInterface();
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
   }
 
   public override getTypeInfo(): EntityTypeInfo {

@@ -33,7 +33,7 @@ export class MobileProcessor implements LayerProcessor {
   ];
 
   // eslint-disable-next-line max-lines-per-function
-  public processLayer({layerStatus, layerDetails, entityStatus, NDM}: ProcessLayerArgument): EntityStatusInfo | null {
+  public processLayer({layerStatus, layerDetails, entityStatus, ctx}: ProcessLayerArgument): EntityStatusInfo | null {
     if (!['connecting', 'pending'].includes(layerStatus)) {
       return null;
     }
@@ -98,7 +98,7 @@ export class MobileProcessor implements LayerProcessor {
           },
         };
       } else {
-        NDM.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
+        ctx.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
 
         return {kind: layerStatus, status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
       }
@@ -124,7 +124,7 @@ export class MobileProcessor implements LayerProcessor {
       return null;
     }
 
-    NDM.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
+    ctx.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
 
     return {kind: layerStatus, status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
   }

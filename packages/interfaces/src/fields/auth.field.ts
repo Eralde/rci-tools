@@ -65,7 +65,7 @@ export class AuthField extends BaseField<AuthModel> {
 
   public override getValueChangingQuery(model: AuthModel): RciQuery[] {
     if (!model.identity || !model.password) {
-      this.entity.NDM.logger.info(
+      this.entity.ctx.logger.info(
         `"${this.writePath}" block with empty ${IDENTITY} or ${PASSWORD} is meaningless; cleanup`,
       );
 
@@ -73,7 +73,7 @@ export class AuthField extends BaseField<AuthModel> {
     }
 
     if (!model.type) {
-      this.entity.NDM.logger.info('No authentication type specified; cleanup');
+      this.entity.ctx.logger.info('No authentication type specified; cleanup');
 
       return makeConfigurationQueries(this.entity.name, this.writePath, this.getClearQueryData());
     }

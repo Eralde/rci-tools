@@ -18,8 +18,8 @@ export abstract class MobileCommonEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly mobile = this.use(new Mobile(this));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
   }

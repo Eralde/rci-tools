@@ -25,7 +25,7 @@ import type {Roles} from '../capabilities/roles';
 
 export abstract class InterfaceEntity implements EntityCore {
   public readonly dto: EntityDto;
-  public readonly NDM: ModelContext;
+  public readonly ctx: ModelContext;
   public readonly name: string;
   public readonly type: EntityCore['type'];
   public readonly rename: string;
@@ -55,9 +55,9 @@ export abstract class InterfaceEntity implements EntityCore {
     return this.#statusProcessor;
   }
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
+  constructor(dto: EntityDto, ctx: ModelContext) {
     this.dto = dto;
-    this.NDM = NDM;
+    this.ctx = ctx;
     this.name = _.get(dto, 'show.id', '');
     this.type = _.get(dto, 'show.type', '') as EntityCore['type'];
     this.rename = _.get(dto, 'sc.rename', '');
@@ -174,7 +174,7 @@ export abstract class InterfaceEntity implements EntityCore {
         `"${this.name}" status will be returned as-is`,
       ].join(';');
 
-      this.NDM.logger.warning(logMsg);
+      this.ctx.logger.warning(logMsg);
     }
 
     const statusInfo = this.statusProcessor.getStatus();

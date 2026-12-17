@@ -73,8 +73,8 @@ export class PortEntity extends InterfaceEntity {
   protected readonly label: string = _.get(this.dto, 'show.label', '');
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(EthernetProcessor);
   }
 

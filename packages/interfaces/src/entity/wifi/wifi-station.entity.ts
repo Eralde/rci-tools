@@ -29,13 +29,13 @@ export class WifiStationEntity extends InterfaceEntity {
   public readonly bssid = new StringField(this, 'mac.bssid');
   public readonly backhaul = new BooleanField(this, 'backhaul');
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(WifiProcessor);
   }
 
   public getBand(): WifiBand {
-    return this.name.startsWith(this.NDM.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return this.name.startsWith(this.ctx.MASTER) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public getCurrentSsid(): string {

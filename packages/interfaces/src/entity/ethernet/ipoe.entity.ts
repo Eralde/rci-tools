@@ -37,14 +37,14 @@ export class IpoeEntity extends InterfaceEntity {
   );
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpoeEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(EthernetProcessor);
   }
 
   public override getLabelData(): EntityLabelData {
     const description = this.description.readConfig();
-    const labelData = this.rename === this.NDM.WAN && description === this.NDM.WAN_DESCRIPTION
+    const labelData = this.rename === this.ctx.WAN && description === this.ctx.WAN_DESCRIPTION
       ? {labelL10n: 'interface-translation.ISP'}
       : {label: description || this.name};
     const vlan = this.ipoeConfiguration?.['inet-vlan'];

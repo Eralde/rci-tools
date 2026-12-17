@@ -17,7 +17,7 @@ export class ConfLayerProcessor implements LayerProcessor {
     'standby',
   ];
 
-  public processLayer({layerStatus, layerDetails, NDM}: ProcessLayerArgument): EntityStatusInfo | null {
+  public processLayer({layerStatus, layerDetails, ctx}: ProcessLayerArgument): EntityStatusInfo | null {
     if (layerStatus === 'disabled') {
       return {
         kind: 'disabled',
@@ -62,7 +62,7 @@ export class ConfLayerProcessor implements LayerProcessor {
           };
 
         default:
-          NDM.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
+          ctx.logger.warning(`Unknown reason for the "${layerStatus}" [${this.layer}] layer state!`, layerDetails);
 
           return {
             kind: 'disabled',

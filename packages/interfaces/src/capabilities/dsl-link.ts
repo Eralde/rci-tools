@@ -19,7 +19,7 @@ export class DslLink extends Capability<'dsl'> {
   }
 
   public getParentDslEntity(): DslEntity {
-    const id = this.entity.NDM.getParentDslInterface();
+    const id = this.entity.ctx.getParentDslInterface();
 
     return this.entity.deviceEntities.find((item) => item.name === id) as DslEntity;
   }
@@ -28,7 +28,7 @@ export class DslLink extends Capability<'dsl'> {
     const inetIpvc = this.entity.dto.allIpvc.find((item) => _.get(item, 'role') === String(NDM_NETWORK_ROLE.INET));
 
     if (!inetIpvc) {
-      this.entity.NDM.logger.warning('DslLink.getInetIpvc: "inet" ipvc not found!', this.entity.dto.allIpvc);
+      this.entity.ctx.logger.warning('DslLink.getInetIpvc: "inet" ipvc not found!', this.entity.dto.allIpvc);
 
       return null;
     }
@@ -38,7 +38,7 @@ export class DslLink extends Capability<'dsl'> {
 
   public makeIpvcQueries(ipvcModel: IpvcModel): RciQuery[] {
     if (!this.deps.ipvc) {
-      this.entity.NDM.logger.warning(`DslLink.makeIpvcQueries: the "${this.entity.name}" entity's ipvc is null`);
+      this.entity.ctx.logger.warning(`DslLink.makeIpvcQueries: the "${this.entity.name}" entity's ipvc is null`);
 
       return [];
     }

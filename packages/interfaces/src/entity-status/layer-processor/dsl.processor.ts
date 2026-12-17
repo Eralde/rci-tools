@@ -12,7 +12,7 @@ export class DslProcessor implements LayerProcessor {
   public readonly layer = 'link';
   public readonly processedDetails = ['dsl'];
 
-  public processLayer({layerStatus, layerDetails, entityStatus, NDM}: ProcessLayerArgument): EntityStatusInfo | null {
+  public processLayer({layerStatus, layerDetails, entityStatus, ctx}: ProcessLayerArgument): EntityStatusInfo | null {
     const {dsl} = layerDetails;
 
     if (dsl?.status === 'disabled') {
@@ -49,7 +49,7 @@ export class DslProcessor implements LayerProcessor {
           };
 
         default:
-          NDM.logger.warning('DslProcessor: unhandled state', {dsl});
+          ctx.logger.warning('DslProcessor: unhandled state', {dsl});
 
           return {
             kind: layerStatus,

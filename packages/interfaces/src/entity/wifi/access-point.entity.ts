@@ -23,8 +23,8 @@ export class AccessPointEntity extends InterfaceEntity {
   public readonly rrm = new BooleanField(this, 'rrm');
   public readonly mlo = new BooleanField(this, 'mlo.enable', {requires: [feature(KNOWN_FEATURE.WIFI7)]});
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(WifiProcessor);
   }
 

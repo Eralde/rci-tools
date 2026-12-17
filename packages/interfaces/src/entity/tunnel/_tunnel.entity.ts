@@ -29,8 +29,8 @@ export abstract class TunnelEntity extends InterfaceEntity {
   public readonly remote = new IpRemoteField(this);
   public readonly via = new ViaField(this);
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(PppProcessor);
   }
 

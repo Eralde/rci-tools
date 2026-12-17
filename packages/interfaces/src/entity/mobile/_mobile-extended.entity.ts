@@ -26,8 +26,8 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
   public readonly plmn = new WrappedStringField(this, 'mobile.operator', 'plmn');
   public readonly mobilePdp = new EnumField<MobilePdp>(this, MOBILE_PDP.IPV4, 'mobile.pdp');
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
   }
@@ -37,7 +37,7 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
   }
 
   public override getLabelData(): EntityLabelData {
-    if (this.isInternalModem() && this.description.readConfig() === this.NDM.INTERNAL_LTE_DESCRIPTION) {
+    if (this.isInternalModem() && this.description.readConfig() === this.ctx.INTERNAL_LTE_DESCRIPTION) {
       return {labelL10n: 'interface-translation.LTE-ISP'};
     }
 

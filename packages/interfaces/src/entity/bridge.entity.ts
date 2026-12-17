@@ -35,8 +35,8 @@ export class BridgeEntity extends InterfaceEntity {
   public readonly include = this.use(new Include(this));
   public readonly mac = new MacAddressField(this);
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
   }
 
   public getRelatedIpvcItems(): NdmRciIpvcListItem[] {
@@ -64,11 +64,11 @@ export class BridgeEntity extends InterfaceEntity {
       return getIpoeRoleLabelData(this);
     }
 
-    const parentDslId = this.NDM.getParentDslInterface();
+    const parentDslId = this.ctx.getParentDslInterface();
     const parentDslEntity = this.deviceEntities.find((entity) => entity.name === parentDslId);
 
     if (!(parentDslEntity instanceof DslEntity)) {
-      this.NDM.logger.error(
+      this.ctx.logger.error(
         `BridgeEntity.getLabelData: failed to get "parent" DSL interface for a DSL-related bridge [${this.name}]`,
         `Related ipvcs: ${relatedIpvcItems.map((item) => item.id).join(', ')}`,
       );

@@ -97,7 +97,7 @@ export class StatusProcessor {
           layerStatus: statusPerLayer[layer],
           layerDetails: detailsPerLayer[layer] ?? {},
           entityStatus: this.entity.dto.show,
-          NDM: this.entity.NDM,
+          ctx: this.entity.ctx,
         });
 
         if (status) {
@@ -106,7 +106,7 @@ export class StatusProcessor {
       }
     }
 
-    this.entity.NDM.logger.warning(`Unable to determine "${this.entity.name}" status!`, {statusPerLayer, details});
+    this.entity.ctx.logger.warning(`Unable to determine "${this.entity.name}" status!`, {statusPerLayer, details});
 
     return {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
   }

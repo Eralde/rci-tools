@@ -54,7 +54,7 @@ export class OpmodeField extends BaseField<OpmodeModel> {
       if (isAdslSelected(model.mode)) {
         apiData[ANNEX] = model.annex;
       } else {
-        this.entity.NDM.logger.info(
+        this.entity.ctx.logger.info(
           `annex can only be configured for ADSL, '${model.mode}' mode passed; annex value will be ignored`,
         );
       }

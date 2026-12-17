@@ -193,7 +193,7 @@ export interface ProcessLayerArgument {
   layerStatus: NdmLayerStatus;
   layerDetails: InterfaceStatusDetails;
   entityStatus: GenericObject;
-  NDM: ModelContext;
+  ctx: ModelContext;
 }
 
 export interface LayerProcessor {

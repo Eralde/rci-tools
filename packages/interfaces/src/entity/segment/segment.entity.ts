@@ -48,13 +48,13 @@ export class SegmentEntity extends InterfaceEntity {
   });
   public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.NDM_INTERLAYER));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(EthernetProcessor);
   }
 
   public isHomeSegment(): boolean {
-    return this.name === this.NDM.HOME_SEGMENT_ID || this.rename === this.NDM.HOME_SEGMENT_ID;
+    return this.name === this.ctx.HOME_SEGMENT_ID || this.rename === this.ctx.HOME_SEGMENT_ID;
   }
 
   public getAccessPoints(): AccessPointEntity[] {
@@ -64,11 +64,11 @@ export class SegmentEntity extends InterfaceEntity {
   public override getLabelData(): EntityLabelData {
     const description = this.description.readConfig();
 
-    if (this.name === this.NDM.HOME_SEGMENT_ID && description === this.NDM.LAN_DESCRIPTION) {
+    if (this.name === this.ctx.HOME_SEGMENT_ID && description === this.ctx.LAN_DESCRIPTION) {
       return {labelL10n: 'interface-translation.Home'};
     }
 
-    if (this.rename === this.NDM.GUEST && description === this.NDM.GUEST_DESCRIPTION) {
+    if (this.rename === this.ctx.GUEST && description === this.ctx.GUEST_DESCRIPTION) {
       return {labelL10n: 'interface-translation.Guest'};
     }
 

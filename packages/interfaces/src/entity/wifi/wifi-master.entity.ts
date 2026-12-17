@@ -13,13 +13,13 @@ export class WifiMasterEntity extends InterfaceEntity {
   public readonly channelWidth = new StringField(this, 'channel.width');
   public readonly channel = new ChannelField(this);
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
     this.plugProcessor(WifiProcessor);
   }
 
   public band(): WifiBand {
-    return this.name === this.NDM.MASTER ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return this.name === this.ctx.MASTER ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
   }
 
   public getRemainingDfsCheckDuration(): number {

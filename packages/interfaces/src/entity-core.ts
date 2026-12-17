@@ -6,7 +6,7 @@ export interface EntityCore {
   readonly dto: EntityDto;
   readonly name: string;
   readonly type: NdmInterfaceType;
-  readonly NDM: ModelContext;
+  readonly ctx: ModelContext;
   readonly collection: readonly InterfaceEntityType[];
   readonly isDraft: boolean;
   readonly deviceEntities: readonly InterfaceEntityType[];

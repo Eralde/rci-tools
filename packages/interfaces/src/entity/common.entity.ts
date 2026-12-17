@@ -15,8 +15,8 @@ export class CommonEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly lifecycle = this.use(new Deletable(this));
 
-  constructor(dto: EntityDto, NDM: ModelContext) {
-    super(dto, NDM);
+  constructor(dto: EntityDto, ctx: ModelContext) {
+    super(dto, ctx);
   }
 }
 

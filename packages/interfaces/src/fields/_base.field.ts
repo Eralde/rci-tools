@@ -45,7 +45,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
   }
 
   public isAvailable(): boolean {
-    return this.options.requires?.every((requirement) => requirement.isFulfilled(this.entity.NDM, this)) ?? true;
+    return this.options.requires?.every((requirement) => requirement.isFulfilled(this.entity.ctx, this)) ?? true;
   }
 
   protected makeQueries(model: Partial<ValueType>): RciQuery[] {
