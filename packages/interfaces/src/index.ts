@@ -7,6 +7,13 @@ export type {
   InterfaceReadQueryKey,
   InterfaceReadResults,
 } from './read-recipe';
+// Pure helpers for live interface data.
+export {ethernetCapabilitiesQuery, parseEthernetCapabilities} from './live/ethernet-capabilities';
+export type {EthernetCapabilities} from './live/ethernet-capabilities';
+export {interfaceRrdQuery} from './live/interface-rrd';
+export type {InterfaceRrdAttribute} from './live/interface-rrd';
+export {interfaceStatQuery, parseInterfaceStat} from './live/interface-stat';
+export type {InterfaceStat} from './live/interface-stat';
 export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
 export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
 export {InterfaceCollection} from './collection';

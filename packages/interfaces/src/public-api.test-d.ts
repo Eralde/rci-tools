@@ -42,6 +42,7 @@ import type {
   EntityStatusKind,
   EntityTypeInfo,
   EntityTypePart,
+  EthernetCapabilities,
   EnumField,
   ExtendedMobile,
   FieldOptions,
@@ -63,6 +64,8 @@ import type {
   InterfaceReadQueryGroup,
   InterfaceReadQueryKey,
   InterfaceReadResults,
+  InterfaceRrdAttribute,
+  InterfaceStat,
   InterfaceStatusDetails,
   InterlayerCreation,
   InterlayerDeletable,
@@ -211,6 +214,7 @@ export type PublicTypes = [
   EntityStatusKind,
   EntityTypeInfo,
   EntityTypePart,
+  EthernetCapabilities,
   EnumField<unknown>,
   ExtendedMobile,
   FieldOptions<unknown>,
@@ -232,6 +236,8 @@ export type PublicTypes = [
   InterfaceReadQueryGroup,
   InterfaceReadQueryKey,
   InterfaceReadResults,
+  InterfaceRrdAttribute,
+  InterfaceStat,
   InterfaceStatusDetails,
   InterlayerCreation<unknown>,
   InterlayerDeletable,
@@ -344,6 +350,23 @@ expectTypeOf<InterfaceReadQuery['path']>().toEqualTypeOf<
 >();
 expectTypeOf<InterfaceReadResults>().toEqualTypeOf<
   Readonly<Partial<Record<InterfaceReadQueryKey, Record<string, unknown>>>>
+>();
+expectTypeOf<ReturnType<typeof import('./index').interfaceStatQuery>>().toEqualTypeOf<
+  RciQuery<'show.interface.stat'>
+>();
+expectTypeOf<Parameters<typeof import('./index').parseInterfaceStat>>().toEqualTypeOf<[unknown, string]>();
+expectTypeOf<ReturnType<typeof import('./index').parseInterfaceStat>>().toEqualTypeOf<InterfaceStat | null>();
+expectTypeOf<ReturnType<typeof import('./index').ethernetCapabilitiesQuery>>().toEqualTypeOf<
+  RciQuery<'show.interface.ethernet.capabilities'>
+>();
+expectTypeOf<ReturnType<typeof import('./index').parseEthernetCapabilities>>().toEqualTypeOf<
+  EthernetCapabilities | null
+>();
+expectTypeOf<Parameters<typeof import('./index').interfaceRrdQuery>>().toEqualTypeOf<
+  [name: string, attribute: InterfaceRrdAttribute, detail?: number]
+>();
+expectTypeOf<ReturnType<typeof import('./index').interfaceRrdQuery>>().toEqualTypeOf<
+  RciQuery<'show.interface.rrd'>
 >();
 expectTypeOf<Parameters<typeof import('./index').readQueries>>().toEqualTypeOf<[RuntimeInput]>();
 expectTypeOf<ReturnType<typeof import('./index').readQueries>>().toEqualTypeOf<InterfaceReadQuery[]>();

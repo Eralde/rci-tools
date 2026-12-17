@@ -44,6 +44,22 @@ transceiver state is unknown. `sfp` describes combo status and an inserted modul
 and dBm readings, with `null` for missing or unparseable readings. `InterfaceEntity.getCurrentMac()` returns live
 `show.mac` or an empty string when absent.
 
+## Live data
+
+Live-data helpers are pure: query builders return core-compatible `RciQuery` values. Parsers accept `unknown` replies
+without throwing on malformed input. `interfaceStatQuery(name)` builds `show.interface.stat`.
+`parseInterfaceStat(reply, name)` accepts flat replies, a `{stat: ...}` wrapper, or a reply keyed by interface name.
+Counter fields are numbers or `null` when missing or unparseable; the parser returns `null` when no counter fields are
+present.
+
+`ethernetCapabilitiesQuery(name)` builds `show.interface.ethernet.capabilities`. `parseEthernetCapabilities(reply)`
+returns `{maxSpeedMbps}` for the largest positive speed in `mdi.phy[]`, or `null` when no usable speed is present. It
+does not calculate link rates or health.
+
+`interfaceRrdQuery(name, attribute, detail = 0)` builds one `show.interface.rrd` query. `attribute` is `txspeed` or
+`rxspeed`; `detail` is numeric because the RCI query takes a number and the current consumer uses `0`. This package
+does not parse RRD ticks.
+
 ## Reading from a device
 
 `readQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and
@@ -127,11 +143,11 @@ The entity's `lifecycle` capability is absent when that entity cannot be created
 
 ## Interface collection
 
-`model.fromResponses()` returns an `InterfaceCollection`. It preserves response order and provides `get(name)`, `entities`,
-`deviceEntities`, `size`, and iteration. `get()` returns a device entity or `null`; drafts are visible in `entities` and
-iteration, but not through `get()` or `deviceEntities`. Every entity built from responses points to the same collection
-through `entity.collection`. The collection holds the `ctx`, `ipoe`, and `ipvc` data shared by those entities, so that
-data does not get copied into each entity's DTO.
+`model.fromResponses()` returns an `InterfaceCollection`. It preserves response order and provides `get(name)`,
+`entities`, `deviceEntities`, `size`, and iteration. `get()` returns a device entity or `null`; drafts are visible in
+`entities` and iteration, but not through `get()` or `deviceEntities`. Every entity built from responses points to the
+same collection through `entity.collection`. The collection holds the `ctx`, `ipoe`, and `ipvc` data shared by those
+entities, so that data does not get copied into each entity's DTO.
 
 ## Drafts
 
