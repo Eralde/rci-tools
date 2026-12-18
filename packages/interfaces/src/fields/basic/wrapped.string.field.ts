@@ -58,10 +58,14 @@ export class WrappedStringField extends BaseField<string> {
     public readonly wrapperPropertyName: string,
     options: FieldOptions<string> = {},
   ) {
-    super(entity, writePath, {
-      ...options,
-      readPath: options.readPath ?? `sc.${writePath}.${wrapperPropertyName}`,
-    });
+    super(
+      entity,
+      writePath,
+      {
+        ...options,
+        readPath: options.readPath ?? `sc.${writePath}.${wrapperPropertyName}`,
+      },
+    );
   }
 
   public getDefaultValue(): string {

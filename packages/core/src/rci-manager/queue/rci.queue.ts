@@ -69,12 +69,20 @@ export class RciQueue<ResponseType extends BaseHttpResponse, QueryPath extends s
     private httpTransport: HttpTransport<ResponseType>,
     private initOptions: Partial<RciQueueOptions<ResponseType, QueryPath>> = {},
   ) {
-    const batchTimeout = resolveDuration('batchTimeout', this.initOptions.batchTimeout, {
-      fallback: RCI_QUEUE_DEFAULT_BATCH_TIMEOUT,
-    });
-    this.requestTimeout = resolveDuration('requestTimeout', this.initOptions.requestTimeout, {
-      fallback: RCI_QUERY_TIMEOUT,
-    });
+    const batchTimeout = resolveDuration(
+      'batchTimeout',
+      this.initOptions.batchTimeout,
+      {
+        fallback: RCI_QUEUE_DEFAULT_BATCH_TIMEOUT,
+      },
+    );
+    this.requestTimeout = resolveDuration(
+      'requestTimeout',
+      this.initOptions.requestTimeout,
+      {
+        fallback: RCI_QUERY_TIMEOUT,
+      },
+    );
 
     this.blockerQueue = this.initOptions.blockerQueue ?? null;
     this.queueName = this.initOptions.queueName ?? 'unknown';

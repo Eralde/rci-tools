@@ -18,9 +18,12 @@ export class Isp extends Capability<'isp'> {
 
     this.entity = entity;
     this.deps = deps;
-    this.global = new IpGlobalField(entity, {
-      requires: [custom(() => _.has(entity.dto, 'show.global'))],
-    });
+    this.global = new IpGlobalField(
+      entity,
+      {
+        requires: [custom(() => _.has(entity.dto, 'show.global'))],
+      },
+    );
     this.standby = new StandbyField(entity);
   }
 

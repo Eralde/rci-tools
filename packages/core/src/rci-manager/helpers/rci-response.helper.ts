@@ -32,9 +32,12 @@ export class RciResponseHelper {
   public static getErrors(response: GenericObject, errorsToOmit: string[] = []): Record<string, RciError> {
     const ndmErrors: Record<string, RciError> = {};
 
-    RciResponseHelper.processNdmResponseErrors(response, (path: string, err: RciError) => {
-      ndmErrors[path] = err;
-    });
+    RciResponseHelper.processNdmResponseErrors(
+      response,
+      (path: string, err: RciError) => {
+        ndmErrors[path] = err;
+      },
+    );
 
     return pickBy<RciError>(ndmErrors, (error) => !errorsToOmit.includes(error.code)) as Record<string, RciError>;
   }
@@ -95,9 +98,12 @@ export class RciResponseHelper {
 
       onErrorFn(path, {error, message, code});
     } else if (isObject(response) || isArray(response)) {
-      forEach(response, (value, key) => {
-        RciResponseHelper.processNdmResponseErrors(value as GenericObject, onErrorFn, [...propertyPath, key]);
-      });
+      forEach(
+        response,
+        (value, key) => {
+          RciResponseHelper.processNdmResponseErrors(value as GenericObject, onErrorFn, [...propertyPath, key]);
+        },
+      );
     }
   }
 }

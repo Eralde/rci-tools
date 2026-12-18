@@ -36,9 +36,13 @@ export class Ipv4 extends Capability<'ip'> {
     this.address = new Ipv4AddressField(entity);
     this.gateway = new StringField(entity, IP_GATEWAY);
     this.acceptRemoteDns = new BooleanField(entity, IP_NAME_SERVERS, {defaultValue: true});
-    this.mtu = new StringField(entity, 'ip.mtu', {
-      requires: options.unavailable?.includes('mtu') ? [unavailable()] : [],
-    });
+    this.mtu = new StringField(
+      entity,
+      'ip.mtu',
+      {
+        requires: options.unavailable?.includes('mtu') ? [unavailable()] : [],
+      },
+    );
     this.dns = new ObjectListField(
       entity,
       DnsServerHelper.addressStrToNameServerObj,

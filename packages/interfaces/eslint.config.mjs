@@ -6,6 +6,7 @@ import {defineConfig} from 'eslint/config';
 import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
 import blankLineCallAssignment from './eslint-rules/blank-line-call-assignment.mjs';
+import callArgumentLayout from './eslint-rules/call-argument-layout.mjs';
 
 /** @typedef {import('eslint').Linter.RulesRecord} RulesRecord */
 
@@ -150,12 +151,16 @@ export default defineConfig(
     plugins: {
       jsdoc,
       '@stylistic': stylistic,
-      local: {rules: {'blank-line-call-assignment': blankLineCallAssignment}},
+      local: {rules: {
+        'blank-line-call-assignment': blankLineCallAssignment,
+        'call-argument-layout': callArgumentLayout,
+      }},
     },
     rules: {
       ...JS_RULES,
       ...TS_RULES,
       'local/blank-line-call-assignment': ERROR,
+      'local/call-argument-layout': ERROR,
     },
   },
   {

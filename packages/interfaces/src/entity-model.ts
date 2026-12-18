@@ -107,14 +107,17 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
     const interlayers = toInterlayerLists(responses);
     const dtos = toDtoList(responses);
 
-    return new InterfaceCollection({ctx: context, ...interlayers}, (collection) => {
-      const entities = dtos.map((dto) => resolveEntity(dto, collection));
-      const selectedEntities = trait ? entities.filter((entity) => entity.hasTrait(trait)) : entities;
+    return new InterfaceCollection(
+      {ctx: context, ...interlayers},
+      (collection) => {
+        const entities = dtos.map((dto) => resolveEntity(dto, collection));
+        const selectedEntities = trait ? entities.filter((entity) => entity.hasTrait(trait)) : entities;
 
-      selectedEntities.forEach((entity) => entity.attach(collection));
+        selectedEntities.forEach((entity) => entity.attach(collection));
 
-      return selectedEntities;
-    });
+        return selectedEntities;
+      },
+    );
   };
 
   return {context, toDtoList, fromResponses};

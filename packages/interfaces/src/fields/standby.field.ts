@@ -34,9 +34,13 @@ export class StandbyField extends BaseField<StandbyConfiguration> {
   }
 
   public override getValueChangingQuery(model: Partial<StandbyConfiguration>): RciQuery[] {
-    return makeConfigurationQueries(this.entity.name, 'standby', {
-      enable: model.isEnabled ?? false,
-      timeout: model.timeout ? {seconds: model.timeout} : NO_COMMAND,
-    });
+    return makeConfigurationQueries(
+      this.entity.name,
+      'standby',
+      {
+        enable: model.isEnabled ?? false,
+        timeout: model.timeout ? {seconds: model.timeout} : NO_COMMAND,
+      },
+    );
   }
 }

@@ -12,10 +12,13 @@ export const sendQueryArray = (
     .pipe(
       map(response => {
         if (!Array.isArray(response.data)) {
-          throw new RciHttpError('Malformed RCI response: expected an array', {
-            status: response.status,
-            response,
-          });
+          throw new RciHttpError(
+            'Malformed RCI response: expected an array',
+            {
+              status: response.status,
+              response,
+            },
+          );
         }
 
         return response.data as GenericObject[];

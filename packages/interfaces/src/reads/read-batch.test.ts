@@ -17,11 +17,14 @@ const nullableRead: InterfaceRead<InterfaceTarget, string, 'show.test'> = {
 };
 
 it('builds queries and results in target order, merging duplicate names with the first target', () => {
-  const batch = readBatch(taggedRead, [
-    {name: 'alpha', label: 'first alpha'},
-    {name: 'beta', label: 'beta'},
-    {name: 'alpha', label: 'later alpha'},
-  ]);
+  const batch = readBatch(
+    taggedRead,
+    [
+      {name: 'alpha', label: 'first alpha'},
+      {name: 'beta', label: 'beta'},
+      {name: 'alpha', label: 'later alpha'},
+    ],
+  );
 
   expect(batch.queries).toEqual([
     {path: 'show.test', data: {name: 'alpha'}},
@@ -38,11 +41,14 @@ it('builds queries and results in target order, merging duplicate names with the
 });
 
 it('reports no-reply, device-error, and unrecognized replies without hiding targets', () => {
-  const batch = readBatch(nullableRead, [
-    {name: 'short'},
-    {name: 'device-error'},
-    {name: 'unrecognized'},
-  ]);
+  const batch = readBatch(
+    nullableRead,
+    [
+      {name: 'short'},
+      {name: 'device-error'},
+      {name: 'unrecognized'},
+    ],
+  );
   const deviceError = {status: [{status: 'error', message: 'No such interface'}]};
   const unrecognized = {status: 'error'};
 

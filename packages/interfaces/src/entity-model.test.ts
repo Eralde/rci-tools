@@ -89,9 +89,12 @@ const expectPublicGettersNotToThrow = (entity: object, scenarioName: string): vo
   while (prototype && prototype !== Object.prototype) {
     for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(prototype))) {
       if (descriptor.get) {
-        expect(() => {
-          Reflect.get(entity, name);
-        }, `${scenarioName}: ${name}`).not.toThrow();
+        expect(
+          () => {
+            Reflect.get(entity, name);
+          },
+          `${scenarioName}: ${name}`,
+        ).not.toThrow();
       }
     }
 

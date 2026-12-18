@@ -237,12 +237,15 @@ export const runVlanDemo = async (rciService: RciService): Promise<void> => {
       throw new Error(`VLAN interface ${name} was not found after creation`);
     }
 
-    console.log('Read back VLAN settings:', {
-      name: saved.name,
-      isDraft: saved.isDraft,
-      description: saved.description.readConfig(),
-      'ip.mtu': saved.ip.mtu.readConfig(),
-    });
+    console.log(
+      'Read back VLAN settings:',
+      {
+        name: saved.name,
+        isDraft: saved.isDraft,
+        description: saved.description.readConfig(),
+        'ip.mtu': saved.ip.mtu.readConfig(),
+      },
+    );
   } catch (error) {
     runFailed = true;
     throw error;

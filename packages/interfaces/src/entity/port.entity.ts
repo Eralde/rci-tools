@@ -169,11 +169,14 @@ class PortRoles extends Roles {
   }
 
   private getIpoeOwner(): IpoeListItem | null {
-    return _.find(interlayerLists(this.entity).ipoe, (ipoe) => {
-      return ipoe['inet-port'] === this.label
-        || ipoe['iptv-port'].includes(this.label)
-        || ipoe['voip-port'].includes(this.label);
-    }) ?? null;
+    return _.find(
+      interlayerLists(this.entity).ipoe,
+      (ipoe) => {
+        return ipoe['inet-port'] === this.label
+          || ipoe['iptv-port'].includes(this.label)
+          || ipoe['voip-port'].includes(this.label);
+      },
+    ) ?? null;
   }
 }
 

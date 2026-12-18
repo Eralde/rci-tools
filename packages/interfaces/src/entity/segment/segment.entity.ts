@@ -38,15 +38,27 @@ export class SegmentEntity extends InterfaceEntity {
   public readonly mac = new MacAddressField(this);
   public readonly iseg = new IsegField(this);
   public readonly iappKey = new StringField(this, 'iapp.key', {requires: [feature(KNOWN_FEATURE.WIFI_FT)]});
-  public readonly radiusServerAddress = new StringField(this, WPA_EAP_SERVER_ADDRESS_PATH, {
-    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
-  });
-  public readonly radiusServerPort = new StringField(this, WPA_EAP_SERVER_PORT_PATH, {
-    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
-  });
-  public readonly radiusSecret = new StringField(this, WPA_EAP_SERVER_SECRET_PATH, {
-    requires: [component(KNOWN_COMPONENT.WPA_EAP)],
-  });
+  public readonly radiusServerAddress = new StringField(
+    this,
+    WPA_EAP_SERVER_ADDRESS_PATH,
+    {
+      requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+    },
+  );
+  public readonly radiusServerPort = new StringField(
+    this,
+    WPA_EAP_SERVER_PORT_PATH,
+    {
+      requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+    },
+  );
+  public readonly radiusSecret = new StringField(
+    this,
+    WPA_EAP_SERVER_SECRET_PATH,
+    {
+      requires: [component(KNOWN_COMPONENT.WPA_EAP)],
+    },
+  );
   public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {

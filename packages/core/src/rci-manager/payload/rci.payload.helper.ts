@@ -61,12 +61,15 @@ export class RciPayloadHelper {
       sortedByKey.map(({key}, index) => [key, index]),
     );
 
-    const queryMap: QueryMap = mapValues(partialQueryMap, (item: Omit<QueryMapItem, 'keyIndex'>) => {
-      return {
-        ...item,
-        keyIndex: keyIndexes[item.key]!,
-      };
-    });
+    const queryMap: QueryMap = mapValues(
+      partialQueryMap,
+      (item: Omit<QueryMapItem, 'keyIndex'>) => {
+        return {
+          ...item,
+          keyIndex: keyIndexes[item.key]!,
+        };
+      },
+    );
 
     return {
       queryArray,
