@@ -1,6 +1,6 @@
 import * as _ from 'lodash-es';
 import type {EntityCore} from '../../entity-core';
-import {type NdmNetworkRole} from '../../rci';
+import {type NetworkRole} from '../../rci';
 
 export class IpvcRolesField {
   constructor(
@@ -8,12 +8,12 @@ export class IpvcRolesField {
   ) {
   }
 
-  public readConfig(): NdmNetworkRole[] {
+  public readConfig(): NetworkRole[] {
     return _
       .chain(this.entity)
       .get('dto.sc.ipvc.role', '')
       .split(',')
-      .map((item) => item as NdmNetworkRole)
+      .map((item) => item as NetworkRole)
       .filter()
       .value();
   }
@@ -22,7 +22,7 @@ export class IpvcRolesField {
     return this.readConfig().length > 0;
   }
 
-  public hasRole(ndmRole: NdmNetworkRole): boolean {
-    return this.readConfig().includes(ndmRole);
+  public hasRole(role: NetworkRole): boolean {
+    return this.readConfig().includes(role);
   }
 }

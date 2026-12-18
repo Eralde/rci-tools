@@ -16,7 +16,7 @@ import {
   type GenericObject,
   type InterfaceLayerSummary,
   type InterfaceStatusDetails,
-  type NdmLayerName,
+  type LayerName,
 } from '../rci';
 
 export class StatusProcessor {
@@ -52,7 +52,7 @@ export class StatusProcessor {
       return {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
     }
 
-    const existingLayers = _.keys(statusPerLayer) as NdmLayerName[];
+    const existingLayers = _.keys(statusPerLayer) as LayerName[];
     const connectedStatusOrNull = this.checkIfConnected(interfaceStatus, existingLayers);
 
     if (connectedStatusOrNull !== null && connectedStatusOrNull?.status !== ENTITY_STATUS.CONNECTED_TO_IPV6) {
@@ -65,7 +65,7 @@ export class StatusProcessor {
 
         return acc;
       },
-      {} as Partial<Record<NdmLayerName, InterfaceStatusDetails>>,
+      {} as Partial<Record<LayerName, InterfaceStatusDetails>>,
     );
 
     for (const layer of LAYER_CHECK_ORDER) {
@@ -111,14 +111,14 @@ export class StatusProcessor {
     return {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
   }
 
-  protected hasLayerSummary(layer: NdmLayerName): boolean {
+  protected hasLayerSummary(layer: LayerName): boolean {
     const show = this.entity.dto.show;
     const summary = show?.['summary'] as GenericInterfaceStatus['summary'];
 
     return _.has(summary.layer, layer);
   }
 
-  protected isLayerRunning(layer: NdmLayerName): boolean {
+  protected isLayerRunning(layer: LayerName): boolean {
     const show = this.entity.dto.show;
     const summary = show?.['summary'] as GenericInterfaceStatus['summary'];
 
@@ -132,7 +132,8 @@ export class StatusProcessor {
   // If one of the base levels is not in the "running" state, this method will return `null`, which means that
   // the current state of the interface cannot be interpreted as "connected".
   //
-  // If one of the IP layers is not in the "running" state, however, this method will return an `EntityStatusInfo` object
+  // If one of the IP layers is not in the "running" state, however, this method will return an
+  // `EntityStatusInfo` object
   // with one of the two possible status values: `ENTITY_STATUS.CONNECTED` or `ENTITY_STATUS.CONNECTED_TO_IPV6`.
   //
   // The `ENTITY_STATUS.CONNECTED` status means that the interface is successfully connected and any additional
@@ -143,7 +144,7 @@ export class StatusProcessor {
   // (e.g., an IPv4 address conflict).
   protected checkIfConnected(
     interfaceStatus: GenericObject,
-    existingLayers: NdmLayerName[],
+    existingLayers: LayerName[],
   ): EntityStatusInfo | null {
     const existingRequiredLayers = REQUIRED_LAYERS.filter((layer) => existingLayers.includes(layer));
 

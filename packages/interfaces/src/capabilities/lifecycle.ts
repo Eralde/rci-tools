@@ -59,16 +59,16 @@ export class IpvcDeletable extends Deletable {
 
 export const ipoeCreation = interlayerCreation<MinimalIpoeModel>(
   'ipoe',
-  (config) => IpoeField.getFullNdmIpoeConfiguration(config),
+  (config) => IpoeField.getFullIpoeConfiguration(config),
 );
 export const segmentCreation = interlayerCreation<IsegModel>(
   'iseg',
-  (config) => IsegField.getNdmIsegConfiguration(config),
+  (config) => IsegField.getIsegConfiguration(config),
 );
 export const ipvcCreation = interlayerCreation<{config: IpvcModel; parent: InterfaceEntity}>(
   'ipvc',
   ({config, parent}) => ({
-    ...IpvcField.toNdmIpvcConfiguration(config),
+    ...IpvcField.toIpvcConfiguration(config),
     parent: parent.name,
   }),
 );

@@ -25,7 +25,7 @@ export interface AuthModel {
 const IDENTITY = 'identity';
 const PASSWORD = 'password';
 
-const NDM_AUTH_TYPE_KEYWORDS = Object.values(AUTH_TYPE).filter((item) => item !== AUTH_TYPE.AUTO);
+const DEVICE_AUTH_TYPE_KEYWORDS = Object.values(AUTH_TYPE).filter((item) => item !== AUTH_TYPE.AUTO);
 
 export class AuthField extends BaseField<AuthModel> {
   constructor(
@@ -50,7 +50,7 @@ export class AuthField extends BaseField<AuthModel> {
       return this.getDefaultValue();
     }
 
-    const type = NDM_AUTH_TYPE_KEYWORDS.find((keyword) => _.has(authData, keyword))
+    const type = DEVICE_AUTH_TYPE_KEYWORDS.find((keyword) => _.has(authData, keyword))
       || AUTH_TYPE.AUTO;
 
     const identity = _.get(authData, IDENTITY, '');
@@ -78,7 +78,7 @@ export class AuthField extends BaseField<AuthModel> {
       return makeConfigurationQueries(this.entity.name, this.writePath, this.getClearQueryData());
     }
 
-    const data = NDM_AUTH_TYPE_KEYWORDS
+    const data = DEVICE_AUTH_TYPE_KEYWORDS
       .reduce<GenericObject>(
         (acc, keyword) => {
           acc[keyword] = model.type === keyword;
@@ -95,7 +95,7 @@ export class AuthField extends BaseField<AuthModel> {
   }
 
   protected getClearQueryData(): GenericObject {
-    const clearAuthTypes = NDM_AUTH_TYPE_KEYWORDS
+    const clearAuthTypes = DEVICE_AUTH_TYPE_KEYWORDS
       .reduce<GenericObject>(
         (acc, keyword) => {
           acc[keyword] = NO_COMMAND;

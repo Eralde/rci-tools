@@ -1,4 +1,4 @@
-export type NdmTrait =
+export type InterfaceTrait =
   | 'AccessPoint'
   | 'AsixEthernet'
   | 'Bridge'

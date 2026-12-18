@@ -3,7 +3,7 @@ import type {EntityCore} from '../../entity-core';
 import {BaseField, type FieldOptions} from '../_base.field';
 
 /**
- * Standard boolean NDM configuration field implementation.
+ * Standard boolean device configuration field implementation.
  * It can be used for 'up', 'ccp', 'wmm', etc.
  */
 export class BooleanField extends BaseField<boolean> {

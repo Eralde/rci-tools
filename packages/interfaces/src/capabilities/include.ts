@@ -6,7 +6,7 @@ import {NO_COMMAND} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 
-export interface NdmIncludeItem {
+export interface IncludeItem {
   interface: string;
 }
 
@@ -20,7 +20,7 @@ export class Include extends Capability<'include'> {
   }
 
   public getIncludedEntities(): InterfaceEntityType[] {
-    const includeList = _.get(this.entity.dto, 'sc.include', []) as NdmIncludeItem[];
+    const includeList = _.get(this.entity.dto, 'sc.include', []) as IncludeItem[];
     const idList = includeList.map((item) => item.interface);
 
     return this.entity.deviceEntities.filter((entity) => idList.includes(entity.name));

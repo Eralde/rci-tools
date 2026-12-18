@@ -1,4 +1,4 @@
-import type {NdmNetworkRole} from './constants';
+import type {NetworkRole} from './constants';
 import type {NO_COMMAND_TYPE} from './no-command';
 import type {ExclusiveOr, RequireAtLeastOneProp, RequireExactlyOneOf} from './type.utils';
 
@@ -49,7 +49,7 @@ export interface InterfaceIpoeReadConfiguration extends InterfaceIpoeConfigurati
 }
 
 export interface InterfaceIpvcConfiguration {
-  'role': NdmNetworkRole;
+  'role': NetworkRole;
   'port': string;
   'vpi': string;
   'vci': string;
@@ -74,23 +74,23 @@ export interface InterfaceIsegConfiguration {
 
 // --- `show interface`
 
-export type NdmLayerName =
+export type LayerName =
   | 'conf'
   | 'link'
   | 'ctrl'
   | 'ipv4'
   | 'ipv6';
 
-export type NdmLayerStatus =
+export type LayerStatus =
   | 'detached'
   | 'disabled'
   | 'pending'
   | 'connecting'
   | 'running';
 
-export interface NdmDetailsItem {
-  'layer': NdmLayerName;
-  'status': NdmLayerStatus;
+export interface LayerDetailsItem {
+  'layer': LayerName;
+  'status': LayerStatus;
   'age': number;
   'reason'?: string;
   'stage'?: string;
@@ -98,8 +98,8 @@ export interface NdmDetailsItem {
   'remaining'?: number;
 }
 
-export type InterfaceLayerSummary = Record<NdmLayerName, NdmLayerStatus>;
-export type InterfaceStatusDetails = Record<string, NdmDetailsItem>;
+export type InterfaceLayerSummary = Record<LayerName, LayerStatus>;
+export type InterfaceStatusDetails = Record<string, LayerDetailsItem>;
 
 export interface InterfacePendingBlock {
   interface: string;

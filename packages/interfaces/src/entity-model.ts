@@ -6,10 +6,10 @@ import type {EntityResolver, ModelPlugin} from './plugin.types';
 import {
   type EntityDto,
   type InterfaceEntityType,
-  type NdmRciIpoeListItem,
-  type NdmRciIpvcListItem,
+  type IpoeListItem,
+  type IpvcListItem,
 } from './entity-model.types';
-import type {NdmTrait} from './ndm-trait';
+import type {InterfaceTrait} from './interface-trait';
 import type {GenericObject} from './rci';
 
 const NO_OP_LOGGER: ModelLogger = {
@@ -38,7 +38,7 @@ export interface EntityModel {
   toDtoList(responses: DeviceResponses): EntityDto[];
 
   /** Builds a collection of entities sharing their model context and interlayer data. */
-  fromResponses(responses: DeviceResponses, options?: {trait?: NdmTrait}): InterfaceCollection;
+  fromResponses(responses: DeviceResponses, options?: {trait?: InterfaceTrait}): InterfaceCollection;
 }
 
 const sortResolvers = (resolvers: EntityResolver[]): EntityResolver[] => {
@@ -70,16 +70,16 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
   const resolvers = collectResolvers(options.plugins ?? []);
 
   const toInterlayerLists = (responses: DeviceResponses): {
-    ipoe: NdmRciIpoeListItem[];
-    ipvc: NdmRciIpvcListItem[];
+    ipoe: IpoeListItem[];
+    ipvc: IpvcListItem[];
   } => ({
     ipoe: _.map(
       responses.ipoe ?? {},
-      (ipoe, id): NdmRciIpoeListItem => ({...ipoe, id}) as NdmRciIpoeListItem,
+      (ipoe, id): IpoeListItem => ({...ipoe, id}) as IpoeListItem,
     ),
     ipvc: _.map(
       responses.ipvc ?? {},
-      (ipvc, id): NdmRciIpvcListItem => ({...ipvc, id}) as NdmRciIpvcListItem,
+      (ipvc, id): IpvcListItem => ({...ipvc, id}) as IpvcListItem,
     ),
   });
 
@@ -109,7 +109,7 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
 
     return new InterfaceCollection({ctx: context, ...interlayers}, (collection) => {
       const entities = dtos.map((dto) => resolveEntity(dto, collection));
-      const selectedEntities = trait ? entities.filter((entity) => entity.hasNdmTrait(trait)) : entities;
+      const selectedEntities = trait ? entities.filter((entity) => entity.hasTrait(trait)) : entities;
 
       selectedEntities.forEach((entity) => entity.attach(collection));
 

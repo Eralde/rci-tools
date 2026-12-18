@@ -15,7 +15,7 @@ import {
   type Values,
 } from './rci';
 
-export const NDM_INTERFACE_TYPE = {
+export const DEVICE_INTERFACE_TYPE = {
   // - DSL -
   Dsl: 'Dsl',
   UsbDsl: 'UsbDsl',
@@ -54,15 +54,15 @@ export const NDM_INTERFACE_TYPE = {
   Clat: 'Clat',
 } as const;
 
-export type NdmInterfaceType = Values<typeof NDM_INTERFACE_TYPE>;
+export type DeviceInterfaceType = Values<typeof DEVICE_INTERFACE_TYPE>;
 
-export const NDM_INTERLAYER_NAME = {
+export const INTERLAYER_NAME = {
   IPOE: 'ipoe',
   ISEG: 'iseg',
   IPVC: 'ipvc',
 } as const;
 
-export type NdmInterlayerName = Values<typeof NDM_INTERLAYER_NAME>;
+export type InterlayerName = Values<typeof INTERLAYER_NAME>;
 
 // Special cases:
 // - we want to show special l10n for the internal 4G modem
@@ -73,11 +73,11 @@ export const CUSTOM_INTERFACE_TYPE = {
 
 export type CustomInterfaceType = Values<typeof CUSTOM_INTERFACE_TYPE>;
 
-export interface NdmRciIpoeListItem extends InterfaceIpoeReadConfiguration {
+export interface IpoeListItem extends InterfaceIpoeReadConfiguration {
   id: string;
 }
 
-export interface NdmRciIpvcListItem extends InterfaceIpvcReadConfiguration {
+export interface IpvcListItem extends InterfaceIpvcReadConfiguration {
   id: string;
 }
 
@@ -86,7 +86,7 @@ export interface EntityDto {
   show: GenericObject; // status
 }
 
-export type EntityTypePart = NdmInterlayerName | NdmInterfaceType | CustomInterfaceType;
+export type EntityTypePart = InterlayerName | DeviceInterfaceType | CustomInterfaceType;
 
 export interface EntityTypeInfo {
   parts: Array<EntityTypePart>;

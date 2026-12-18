@@ -63,7 +63,7 @@ describe('EntityModel drafts', () => {
     expect(collection.get(draft.name)).toBeNull();
     expect(
       ipoe.collection?.entities.filter(
-        (entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasNdmTrait('Ip46'),
+        (entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasTrait('Ip46'),
       ),
     )
       .toContain(draft);

@@ -1,7 +1,7 @@
 import * as _ from 'lodash-es';
 import type {Constructable} from './rci';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
-import {type InterfaceEntityType, NDM_INTERFACE_TYPE, type NdmInterfaceType} from './entity-model.types';
+import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE, type DeviceInterfaceType} from './entity-model.types';
 import {CommonEntity} from './entity/common.entity';
 import {PortEntity} from './entity/port.entity';
 import {L2tpEntity, PppoeEntity, PptpEntity} from './entity/tunnel';
@@ -22,40 +22,40 @@ const PRIORITY = {
   COMMON: 0,
 } as const;
 
-const TYPE_ENTITIES: Array<[NdmInterfaceType, Constructable<InterfaceEntityType>]> = [
-  [NDM_INTERFACE_TYPE.Dsl, DslEntity],
-  [NDM_INTERFACE_TYPE.UsbDsl, DslEntity],
-  [NDM_INTERFACE_TYPE.Pvc, PvcEntity],
+const TYPE_ENTITIES: Array<[DeviceInterfaceType, Constructable<InterfaceEntityType>]> = [
+  [DEVICE_INTERFACE_TYPE.Dsl, DslEntity],
+  [DEVICE_INTERFACE_TYPE.UsbDsl, DslEntity],
+  [DEVICE_INTERFACE_TYPE.Pvc, PvcEntity],
 
-  [NDM_INTERFACE_TYPE.CdcEthernet, CdcEthernetEntity],
-  [NDM_INTERFACE_TYPE.Yota, YotaEntity],
-  [NDM_INTERFACE_TYPE.UsbModem, UsbModemEntity],
-  [NDM_INTERFACE_TYPE.UsbLte, UsbLteEntity],
-  [NDM_INTERFACE_TYPE.UsbQmi, UsbQmiEntity],
+  [DEVICE_INTERFACE_TYPE.CdcEthernet, CdcEthernetEntity],
+  [DEVICE_INTERFACE_TYPE.Yota, YotaEntity],
+  [DEVICE_INTERFACE_TYPE.UsbModem, UsbModemEntity],
+  [DEVICE_INTERFACE_TYPE.UsbLte, UsbLteEntity],
+  [DEVICE_INTERFACE_TYPE.UsbQmi, UsbQmiEntity],
 
-  [NDM_INTERFACE_TYPE.XGigabitEthernet, XGigabitEthernetEntity],
-  [NDM_INTERFACE_TYPE.GigabitEthernet, GigabitEthernetEntity],
+  [DEVICE_INTERFACE_TYPE.XGigabitEthernet, XGigabitEthernetEntity],
+  [DEVICE_INTERFACE_TYPE.GigabitEthernet, GigabitEthernetEntity],
   // We do not need a separate entity class for the `FastEthernet<N>` interface
   // because any Ethernet WAN configured on a FE device will require a VLAN interface
   // (for GE devices this is not true: by default, a WAN connection is configured
   // over `GigabitEthernet1` w/o VLAN)
-  [NDM_INTERFACE_TYPE.FastEthernet, CommonEntity],
-  [NDM_INTERFACE_TYPE.Port, PortEntity],
+  [DEVICE_INTERFACE_TYPE.FastEthernet, CommonEntity],
+  [DEVICE_INTERFACE_TYPE.Port, PortEntity],
 
-  [NDM_INTERFACE_TYPE.WifiMaster, WifiMasterEntity],
-  [NDM_INTERFACE_TYPE.AccessPoint, AccessPointEntity],
-  [NDM_INTERFACE_TYPE.WifiStation, WifiStationEntity],
+  [DEVICE_INTERFACE_TYPE.WifiMaster, WifiMasterEntity],
+  [DEVICE_INTERFACE_TYPE.AccessPoint, AccessPointEntity],
+  [DEVICE_INTERFACE_TYPE.WifiStation, WifiStationEntity],
 
-  [NDM_INTERFACE_TYPE.PPPoE, PppoeEntity],
-  [NDM_INTERFACE_TYPE.PPTP, PptpEntity],
-  [NDM_INTERFACE_TYPE.L2TP, L2tpEntity],
+  [DEVICE_INTERFACE_TYPE.PPPoE, PppoeEntity],
+  [DEVICE_INTERFACE_TYPE.PPTP, PptpEntity],
+  [DEVICE_INTERFACE_TYPE.L2TP, L2tpEntity],
 
-  [NDM_INTERFACE_TYPE.Bridge, BridgeEntity],
-  [NDM_INTERFACE_TYPE.Vlan, VlanEntity],
+  [DEVICE_INTERFACE_TYPE.Bridge, BridgeEntity],
+  [DEVICE_INTERFACE_TYPE.Vlan, VlanEntity],
 
-  [NDM_INTERFACE_TYPE.MapT, MaptEntity],
-  [NDM_INTERFACE_TYPE.DsLite, DsliteEntity],
-  [NDM_INTERFACE_TYPE.Clat, ClatEntity],
+  [DEVICE_INTERFACE_TYPE.MapT, MaptEntity],
+  [DEVICE_INTERFACE_TYPE.DsLite, DsliteEntity],
+  [DEVICE_INTERFACE_TYPE.Clat, ClatEntity],
 ];
 
 const typeResolvers: EntityResolver[] = TYPE_ENTITIES.map(([type, ctor]) => ({

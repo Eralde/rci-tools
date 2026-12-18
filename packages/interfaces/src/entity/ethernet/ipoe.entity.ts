@@ -11,17 +11,17 @@ import {
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  NDM_INTERLAYER_NAME,
-  type NdmRciIpoeListItem,
+  INTERLAYER_NAME,
+  type IpoeListItem,
 } from '../../entity-model.types';
 import {IpoeField, MacAddressField} from '../../fields';
 import {EthernetProcessor} from '../../entity-status';
 import {type PortEntity, isPortEntity} from '../port.entity';
 import {InterfaceEntity} from '../interface.entity';
-import type {NdmNetworkRole} from '../../rci';
+import type {NetworkRole} from '../../rci';
 
 export class IpoeEntity extends InterfaceEntity {
-  public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.IPOE;
+  public static readonly DEVICE_INTERLAYER = INTERLAYER_NAME.IPOE;
   public static readonly creation = ipoeCreation;
 
   public readonly roles: Roles = this.use(new Roles(this));
@@ -31,11 +31,11 @@ export class IpoeEntity extends InterfaceEntity {
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
   public readonly ipoe = new IpoeField(this);
-  private readonly ipoeConfiguration: NdmRciIpoeListItem | undefined = _.find(
+  private readonly ipoeConfiguration: IpoeListItem | undefined = _.find(
     interlayerLists(this).ipoe,
     (item) => item.id === this.name,
   );
-  public readonly lifecycle = this.use(new InterlayerDeletable(this, IpoeEntity.NDM_INTERLAYER));
+  public readonly lifecycle = this.use(new InterlayerDeletable(this, IpoeEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
@@ -56,7 +56,7 @@ export class IpoeEntity extends InterfaceEntity {
     return inetPort || null;
   }
 
-  public getPortsByRole(role: NdmNetworkRole): PortEntity[] {
+  public getPortsByRole(role: NetworkRole): PortEntity[] {
     return this.deviceEntities
       .filter(isPortEntity)
       .filter((port) => port.roles.hasRole(role) && port.roles.getRoleOwner()?.name === this.name);
@@ -64,7 +64,7 @@ export class IpoeEntity extends InterfaceEntity {
 
   public override getTypeInfo(): EntityTypeInfo {
     return {
-      parts: [IpoeEntity.NDM_INTERLAYER, ...this.getIp46TypeParts()],
+      parts: [IpoeEntity.DEVICE_INTERLAYER, ...this.getIp46TypeParts()],
     };
   }
 }

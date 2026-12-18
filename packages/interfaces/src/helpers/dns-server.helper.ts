@@ -1,12 +1,12 @@
 import * as _ from 'lodash-es';
 
-export interface NdmDnsRecord {
+export interface DnsServerRecord {
   'name-server': string;
   'port': string;
 }
 
 export class DnsServerHelper {
-  public static addressStrToNameServerObj(address: string): NdmDnsRecord {
+  public static addressStrToNameServerObj(address: string): DnsServerRecord {
     const chunks = address.split(':');
 
     return {
@@ -15,7 +15,7 @@ export class DnsServerHelper {
     };
   }
 
-  public static nameServerObjToAddressStr(obj: string | NdmDnsRecord): string {
+  public static nameServerObjToAddressStr(obj: string | DnsServerRecord): string {
     if (_.isString(obj)) {
       return obj;
     }

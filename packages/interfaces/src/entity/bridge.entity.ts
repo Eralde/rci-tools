@@ -10,19 +10,19 @@ import {
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
-  type NdmRciIpvcListItem,
+  DEVICE_INTERFACE_TYPE,
+  type IpvcListItem,
 } from '../entity-model.types';
 import type {ModelContext} from '../context';
 import {findDeviceEntity, interlayerLists, type InterfaceCollection} from '../collection';
 import {MacAddressField} from '../fields';
-import {NDM_NETWORK_ROLE} from '../rci';
+import {NETWORK_ROLE} from '../rci';
 import {InterfaceEntity} from './interface.entity';
 import {DslEntity} from './dsl/dsl.entity';
 import {IpvcEntity, getIpvcTypeInfo} from './dsl/ipvc.entity';
 
 export class BridgeEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Bridge;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Bridge;
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly lifecycle = this.use(new Creatable(this));
   public readonly ip = this.use(new Ipv4(this));
@@ -36,7 +36,7 @@ export class BridgeEntity extends InterfaceEntity {
     super(dto, ctx, collection);
   }
 
-  public getRelatedIpvcItems(): NdmRciIpvcListItem[] {
+  public getRelatedIpvcItems(): IpvcListItem[] {
     return _.filter(interlayerLists(this).ipvc, (item) => _.get(item, 'bridge', '') === this.name);
   }
 
@@ -53,7 +53,7 @@ export class BridgeEntity extends InterfaceEntity {
   public override getTypeInfo(): EntityTypeInfo {
     const relatedIpvcList = this.getRelatedIpvcItems();
 
-    if (relatedIpvcList.length === 0 || relatedIpvcList[0]?.role !== NDM_NETWORK_ROLE.INET) {
+    if (relatedIpvcList.length === 0 || relatedIpvcList[0]?.role !== NETWORK_ROLE.INET) {
       return super.getTypeInfo();
     }
 

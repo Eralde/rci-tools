@@ -4,12 +4,12 @@ import {interlayerLists} from '../../collection';
 import type {IpoeEntity} from '../../entity/ethernet/ipoe.entity';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import type {MinimalIpoeModel, NetworkIpoeModel} from './ipoe.types';
-import {NDM_INTERLAYER_NAME, type NdmRciIpoeListItem} from '../../entity-model.types';
+import {INTERLAYER_NAME, type IpoeListItem} from '../../entity-model.types';
 import {BaseField} from '../_base.field';
-import {type InterfaceIpoeConfiguration, NDM_NETWORK_ROLE, type NdmNetworkRole, StringHelper} from '../../rci';
+import {type InterfaceIpoeConfiguration, NETWORK_ROLE, type NetworkRole, StringHelper} from '../../rci';
 
 export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
-  private readonly ipoeConfiguration: NdmRciIpoeListItem;
+  private readonly ipoeConfiguration: IpoeListItem;
 
   constructor(
     entity: IpoeEntity,
@@ -25,7 +25,7 @@ export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
     this.ipoeConfiguration = ipoeConfiguration;
   }
 
-  public static getFullNdmIpoeConfiguration(ipoe: MinimalIpoeModel): InterfaceIpoeConfiguration {
+  public static getFullIpoeConfiguration(ipoe: MinimalIpoeModel): InterfaceIpoeConfiguration {
     const getStringValue = (path: string): string => _.get(ipoe, path, []).join(',');
 
     return {
@@ -46,14 +46,14 @@ export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
     };
   }
 
-  public getVlanListByRole(role: Exclude<NdmNetworkRole, typeof NDM_NETWORK_ROLE.MISC>): number[] {
+  public getVlanListByRole(role: Exclude<NetworkRole, typeof NETWORK_ROLE.MISC>): number[] {
     const config = this.readConfig();
 
-    if (role === NDM_NETWORK_ROLE.INET) {
+    if (role === NETWORK_ROLE.INET) {
       return config.inet.vlans;
     }
 
-    if (role === NDM_NETWORK_ROLE.VOIP) {
+    if (role === NETWORK_ROLE.VOIP) {
       return config.voip.vlans;
     }
 
@@ -78,8 +78,8 @@ export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
   }
 
   public override getValueChangingQuery(ipoe: MinimalIpoeModel): RciQuery[] {
-    const ipoeData = IpoeField.getFullNdmIpoeConfiguration(ipoe);
+    const ipoeData = IpoeField.getFullIpoeConfiguration(ipoe);
 
-    return makeConfigurationQueries(this.entity.name, NDM_INTERLAYER_NAME.IPOE, ipoeData);
+    return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.IPOE, ipoeData);
   }
 }

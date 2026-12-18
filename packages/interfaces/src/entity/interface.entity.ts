@@ -16,7 +16,7 @@ import {
   type InterfaceEntityType,
   type Ip46Entity,
 } from '../entity-model.types';
-import type {NdmTrait} from '../ndm-trait';
+import type {InterfaceTrait} from '../interface-trait';
 import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
 import type {EntityCore} from '../entity-core';
 import {isMarkedAsDraft} from './draft-registry';
@@ -121,8 +121,8 @@ export abstract class InterfaceEntity implements EntityCore {
     return _.get(this.dto, 'show.security-level', '') === SECURITY_LEVEL.PUBLIC;
   }
 
-  public hasNdmTrait(trait: NdmTrait): boolean {
-    const traitList = _.get(this.dto, 'show.traits', []) as NdmTrait[];
+  public hasTrait(trait: InterfaceTrait): boolean {
+    const traitList = _.get(this.dto, 'show.traits', []) as InterfaceTrait[];
 
     return _.includes(traitList, trait);
   }
@@ -134,7 +134,7 @@ export abstract class InterfaceEntity implements EntityCore {
   public getIp46Children(): Array<Ip46Entity> {
     return this.deviceEntities
       .filter((entity) => entity.name.startsWith(`${this.name}/`))
-      .filter((entity) => entity.hasNdmTrait('Ip46')) as Ip46Entity[];
+      .filter((entity) => entity.hasTrait('Ip46')) as Ip46Entity[];
   }
 
   public getConnectedIp46Child(): Ip46Entity | null {
@@ -150,9 +150,9 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getTypeInfo(): EntityTypeInfo {
-    const parts: EntityTypePart[] = [_.get(this.constructor, 'NDM_TYPE', this.type)];
+    const parts: EntityTypePart[] = [_.get(this.constructor, 'DEVICE_TYPE', this.type)];
 
-    if (!this.hasNdmTrait('Ip6')) {
+    if (!this.hasTrait('Ip6')) {
       return {parts};
     }
 

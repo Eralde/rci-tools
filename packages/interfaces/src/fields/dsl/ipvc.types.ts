@@ -1,7 +1,7 @@
-import {type NdmNetworkRole} from '../../rci';
+import {type NetworkRole} from '../../rci';
 
 export interface IpvcModel {
-  role: NdmNetworkRole;
+  role: NetworkRole;
   vpi: string;
   vci: string;
   encapsulation: string;

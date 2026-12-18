@@ -5,11 +5,11 @@ import {Roles} from '../capabilities/roles';
 import {
   type EntityDto,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
-  type NdmRciIpoeListItem,
+  DEVICE_INTERFACE_TYPE,
+  type IpoeListItem,
 } from '../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
-import {type GenericObject, NDM_NETWORK_ROLE, type NdmNetworkRole} from '../rci';
+import {type GenericObject, NETWORK_ROLE, type NetworkRole} from '../rci';
 import {InterfaceEntity} from './interface.entity';
 
 export interface PortLink {
@@ -127,11 +127,11 @@ class PortRoles extends Roles {
     this.label = label;
   }
 
-  public override getRoles(): NdmNetworkRole[] {
+  public override getRoles(): NetworkRole[] {
     if (_.has(this.entity.dto, 'sc.role')) {
       const roleList: GenericObject[] = _.get(this.entity.dto, 'sc.role', []) as GenericObject[];
 
-      return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NdmNetworkRole);
+      return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NetworkRole);
     }
 
     const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
@@ -142,7 +142,7 @@ class PortRoles extends Roles {
 
     const ipoeOwner = this.getIpoeOwner();
 
-    return ipoeOwner ? [NDM_NETWORK_ROLE.INET] : [];
+    return ipoeOwner ? [NETWORK_ROLE.INET] : [];
   }
 
   public override getRoleOwner(): InterfaceEntityType | null {
@@ -167,7 +167,7 @@ class PortRoles extends Roles {
     return this.getRoleOwner() !== null;
   }
 
-  private getIpoeOwner(): NdmRciIpoeListItem | null {
+  private getIpoeOwner(): IpoeListItem | null {
     return _.find(interlayerLists(this.entity).ipoe, (ipoe) => {
       return ipoe['inet-port'] === this.label
         || ipoe['iptv-port'].includes(this.label)
@@ -177,7 +177,7 @@ class PortRoles extends Roles {
 }
 
 export class PortEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Port;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Port;
   protected readonly label: string = _.get(this.dto, 'show.label', '');
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
@@ -265,7 +265,7 @@ export class PortEntity extends InterfaceEntity {
   }
 
   public isWanPort(): boolean {
-    return this.roles.getRoles().includes(NDM_NETWORK_ROLE.INET);
+    return this.roles.getRoles().includes(NETWORK_ROLE.INET);
   }
 
   public override getStatus(): EntityStatusInfo {
@@ -284,5 +284,5 @@ export class PortEntity extends InterfaceEntity {
 }
 
 export const isPortEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is PortEntity => {
-  return entity.type === NDM_INTERFACE_TYPE.Port;
+  return entity.type === DEVICE_INTERFACE_TYPE.Port;
 };

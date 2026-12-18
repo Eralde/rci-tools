@@ -10,7 +10,7 @@ import type {InterfaceCollection} from '../../collection';
 import {AdjustMssField, AuthField, BooleanField, IpRemoteField, StringField, ViaField} from '../../fields';
 import type {EntityDto, EntityTypeInfo, InterfaceEntityType} from '../../entity-model.types';
 import {PppProcessor} from '../../entity-status';
-import {NDM_NETWORK_ROLE} from '../../rci';
+import {NETWORK_ROLE} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
 
 export abstract class TunnelEntity extends InterfaceEntity {
@@ -52,6 +52,6 @@ export abstract class TunnelEntity extends InterfaceEntity {
   }
 
   private isComplexIspPart(): boolean {
-    return this.roles.hasRole(NDM_NETWORK_ROLE.INET);
+    return this.roles.hasRole(NETWORK_ROLE.INET);
   }
 }

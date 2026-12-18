@@ -56,7 +56,7 @@ export class WifiEncryptionHelper {
 
     let encryptionOption: WifiEncryption = WIFI_ENCRYPTION.NONE;
 
-    // The logic below is adopted from the ndm source code & SHOULD NOT be changed
+    // The logic below mirrors the device firmware & SHOULD NOT be changed
     if (wpaConfigured && wpa2Configured) {
       encryptionOption = hasNoPsk && enterpriseOptionsAvailable
         ? WIFI_ENCRYPTION.WPA_WPA2_EAP

@@ -26,7 +26,7 @@ export abstract class EthernetSwitchEntity extends InterfaceEntity {
 
   public override getTypeInfo(): EntityTypeInfo {
     return {
-      parts: [IpoeEntity.NDM_INTERLAYER, ...this.getIp46TypeParts()],
+      parts: [IpoeEntity.DEVICE_INTERLAYER, ...this.getIp46TypeParts()],
     };
   }
 }

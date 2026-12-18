@@ -13,14 +13,14 @@ import {
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  NDM_INTERLAYER_NAME,
+  INTERLAYER_NAME,
 } from '../../entity-model.types';
 import type {DslEntity} from './dsl.entity';
 import {InterfaceEntity} from '../interface.entity';
-import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
+import {NETWORK_ROLE, type NetworkRole} from '../../rci';
 
 export function getIpvcTypeInfo(entity: InterfaceEntity): EntityTypeInfo {
-  return {parts: [NDM_INTERLAYER_NAME.IPVC, ...entity.getIp46TypeParts()]};
+  return {parts: [INTERLAYER_NAME.IPVC, ...entity.getIp46TypeParts()]};
 }
 
 class IpvcRoles extends Roles {
@@ -33,10 +33,10 @@ class IpvcRoles extends Roles {
     this.dsl = deps.dsl;
   }
 
-  public override getRoles(): NdmNetworkRole[] {
+  public override getRoles(): NetworkRole[] {
     return this.ipvc.roles.readConfig();
   }
-  public override getChangeRoleQuery(_roles: NdmNetworkRole[]): RciQuery[] {
+  public override getChangeRoleQuery(_roles: NetworkRole[]): RciQuery[] {
     this.entity.ctx.logger.warning('IpvcEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
 
     return [];
@@ -44,19 +44,19 @@ class IpvcRoles extends Roles {
   public override hasAnyRole(): boolean {
     return this.ipvc.roles.hasAnyRole();
   }
-  public override hasRole(role: NdmNetworkRole): boolean {
+  public override hasRole(role: NetworkRole): boolean {
     return this.ipvc.roles.hasRole(role);
   }
   public override hasRoleOwner(): boolean {
-    return this.hasAnyRole() && !this.hasRole(NDM_NETWORK_ROLE.INET);
+    return this.hasAnyRole() && !this.hasRole(NETWORK_ROLE.INET);
   }
   public override getRoleOwner(): InterfaceEntityType | null {
-    return this.hasRole(NDM_NETWORK_ROLE.INET) ? null : this.dsl.getInetIpvc();
+    return this.hasRole(NETWORK_ROLE.INET) ? null : this.dsl.getInetIpvc();
   }
 }
 
 export class IpvcEntity extends InterfaceEntity {
-  public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.IPVC;
+  public static readonly DEVICE_INTERLAYER = INTERLAYER_NAME.IPVC;
   public static readonly creation = ipvcCreation;
   public readonly ipvc = new IpvcField(this);
   public readonly dsl = this.use(new DslLink(this, {ipvc: this.ipvc}));
@@ -67,7 +67,7 @@ export class IpvcEntity extends InterfaceEntity {
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
   public readonly parentDslId = this.ctx.getParentDslInterface();
-  public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.NDM_INTERLAYER));
+  public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);

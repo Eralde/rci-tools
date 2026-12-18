@@ -14,12 +14,12 @@ import {
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
+  DEVICE_INTERFACE_TYPE,
 } from '../../entity-model.types';
 import {DslProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
 import {IpvcEntity, getIpvcTypeInfo} from './ipvc.entity';
-import {NDM_NETWORK_ROLE, type NdmNetworkRole} from '../../rci';
+import {NETWORK_ROLE, type NetworkRole} from '../../rci';
 
 class DslRoles extends Roles {
   protected readonly ipvc: IpvcField | null;
@@ -29,10 +29,10 @@ class DslRoles extends Roles {
     this.ipvc = deps.ipvc;
   }
 
-  public override getRoles(): NdmNetworkRole[] {
+  public override getRoles(): NetworkRole[] {
     return this.ipvc?.roles.readConfig() ?? [];
   }
-  public override getChangeRoleQuery(_roles: NdmNetworkRole[]): RciQuery[] {
+  public override getChangeRoleQuery(_roles: NetworkRole[]): RciQuery[] {
     this.entity.ctx.logger.warning('DslEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
 
     return [];
@@ -40,7 +40,7 @@ class DslRoles extends Roles {
   public override hasAnyRole(): boolean {
     return Boolean(this.ipvc?.roles.hasAnyRole());
   }
-  public override hasRole(role: NdmNetworkRole): boolean {
+  public override hasRole(role: NetworkRole): boolean {
     return Boolean(this.ipvc?.roles.hasRole(role));
   }
   public override hasRoleOwner(): boolean {
@@ -53,7 +53,7 @@ class DslRoles extends Roles {
 
 /** Main DSL interface (Dsl0 or UsbDsl0), including its line settings and status. */
 export class DslEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Dsl;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Dsl;
   public readonly isIpvc = _.some(interlayerLists(this).ipvc, (item) => _.get(item, 'id', '') === this.name);
   public readonly ipvc = this.isIpvc ? new IpvcField(this) : null;
   public readonly dsl = this.use(new DslLink(this, {ipvc: this.ipvc}));
@@ -94,10 +94,10 @@ export class DslEntity extends InterfaceEntity {
       entity.name === this.name ? this.isIpvc : entity instanceof IpvcEntity
     ) as Array<IpvcEntity | DslEntity>;
   }
-  public getIpvcByRole(role: NdmNetworkRole): Array<IpvcEntity | DslEntity> {
+  public getIpvcByRole(role: NetworkRole): Array<IpvcEntity | DslEntity> {
     return this.getIpvcList().filter((ipvc) => ipvc.roles.hasRole(role));
   }
-  public getIpvcByExcludeRole(role: NdmNetworkRole): Array<IpvcEntity | DslEntity> {
+  public getIpvcByExcludeRole(role: NetworkRole): Array<IpvcEntity | DslEntity> {
     return this.getIpvcList().filter((ipvc) => !ipvc.roles.hasRole(role));
   }
 
@@ -106,7 +106,7 @@ export class DslEntity extends InterfaceEntity {
   }
 
   private isInetIpvc(): boolean {
-    return this.isIpvc && this.roles.hasRole(NDM_NETWORK_ROLE.INET);
+    return this.isIpvc && this.roles.hasRole(NETWORK_ROLE.INET);
   }
 
   public override getTypeInfo(): EntityTypeInfo {
@@ -115,5 +115,5 @@ export class DslEntity extends InterfaceEntity {
 }
 
 export const isDslEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is DslEntity => {
-  return entity.type === NDM_INTERFACE_TYPE.Dsl || entity.type === NDM_INTERFACE_TYPE.UsbDsl;
+  return entity.type === DEVICE_INTERFACE_TYPE.Dsl || entity.type === DEVICE_INTERFACE_TYPE.UsbDsl;
 };

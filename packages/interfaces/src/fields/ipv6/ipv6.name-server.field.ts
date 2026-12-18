@@ -20,7 +20,7 @@ export class Ipv6NameServerField extends ObjectListField<Ipv6NameServerItem> {
   public static strToIpv6NameServerItem(str: string): Ipv6NameServerItem {
     return {
       'name-server': str,
-      'port': '', // At the moment `ndm` does not allow to specify a port for an IPv6 DNS server
+      'port': '', // The RCI does not currently allow an IPv6 DNS server port
     };
   }
 

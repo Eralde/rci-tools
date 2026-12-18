@@ -4,9 +4,9 @@ import {
   type GenericObject,
   type InterfaceStatusDetails,
   type IpConflictInfo,
-  type NdmDetailsItem,
-  type NdmLayerName,
-  type NdmLayerStatus,
+  type LayerDetailsItem,
+  type LayerName,
+  type LayerStatus,
   type RequireExactlyOneOf,
   type Values,
 } from '../rci';
@@ -25,7 +25,7 @@ export interface GenericStatus {
   type: StatusType;
 }
 
-export type EntityStatusKind = NdmLayerStatus | 'unknown';
+export type EntityStatusKind = LayerStatus | 'unknown';
 
 export const ENTITY_STATUS = {
   // -- [ENTITY_STATUS_KIND.UNKNOWN] --
@@ -137,14 +137,13 @@ export const ENTITY_STATUS = {
 
 export type EntityStatus = Values<typeof ENTITY_STATUS>;
 
-// @see src/api/show-interface/_traits/ip.trait.ts (API reference)
 export type EntityIpConflictInfo = IpConflictInfo | undefined;
 
 export interface EntityStatusInfo {
   kind: EntityStatusKind;
   status: EntityStatus;
   type: StatusType;
-  details?: NdmDetailsItem | undefined;
+  details?: LayerDetailsItem | undefined;
   extraInfo?: GenericObject;
 }
 
@@ -190,14 +189,14 @@ export interface PingCheckStatusInfo {
 export type StatusPerLayer = GenericInterfaceStatus['summary']['layer'];
 
 export interface ProcessLayerArgument {
-  layerStatus: NdmLayerStatus;
+  layerStatus: LayerStatus;
   layerDetails: InterfaceStatusDetails;
   entityStatus: GenericObject;
   ctx: ModelContext;
 }
 
 export interface LayerProcessor {
-  layer: NdmLayerName;
+  layer: LayerName;
   processedDetails: string[];
   tag: string;
 
@@ -206,15 +205,15 @@ export interface LayerProcessor {
 
 export type LayerProcessorConf = Partial<
   Record<
-    NdmLayerName,
+    LayerName,
     Map<string, LayerProcessor>
   >
 >;
 
 // If any of these layers is not in the 'running' state,
 // then the connection is not yet working
-export const REQUIRED_LAYERS: NdmLayerName[] = ['conf', 'link', 'ctrl'];
+export const REQUIRED_LAYERS: LayerName[] = ['conf', 'link', 'ctrl'];
 
-export const IP_LAYERS: NdmLayerName[] = ['ipv4', 'ipv6'];
+export const IP_LAYERS: LayerName[] = ['ipv4', 'ipv6'];
 
-export const LAYER_CHECK_ORDER: NdmLayerName[] = [...REQUIRED_LAYERS, ...IP_LAYERS];
+export const LAYER_CHECK_ORDER: LayerName[] = [...REQUIRED_LAYERS, ...IP_LAYERS];

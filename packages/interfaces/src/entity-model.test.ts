@@ -295,7 +295,7 @@ const expectAllTypesInterlayerAndTraits = (): void => {
     'GigabitEthernet0/DsLite0',
     'GigabitEthernet0/Clat0',
   ]) {
-    expect(collection.get(id)?.hasNdmTrait('Ip46')).toBe(true);
+    expect(collection.get(id)?.hasTrait('Ip46')).toBe(true);
   }
 };
 

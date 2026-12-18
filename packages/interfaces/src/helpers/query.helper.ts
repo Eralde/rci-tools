@@ -1,8 +1,8 @@
 /**
- * Generate NDM-query to modify current entity.
+ * Generate query to modify current entity.
  * Command generator is based on `this.name` and `INTERFACE_COMMAND`
  * ----
- * Example (when name=Bridge0 and NDM_PATH=interface):
+ * Example (when name=Bridge0 and INTERFACE_COMMAND='interface'):
  * this.makeConfigurationQueries({description: 'lorem ipsum'})
  * // will output --> [{interface: {description: 'lorem ipsum', name: Bridge0}}]
  * ----
@@ -35,9 +35,9 @@ export const makeConfigurationQueries = (
   return queries;
 };
 
-export const makeInterlayerCreationQueries = <NdmInterlayerData>(
+export const makeInterlayerCreationQueries = <DeviceInterlayerData>(
   interlayerName: string,
-  interlayerData: NdmInterlayerData | NdmInterlayerData[],
+  interlayerData: DeviceInterlayerData | DeviceInterlayerData[],
   nameProperty: string = 'name',
   logger?: ModelLogger,
 ): RciQuery[] => {
@@ -53,7 +53,7 @@ export const makeInterlayerCreationQueries = <NdmInterlayerData>(
     return [];
   }
 
-  const dataList: NdmInterlayerData[] = _.isArray(interlayerData)
+  const dataList: DeviceInterlayerData[] = _.isArray(interlayerData)
     ? interlayerData
     : [interlayerData];
 

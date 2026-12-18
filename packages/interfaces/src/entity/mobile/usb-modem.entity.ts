@@ -5,14 +5,14 @@ import {Creatable} from '../../capabilities/lifecycle';
 import {Mobile} from '../../capabilities/mobile';
 import {Roles} from '../../capabilities/roles';
 import {AuthField, ConnectField, ObjectListField, StringField} from '../../fields';
-import {type EntityDto, type InterfaceEntityType, NDM_INTERFACE_TYPE} from '../../entity-model.types';
+import {type EntityDto, type InterfaceEntityType, DEVICE_INTERFACE_TYPE} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {MobileProcessor, PppProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
 
 export class UsbModemEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.UsbModem;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.UsbModem;
   public readonly auth = new AuthField(this);
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly lifecycle = this.use(new Creatable(this));
@@ -37,5 +37,5 @@ export class UsbModemEntity extends InterfaceEntity {
 }
 
 export const isUsbModemEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is UsbModemEntity => {
-  return entity.type === NDM_INTERFACE_TYPE.UsbModem;
+  return entity.type === DEVICE_INTERFACE_TYPE.UsbModem;
 };

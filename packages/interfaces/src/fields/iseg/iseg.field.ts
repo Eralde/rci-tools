@@ -5,7 +5,7 @@ import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {VLAN_SUFFIX} from '../../entity-model.constants';
 import {type PortEntity, isPortEntity} from '../../entity/port.entity';
-import {NDM_INTERLAYER_NAME} from '../../entity-model.types';
+import {INTERLAYER_NAME} from '../../entity-model.types';
 import {BaseField} from '../_base.field';
 import {type InterfaceIncludeType, type InterfaceIsegConfiguration, StringHelper} from '../../rci';
 
@@ -17,10 +17,10 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
   ) {
     super(entity, '');
 
-    this.configuration = _.get(this.entity.dto, `sc.${NDM_INTERLAYER_NAME.ISEG}`, {}) as InterfaceIsegConfiguration;
+    this.configuration = _.get(this.entity.dto, `sc.${INTERLAYER_NAME.ISEG}`, {}) as InterfaceIsegConfiguration;
   }
 
-  public static getNdmIsegConfiguration(iseg: IsegModel): InterfaceIsegConfiguration {
+  public static getIsegConfiguration(iseg: IsegModel): InterfaceIsegConfiguration {
     const ports = [...iseg.accessPorts, ...iseg.trunkPorts].join(',');
     const vlanPorts = iseg.trunkPorts.join(',');
     const includeList = iseg.include.join(',');
@@ -78,9 +78,9 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
   }
 
   public override getValueChangingQuery(iseg: IsegModel): RciQuery[] {
-    const isegData = IsegField.getNdmIsegConfiguration(iseg);
+    const isegData = IsegField.getIsegConfiguration(iseg);
 
-    return makeConfigurationQueries(this.entity.name, NDM_INTERLAYER_NAME.ISEG, isegData);
+    return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.ISEG, isegData);
   }
 
   public getCurrentVlanId(): string {

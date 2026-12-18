@@ -2,11 +2,11 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {InterfaceEntityType} from '../entity-model.types';
-import type {NdmNetworkRole} from '../rci';
+import type {NetworkRole} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 
-type NdmRoleType = {role: NdmNetworkRole; ifor?: string} | NdmNetworkRole;
+type RoleType = {role: NetworkRole; ifor?: string} | NetworkRole;
 
 export class Roles extends Capability<'roles'> {
   public static readonly key = 'roles';
@@ -17,13 +17,13 @@ export class Roles extends Capability<'roles'> {
     this.entity = entity;
   }
 
-  public getRoles(): NdmNetworkRole[] {
-    const roles: NdmRoleType[] = _.get(this.entity, 'dto.sc.role', []);
+  public getRoles(): NetworkRole[] {
+    const roles: RoleType[] = _.get(this.entity, 'dto.sc.role', []);
 
     return roles.map((roleObj) => _.isString(roleObj) ? roleObj : roleObj.role);
   }
 
-  public getChangeRoleQuery(roles: NdmNetworkRole[]): RciQuery[] {
+  public getChangeRoleQuery(roles: NetworkRole[]): RciQuery[] {
     return makeConfigurationQueries(this.entity.name, {role: roles});
   }
 
@@ -31,8 +31,8 @@ export class Roles extends Capability<'roles'> {
     return this.getRoles().length > 0;
   }
 
-  public hasRole(ndmRole: NdmNetworkRole): boolean {
-    return this.getRoles().includes(ndmRole);
+  public hasRole(role: NetworkRole): boolean {
+    return this.getRoles().includes(role);
   }
 
   public hasRoleOwner(): boolean {

@@ -10,7 +10,7 @@ import {
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
+  DEVICE_INTERFACE_TYPE,
 } from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
 import {MacAddressField} from '../../fields';
@@ -19,7 +19,7 @@ import {InterfaceEntity} from '../interface.entity';
 
 // Can't extend `EthernetSwitchEntity` here because switches can't be created or deleted
 export class VlanEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Vlan;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Vlan;
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly lifecycle = this.use(new Creatable(this));
   public readonly ip = this.use(new Ipv4(this));
@@ -35,7 +35,7 @@ export class VlanEntity extends InterfaceEntity {
 
   public override getTypeInfo(): EntityTypeInfo {
     return {
-      parts: [IpoeEntity.NDM_INTERLAYER, ...this.getIp46TypeParts()],
+      parts: [IpoeEntity.DEVICE_INTERLAYER, ...this.getIp46TypeParts()],
     };
   }
 }

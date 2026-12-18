@@ -1,10 +1,10 @@
 import type {ModelContext} from './context';
 import {
-  NDM_INTERFACE_TYPE,
+  DEVICE_INTERFACE_TYPE,
   type CreatableEntityType,
   type InterfaceEntityType,
-  type NdmRciIpoeListItem,
-  type NdmRciIpvcListItem,
+  type IpoeListItem,
+  type IpvcListItem,
 } from './entity-model.types';
 import {getNextName} from './helpers';
 import {type Constructable} from './rci';
@@ -18,8 +18,8 @@ export interface CreateEntityOptions {
 
 export interface InterfaceCollectionOptions {
   ctx: ModelContext;
-  ipoe?: readonly NdmRciIpoeListItem[];
-  ipvc?: readonly NdmRciIpvcListItem[];
+  ipoe?: readonly IpoeListItem[];
+  ipvc?: readonly IpvcListItem[];
 }
 
 export const deviceEntitiesFor = (entity: Pick<EntityCore, 'collection'>): readonly InterfaceEntityType[] => {
@@ -35,7 +35,7 @@ export const findDeviceEntity = (
 
 export const interlayerLists = (
   entity: Pick<EntityCore, 'collection'>,
-): {ipoe: readonly NdmRciIpoeListItem[]; ipvc: readonly NdmRciIpvcListItem[]} => {
+): {ipoe: readonly IpoeListItem[]; ipvc: readonly IpvcListItem[]} => {
   return {
     ipoe: entity.collection?.ipoe ?? [],
     ipvc: entity.collection?.ipvc ?? [],
@@ -44,8 +44,8 @@ export const interlayerLists = (
 
 export class InterfaceCollection implements Iterable<InterfaceEntityType> {
   public readonly ctx: ModelContext;
-  public readonly ipoe: readonly NdmRciIpoeListItem[];
-  public readonly ipvc: readonly NdmRciIpvcListItem[];
+  public readonly ipoe: readonly IpoeListItem[];
+  public readonly ipvc: readonly IpvcListItem[];
   #entities: InterfaceEntityType[] = [];
   #byName = new Map<string, InterfaceEntityType>();
 
@@ -85,12 +85,12 @@ export class InterfaceCollection implements Iterable<InterfaceEntityType> {
     EntityClass: Constructable<T>,
     {parent = null, index = null}: CreateEntityOptions = {},
   ): T {
-    const type = String(Reflect.get(EntityClass, 'NDM_TYPE') ?? '');
+    const type = String(Reflect.get(EntityClass, 'DEVICE_TYPE') ?? '');
     const usedNames = this.#entities
       .filter((entity) => String(entity.type) === type)
       .filter((entity) => !parent || entity.name.startsWith(parent.name))
       .map((entity) => entity.name);
-    const startIndex = type === NDM_INTERFACE_TYPE.Vlan ? 1 : 0;
+    const startIndex = type === DEVICE_INTERFACE_TYPE.Vlan ? 1 : 0;
     const prefix = parent ? `${parent.name}/` : '';
     const id = index !== null ? `${prefix}${type}${index}` : getNextName(type, usedNames, {prefix, startIndex});
 

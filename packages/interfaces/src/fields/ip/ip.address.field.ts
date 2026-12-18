@@ -45,11 +45,11 @@ export class Ipv4AddressField extends BaseField<AddressConfigModel> {
     const mask = _.get(model, 'mask', IP_SUBNET_MASK_CLASS_C);
     const dhcp = _.get(model, 'dhcp', false);
 
-    // In the `ndm` many interfaces have a mock
+    // Many interfaces without the `EthernetIp` trait have a mock
     // `interface ip address dhcp` command which just
     // throws an error. To avoid such errors, this method
     // has a separate branch for those interfaces.
-    if (!this.entity.hasNdmTrait('EthernetIp')) {
+    if (!this.entity.hasTrait('EthernetIp')) {
       const tunnelMask = _.get(model, 'mask', IP_MASK_SINGLE);
       const queryData = address
         ? [NO_COMMAND, {address, mask: tunnelMask}]

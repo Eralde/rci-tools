@@ -14,7 +14,7 @@ import {Ipv4Helper} from '../rci';
 import {Ipv4LayerProcessor} from '../entity-status';
 import {Capability, type With, has} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
-import {DnsServerHelper, type NdmDnsRecord} from '../helpers';
+import {DnsServerHelper, type DnsServerRecord} from '../helpers';
 
 export class Ipv4 extends Capability<'ip'> {
   public static readonly key = 'ip';
@@ -24,7 +24,7 @@ export class Ipv4 extends Capability<'ip'> {
   public readonly gateway: StringField;
   public readonly acceptRemoteDns: BooleanField;
   public readonly mtu: StringField;
-  public readonly dns: ObjectListField<NdmDnsRecord>;
+  public readonly dns: ObjectListField<DnsServerRecord>;
 
   constructor(
     entity: InterfaceEntity,

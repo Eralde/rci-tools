@@ -90,6 +90,45 @@ Shared behavior is expressed through capabilities stored under their key:
 
 Not every entity has every capability. Use `has()` before accessing an optional capability.
 
+### Traits
+
+`InterfaceTrait` is a tag reported in the `traits` array of each interface in the `show interface` reply. In
+`DeviceResponses`, it is at `show[<id>].traits` and stays on the entity as `dto.show.traits`. Tags describe what kinds
+of interface it is, for example `'Ethernet'`, `'Ip'`, or `'Bridge'`. Core entity classes are selected from `show.type`
+in `corePlugin`. Internally, `InterfaceEntity.getIp46Children()` and `getTypeInfo()` check `Ip46` and `Ip6`, while
+`Ipv4AddressField` checks `EthernetIp` to choose between Ethernet and tunnel address write shapes.
+
+An application can check a tag on an entity in a normal collection, or build a collection containing only entities
+with a tag:
+
+```typescript
+import {
+  createEntityModel,
+  type DeviceResponses,
+  type RuntimeInput,
+} from '@rci-tools/interfaces';
+
+declare const responses: DeviceResponses;
+declare const runtime: RuntimeInput;
+
+const model = createEntityModel({runtime: () => runtime});
+const collection = model.fromResponses(responses);
+export const hasIpv6 = collection.get('GigabitEthernet0')?.hasTrait('Ip6') ?? false;
+export const wifiInterfaces = model.fromResponses(responses, {trait: 'Wifi'});
+```
+
+`fromResponses(..., {trait})` keeps only matching entities. Each entity's `deviceEntities` comes from its collection, so
+relationship lookups can miss entities filtered out here, including `getIp46Children()`, role owners, `Include`, and
+`IpoeEntity` port lookups. Capabilities are attached by the resolved entity class through `this.use(...)`; applications
+check them with `has()`. Traits do not map to capability objects.
+
+### Cellular mode
+
+`Mobile.cellularMode` sets which cellular mode the modem may use through the RCI path `mobile.acq`. `CELLULAR_MODE`
+supports `auto` (let the modem choose), `gsm` (2G), `umts` (3G), `lte` (LTE only), and `nr5g` (5G). This setting is
+paired with `CELLULAR_STANDARD` and `Mobile.getCurrentStandard()`, which report the standard in use now, such as 2G
+GPRS, 3G HSPA, 4G+, or 5G.
+
 ## Ports
 
 `PortEntity.link` maps current speed to Mbps, link toggles to booleans, and `last-change` to seconds; unavailable or
@@ -298,7 +337,7 @@ The package does not export `isIsp()`. An application can implement its own rule
 classes:
 
 ```typescript
-import {has, IpoeEntity, Isp, NDM_NETWORK_ROLE, type InterfaceEntity} from '@rci-tools/interfaces';
+import {has, IpoeEntity, Isp, NETWORK_ROLE, type InterfaceEntity} from '@rci-tools/interfaces';
 
 export const isIsp = (entity: InterfaceEntity): boolean => {
   if (!has(entity, Isp)) {
@@ -309,7 +348,7 @@ export const isIsp = (entity: InterfaceEntity): boolean => {
     return true;
   }
 
-  return entity.roles.hasRole(NDM_NETWORK_ROLE.INET) || entity.isp.global.isEnabled;
+  return entity.roles.hasRole(NETWORK_ROLE.INET) || entity.isp.global.isEnabled;
 };
 ```
 

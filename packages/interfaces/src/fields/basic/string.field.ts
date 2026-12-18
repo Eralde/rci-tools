@@ -6,7 +6,7 @@ import type {EntityCore} from '../../entity-core';
 import {NO_COMMAND} from '../../rci';
 
 /**
- * Standard string NDM configuration field implementation.
+ * Standard string device configuration field implementation.
  * It can be used for 'description', 'comment', etc.
  */
 export class StringField extends BaseField<string> {

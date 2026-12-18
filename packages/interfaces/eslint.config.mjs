@@ -93,7 +93,7 @@ const TS_RULES = {
   '@typescript-eslint/member-ordering': OFF,
   '@typescript-eslint/naming-convention': [
     ERROR,
-    {selector: 'variable', format: ['camelCase', 'UPPER_CASE'], filter: 'NDM'},
+    {selector: 'variable', format: ['camelCase', 'UPPER_CASE'], filter: 'DEVICE'},
     {selector: 'enum', format: ['UPPER_CASE']},
     {selector: 'class', format: ['StrictPascalCase'], leadingUnderscore: 'allow'},
     {selector: 'interface', format: ['StrictPascalCase'], leadingUnderscore: 'allow'},

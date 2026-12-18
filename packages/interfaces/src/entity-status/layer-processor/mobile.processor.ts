@@ -9,14 +9,14 @@ import {
 } from '../status.types';
 import {CONNECTION_STATE, YES_NO_VALUE} from '../../rci';
 
-const ndmStageToStatus: Record<string, EntityStatus> = {
+const deviceStageToStatus: Record<string, EntityStatus> = {
   'device': ENTITY_STATUS.INITIALIZING_DEVICE,
   'network': ENTITY_STATUS.WAITING_FOR_NETWORK,
   'base-station': ENTITY_STATUS.CONNECTING_TO_BASE_STATION,
   'scanning': ENTITY_STATUS.SCANNING,
 };
 
-const ndmReasonToStatus: Record<string, EntityStatus> = {
+const deviceReasonToStatus: Record<string, EntityStatus> = {
   'traffic-limit': ENTITY_STATUS.TRAFFIC_LIMIT_EXCEEDED,
   'sim-removed': ENTITY_STATUS.SIM_NOT_INSERTED,
   'sim-invalid': ENTITY_STATUS.SIM_INVALID,
@@ -39,8 +39,8 @@ export class MobileProcessor implements LayerProcessor {
     }
 
     const connectionState = _.get(entityStatus, 'connection-state', '');
-    const ndmStage = layerDetails['mobile']?.stage ?? '';
-    const ndmReason = layerDetails['mobile']?.reason ?? '';
+    const deviceStage = layerDetails['mobile']?.stage ?? '';
+    const deviceReason = layerDetails['mobile']?.reason ?? '';
 
     // This is a workaround for handling the "modem is initializing" state.
     // It is possible to get an incomplete `mobile` detail with no `stage` or `reason` fields:
@@ -76,7 +76,7 @@ export class MobileProcessor implements LayerProcessor {
     //
     // In this case we additionally check the `connection-state` property
     // and return the `INITIALIZING_DEVICE` status the `connection-state === "Initializing"`.
-    if (!ndmStage && !ndmReason && connectionState === CONNECTION_STATE.INITIALIZING) {
+    if (!deviceStage && !deviceReason && connectionState === CONNECTION_STATE.INITIALIZING) {
       return {
         kind: layerStatus,
         status: ENTITY_STATUS.INITIALIZING_DEVICE,
@@ -88,10 +88,10 @@ export class MobileProcessor implements LayerProcessor {
     }
 
     if (layerStatus === 'connecting') {
-      if (_.has(ndmStageToStatus, ndmStage)) {
+      if (_.has(deviceStageToStatus, deviceStage)) {
         return {
           kind: layerStatus,
-          status: ndmStageToStatus[ndmStage] as EntityStatus,
+          status: deviceStageToStatus[deviceStage] as EntityStatus,
           type: STATUS_TYPE.INFO,
           extraInfo: {
             connectionState,
@@ -105,10 +105,10 @@ export class MobileProcessor implements LayerProcessor {
     }
 
     // layerStatus === 'pending'
-    if (_.has(ndmReasonToStatus, ndmReason)) {
+    if (_.has(deviceReasonToStatus, deviceReason)) {
       return {
         kind: layerStatus,
-        status: ndmReasonToStatus[ndmReason] as EntityStatus,
+        status: deviceReasonToStatus[deviceReason] as EntityStatus,
         type: STATUS_TYPE.WARNING,
         extraInfo: {
           connectionState,

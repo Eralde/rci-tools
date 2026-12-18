@@ -7,7 +7,7 @@ import {CELLULAR_STANDARD, type CellularStandard, SIM_CARD_STATE, type SimCardSt
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 
-export enum MOBILE_ACQ {
+export enum CELLULAR_MODE {
   AUTO = 'auto',
   GSM = 'gsm',
   UMTS = 'umts',
@@ -29,14 +29,14 @@ export class Mobile extends Capability<'mobile'> {
   protected readonly entity: InterfaceEntity;
   protected readonly deps: {auth?: AuthField};
   public readonly apn: ApnField;
-  public readonly acq: EnumField<MOBILE_ACQ>;
+  public readonly cellularMode: EnumField<CELLULAR_MODE>;
 
   constructor(entity: InterfaceEntity, deps: {auth?: AuthField} = {}) {
     super();
     this.entity = entity;
     this.deps = deps;
     this.apn = new ApnField(entity);
-    this.acq = new EnumField<MOBILE_ACQ>(entity, MOBILE_ACQ.AUTO, 'mobile.acq');
+    this.cellularMode = new EnumField<CELLULAR_MODE>(entity, CELLULAR_MODE.AUTO, 'mobile.acq');
   }
 
   public isPlugged(): boolean {

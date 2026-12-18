@@ -3,7 +3,7 @@ import type {RciQuery} from '@rci-tools/core';
 import {findDeviceEntity, interlayerLists} from '../../collection';
 import type {IpvcEntity} from '../../entity/dsl/ipvc.entity';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {NDM_INTERFACE_TYPE, NDM_INTERLAYER_NAME, type NdmRciIpvcListItem} from '../../entity-model.types';
+import {DEVICE_INTERFACE_TYPE, INTERLAYER_NAME, type IpvcListItem} from '../../entity-model.types';
 import type {BridgeEntity} from '../../entity/bridge.entity';
 import type {DslEntity} from '../../entity/dsl/dsl.entity';
 import {IpvcRolesField} from './ipvc-roles.field';
@@ -11,7 +11,7 @@ import type {IpvcModel} from './ipvc.types';
 import {type InterfaceIpvcConfiguration} from '../../rci';
 
 export class IpvcField {
-  public readonly ipvcConfiguration: NdmRciIpvcListItem;
+  public readonly ipvcConfiguration: IpvcListItem;
   public readonly roles: IpvcRolesField;
 
   constructor(
@@ -28,7 +28,7 @@ export class IpvcField {
     this.ipvcConfiguration = ipvcConfiguration;
   }
 
-  public static toNdmIpvcConfiguration(model: IpvcModel): InterfaceIpvcConfiguration {
+  public static toIpvcConfiguration(model: IpvcModel): InterfaceIpvcConfiguration {
     return {
       'role': model.role,
       'vpi': model.vpi,
@@ -55,26 +55,26 @@ export class IpvcField {
   }
 
   public isEqualConfiguration(model: IpvcModel): boolean {
-    const ndmConfiguration = IpvcField.toNdmIpvcConfiguration(model);
-    const keysToCompare = Object.keys(ndmConfiguration);
+    const deviceConfiguration = IpvcField.toIpvcConfiguration(model);
+    const keysToCompare = Object.keys(deviceConfiguration);
 
-    return _.isEqual(ndmConfiguration, _.pick(this.ipvcConfiguration, keysToCompare));
+    return _.isEqual(deviceConfiguration, _.pick(this.ipvcConfiguration, keysToCompare));
   }
 
   public makeIpvcQueries(
     parentName: string,
     ipvcModel: IpvcModel,
   ): RciQuery[] {
-    const ipvcConfiguration = IpvcField.toNdmIpvcConfiguration(ipvcModel);
+    const ipvcConfiguration = IpvcField.toIpvcConfiguration(ipvcModel);
     const ipvcData = {...ipvcConfiguration, parent: parentName};
 
-    return makeConfigurationQueries(this.entity.name, NDM_INTERLAYER_NAME.IPVC, ipvcData);
+    return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.IPVC, ipvcData);
   }
 
   public getBridge(): BridgeEntity | null {
     const bridgeName = _.get(this.ipvcConfiguration, 'bridge', '');
     const bridgeEntity = findDeviceEntity(this.entity, bridgeName);
 
-    return bridgeEntity?.type === NDM_INTERFACE_TYPE.Bridge ? bridgeEntity as BridgeEntity : null;
+    return bridgeEntity?.type === DEVICE_INTERFACE_TYPE.Bridge ? bridgeEntity as BridgeEntity : null;
   }
 }

@@ -8,7 +8,7 @@ import {Roles} from '../../capabilities/roles';
 import {
   type EntityDto,
   type InterfaceEntityType,
-  NDM_INTERFACE_TYPE,
+  DEVICE_INTERFACE_TYPE,
 } from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
@@ -16,7 +16,7 @@ import {MacAddressField} from '../../fields';
 import {InterfaceEntity} from '../interface.entity';
 
 export class PvcEntity extends InterfaceEntity {
-  public static readonly NDM_TYPE = NDM_INTERFACE_TYPE.Pvc;
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Pvc;
   public readonly dsl = this.use(new DslLink(this, {ipvc: null}));
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly lifecycle = this.use(new Creatable(this));

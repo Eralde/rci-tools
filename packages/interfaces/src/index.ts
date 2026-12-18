@@ -63,13 +63,13 @@ export type {
   IndestructibleEntityType,
   InterfaceEntityType,
   InterlayerEntityType,
-  NdmInterfaceType,
-  NdmInterlayerName,
-  NdmRciIpoeListItem,
-  NdmRciIpvcListItem,
+  DeviceInterfaceType,
+  InterlayerName,
+  IpoeListItem,
+  IpvcListItem,
 } from './entity-model.types';
-export type {NdmTrait} from './ndm-trait';
-export {CUSTOM_INTERFACE_TYPE, NDM_INTERFACE_TYPE, NDM_INTERLAYER_NAME} from './entity-model.types';
+export type {InterfaceTrait} from './interface-trait';
+export {CUSTOM_INTERFACE_TYPE, DEVICE_INTERFACE_TYPE, INTERLAYER_NAME} from './entity-model.types';
 export {PVC_SUFFIX, VLAN_SUFFIX} from './entity-model.constants';
 
 // Capabilities and capability type helpers.
@@ -78,7 +78,7 @@ export type {AssertNever, CapabilityClass, KeyMismatches, KeyOf, With} from './c
 export {Creatable, Deletable, InterlayerDeletable, IpvcDeletable} from './capabilities/lifecycle';
 export type {InterlayerCreation} from './capabilities/lifecycle';
 export {DslLink} from './capabilities/dsl-link';
-export {ExtendedMobile, Mobile, SimMobile, MOBILE_ACQ} from './capabilities/mobile';
+export {ExtendedMobile, Mobile, SimMobile, CELLULAR_MODE} from './capabilities/mobile';
 export type {MobileConnectionInfo} from './capabilities/mobile';
 export {Igmp} from './capabilities/igmp';
 export {Include} from './capabilities/include';
@@ -149,7 +149,7 @@ export {StatusProcessor} from './entity-status/status-processor';
 export {
   CELLULAR_STANDARD,
   MOBILE_PDP,
-  NDM_NETWORK_ROLE,
+  NETWORK_ROLE,
   SIM_CARD_STATE,
   WIFI_BAND,
   WIFI_ENCRYPTION,
@@ -157,7 +157,7 @@ export {
 export type {
   CellularStandard,
   MobilePdp,
-  NdmNetworkRole,
+  NetworkRole,
   SimCardState,
   WifiBand,
   WifiEncryption,
@@ -172,9 +172,9 @@ export type {
   Ipv6AddressValue,
   Ipv6NameServerValue,
   Ipv6PrefixValue,
-  NdmDetailsItem,
-  NdmLayerName,
-  NdmLayerStatus,
+  LayerDetailsItem,
+  LayerName,
+  LayerStatus,
 } from './rci/types';
-export type {NdmDnsRecord} from './helpers/dns-server.helper';
+export type {DnsServerRecord} from './helpers/dns-server.helper';
 export type {RciQuery} from '@rci-tools/core';

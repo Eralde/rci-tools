@@ -8,7 +8,7 @@ import {Roles} from '../../capabilities/roles';
 import {
   type EntityDto,
   type InterfaceEntityType,
-  NDM_INTERLAYER_NAME,
+  INTERLAYER_NAME,
 } from '../../entity-model.types';
 import {KNOWN_COMPONENT, KNOWN_FEATURE, type ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
@@ -27,7 +27,7 @@ const WPA_EAP_SERVER_PORT_PATH = `${WPA_EAP_SERVER_PATH}.port`;
 const WPA_EAP_SERVER_SECRET_PATH = `${WPA_EAP_SETTINGS_PATH}.secret`;
 
 export class SegmentEntity extends InterfaceEntity {
-  public static readonly NDM_INTERLAYER = NDM_INTERLAYER_NAME.ISEG;
+  public static readonly DEVICE_INTERLAYER = INTERLAYER_NAME.ISEG;
   public static readonly creation = segmentCreation;
 
   public readonly roles: Roles = this.use(new Roles(this));
@@ -47,7 +47,7 @@ export class SegmentEntity extends InterfaceEntity {
   public readonly radiusSecret = new StringField(this, WPA_EAP_SERVER_SECRET_PATH, {
     requires: [component(KNOWN_COMPONENT.WPA_EAP)],
   });
-  public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.NDM_INTERLAYER));
+  public readonly lifecycle = this.use(new InterlayerDeletable(this, SegmentEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);

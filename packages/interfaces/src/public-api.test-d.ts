@@ -12,6 +12,7 @@ import type {
   BaseField,
   BooleanField,
   BridgeEntity,
+  CELLULAR_MODE,
   Capability,
   CapabilityClass,
   CdcEthernetEntity,
@@ -54,6 +55,7 @@ import type {
   InterfaceCollectionOptions,
   InterfaceEntity,
   InterfaceEntityType,
+  InterfaceTrait,
   InterfaceIpoeConfiguration,
   InterfaceIpoeReadConfiguration,
   InterfaceIpvcConfiguration,
@@ -112,16 +114,15 @@ import type {
   ModelContext,
   ModelLogger,
   ModelPlugin,
-  NdmDetailsItem,
-  NdmDnsRecord,
-  NdmInterfaceType,
-  NdmInterlayerName,
-  NdmLayerName,
-  NdmLayerStatus,
-  NdmNetworkRole,
-  NdmRciIpoeListItem,
-  NdmRciIpvcListItem,
-  NdmTrait,
+  LayerDetailsItem,
+  DnsServerRecord,
+  DeviceInterfaceType,
+  InterlayerName,
+  LayerName,
+  LayerStatus,
+  NetworkRole,
+  IpoeListItem,
+  IpvcListItem,
   NetworkIpoeModel,
   NetworkIpoeRole,
   ObjectListField,
@@ -283,16 +284,16 @@ export type PublicTypes = [
   ModelContext,
   ModelLogger,
   ModelPlugin,
-  NdmDetailsItem,
-  NdmDnsRecord,
-  NdmInterfaceType,
-  NdmInterlayerName,
-  NdmLayerName,
-  NdmLayerStatus,
-  NdmNetworkRole,
-  NdmRciIpoeListItem,
-  NdmRciIpvcListItem,
-  NdmTrait,
+  LayerDetailsItem,
+  DnsServerRecord,
+  DeviceInterfaceType,
+  InterlayerName,
+  LayerName,
+  LayerStatus,
+  NetworkRole,
+  IpoeListItem,
+  IpvcListItem,
+  InterfaceTrait,
   NetworkIpoeModel,
   NetworkIpoeRole,
   ObjectListField<unknown>,
@@ -345,7 +346,9 @@ export type PublicTypes = [
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<InterfaceEntity['hasTrait']>().toEqualTypeOf<(trait: InterfaceTrait) => boolean>();
 expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string>();
+expectTypeOf<Mobile['cellularMode']>().toEqualTypeOf<EnumField<CELLULAR_MODE>>();
 expectTypeOf<PortEntity['link']>().toEqualTypeOf<PortLink>();
 expectTypeOf<PortEntity['medium']>().toEqualTypeOf<PortMedium>();
 expectTypeOf<PortEntity['sfp']>().toEqualTypeOf<PortSfp | null>();
@@ -416,3 +419,14 @@ api.readBatch(api.portPhy, collection.deviceEntities);
 const ports = collection.deviceEntities.filter((entity) => entity instanceof api.PortEntity);
 
 api.readBatch(api.portPhy, ports);
+
+declare const traitResponses: DeviceResponses;
+declare const traitRuntime: RuntimeInput;
+
+const traitModel = api.createEntityModel({runtime: () => traitRuntime});
+const fullTraitCollection = traitModel.fromResponses(traitResponses);
+const hasIpv6Trait = fullTraitCollection.get('GigabitEthernet0')?.hasTrait('Ip6') ?? false;
+const wifiTraitCollection = traitModel.fromResponses(traitResponses, {trait: 'Wifi'});
+
+expectTypeOf(hasIpv6Trait).toEqualTypeOf<boolean>();
+expectTypeOf(wifiTraitCollection).toEqualTypeOf<InterfaceCollection>();

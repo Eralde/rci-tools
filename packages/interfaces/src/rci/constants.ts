@@ -10,14 +10,14 @@ export const YES_NO_VALUE = {
 
 export type YesNo = Values<typeof YES_NO_VALUE>;
 
-export const NDM_NETWORK_ROLE = {
+export const NETWORK_ROLE = {
   INET: 'inet',
   IPTV: 'iptv',
   VOIP: 'voip',
   MISC: 'misc',
 } as const;
 
-export type NdmNetworkRole = Values<typeof NDM_NETWORK_ROLE>;
+export type NetworkRole = Values<typeof NETWORK_ROLE>;
 
 export const SECURITY_LEVEL = {
   PUBLIC: 'public',
