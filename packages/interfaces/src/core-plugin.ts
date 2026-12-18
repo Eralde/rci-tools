@@ -2,17 +2,23 @@ import * as _ from 'lodash-es';
 import type {Constructable} from './rci';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
 import {
-  type EntityDto,
-  type InterfaceEntityType,
   DEVICE_INTERFACE_TYPE,
   type DeviceInterfaceType,
+  type EntityDto,
+  type InterfaceEntityType,
   showData,
 } from './entity-model.types';
 import {CommonEntity} from './entity/common.entity';
 import {PortEntity} from './entity/port.entity';
 import {L2tpEntity, PppoeEntity, PptpEntity} from './entity/tunnel';
 import {DslEntity, IpvcEntity, PvcEntity} from './entity/dsl';
-import {GigabitEthernetEntity, IpoeEntity, VlanEntity, XGigabitEthernetEntity} from './entity/ethernet';
+import {
+  FastEthernetEntity,
+  GigabitEthernetEntity,
+  IpoeEntity,
+  VlanEntity,
+  XGigabitEthernetEntity,
+} from './entity/ethernet';
 import {AccessPointEntity, WifiMasterEntity, WifiStationEntity} from './entity/wifi';
 import {BridgeEntity} from './entity/bridge.entity';
 import {ClatEntity, DsliteEntity, MaptEntity} from './entity/ip46';
@@ -41,11 +47,7 @@ const TYPE_ENTITIES: Array<[DeviceInterfaceType, Constructable<InterfaceEntityTy
 
   [DEVICE_INTERFACE_TYPE.XGigabitEthernet, XGigabitEthernetEntity],
   [DEVICE_INTERFACE_TYPE.GigabitEthernet, GigabitEthernetEntity],
-  // We do not need a separate entity class for the `FastEthernet<N>` interface
-  // because any Ethernet WAN configured on a FE device will require a VLAN interface
-  // (for GE devices this is not true: by default, a WAN connection is configured
-  // over `GigabitEthernet1` w/o VLAN)
-  [DEVICE_INTERFACE_TYPE.FastEthernet, CommonEntity],
+  [DEVICE_INTERFACE_TYPE.FastEthernet, FastEthernetEntity],
   [DEVICE_INTERFACE_TYPE.Port, PortEntity],
 
   [DEVICE_INTERFACE_TYPE.WifiMaster, WifiMasterEntity],

@@ -1,16 +1,11 @@
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {Creatable} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {Creatable, Igmp, Ipv4, Ipv6, Isp, Roles} from '../../capabilities';
 import {
+  DEVICE_INTERFACE_TYPE,
   type EntityDto,
   type EntityTypeInfo,
   type InterfaceEntityType,
-  DEVICE_INTERFACE_TYPE,
 } from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
 import {MacAddressField} from '../../fields';

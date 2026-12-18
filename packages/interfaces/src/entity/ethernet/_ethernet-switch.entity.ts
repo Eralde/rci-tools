@@ -1,10 +1,6 @@
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {Roles} from '../../capabilities/roles';
+import {Igmp, Ipv4, Ipv6, Isp, Roles} from '../../capabilities';
 import type {EntityDto, EntityTypeInfo} from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
 import {MacAddressField} from '../../fields';

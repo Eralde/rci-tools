@@ -1,17 +1,12 @@
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../../context';
-import {interlayerLists, type InterfaceCollection} from '../../collection';
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {InterlayerDeletable, ipoeCreation} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {type InterfaceCollection, interlayerLists} from '../../collection';
+import {Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Roles, ipoeCreation} from '../../capabilities';
 import {
   type EntityDto,
   type EntityTypeInfo,
-  type InterfaceEntityType,
   INTERLAYER_NAME,
+  type InterfaceEntityType,
   type IpoeListItem,
 } from '../../entity-model.types';
 import {IpoeField, MacAddressField} from '../../fields';

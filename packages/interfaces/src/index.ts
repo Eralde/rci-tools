@@ -1,12 +1,7 @@
 // Model construction and runtime inputs.
 export {createEntityModel} from './entity-model';
 export {fromResults, snapshotQueries} from './snapshot-recipe';
-export type {
-  SnapshotQuery,
-  SnapshotQueryGroup,
-  SnapshotQueryKey,
-  SnapshotResults,
-} from './snapshot-recipe';
+export type {SnapshotQuery, SnapshotQueryGroup, SnapshotQueryKey, SnapshotResults} from './snapshot-recipe';
 // Pure per-interface reads outside the collection snapshot.
 export {interfaceRrd} from './reads/interface-rrd';
 export type {InterfaceRrdAttribute} from './reads/interface-rrd';
@@ -32,9 +27,10 @@ export {ClatEntity} from './entity/ip46/clat.entity';
 export {CommonEntity} from './entity/common.entity';
 export {DslEntity} from './entity/dsl/dsl.entity';
 export {DsliteEntity} from './entity/ip46/dslite.entity';
+export {FastEthernetEntity} from './entity/ethernet/fast-ethernet.entity';
 export {GigabitEthernetEntity} from './entity/ethernet/gigabit-ethernet.entity';
 export {IpoeEntity} from './entity/ethernet/ipoe.entity';
-export {IpvcEntity, getIpvcTypeInfo} from './entity/dsl/ipvc.entity';
+export {getIpvcTypeInfo, IpvcEntity} from './entity/dsl/ipvc.entity';
 export {InterfaceEntity} from './entity/interface.entity';
 export {L2tpEntity} from './entity/tunnel/l2tp.entity';
 export {MaptEntity} from './entity/ip46/mapt.entity';
@@ -56,14 +52,14 @@ export type {EntityCore} from './entity-core';
 export type {
   CreatableEntityType,
   CustomInterfaceType,
+  DeletableOnlyEntityType,
+  DeviceInterfaceType,
   EntityDto,
   EntityTypeInfo,
   EntityTypePart,
-  DeletableOnlyEntityType,
   IndestructibleEntityType,
   InterfaceEntityType,
   InterlayerEntityType,
-  DeviceInterfaceType,
   InterlayerName,
   IpoeListItem,
   IpvcListItem,
@@ -78,7 +74,7 @@ export type {AssertNever, CapabilityClass, KeyMismatches, KeyOf, With} from './c
 export {Creatable, Deletable, InterlayerDeletable, IpvcDeletable} from './capabilities/lifecycle';
 export type {InterlayerCreation} from './capabilities/lifecycle';
 export {DslLink} from './capabilities/dsl-link';
-export {ExtendedMobile, Mobile, SimMobile, CELLULAR_MODE} from './capabilities/mobile';
+export {CELLULAR_MODE, ExtendedMobile, Mobile, SimMobile} from './capabilities/mobile';
 export type {MobileConnectionInfo} from './capabilities/mobile';
 export {Igmp} from './capabilities/igmp';
 export {Include} from './capabilities/include';
@@ -107,7 +103,7 @@ export type {IpvcModel} from './fields/dsl/ipvc.types';
 export {IpvcRolesField} from './fields/dsl/ipvc-roles.field';
 export {OpmodeField} from './fields/dsl/opmode.field';
 export type {OpmodeModel} from './fields/dsl/opmode.field';
-export {feature, component, custom, unavailable} from './fields/requirements';
+export {component, custom, feature, unavailable} from './fields/requirements';
 export type {FieldRequirement} from './fields/requirements';
 export {AdjustMssField} from './fields/ip/adjust-mss.field';
 export {Ipv4AddressField} from './fields/ip/ip.address.field';
@@ -121,7 +117,7 @@ export {IsegField} from './fields/iseg/iseg.field';
 export type {IsegModel} from './fields/iseg/iseg.types';
 export {ObjectListField} from './fields/list/object.list.field';
 export type {RciListType} from './fields/list/list.types';
-export {MacAddressField, MAC_ADDRESS_MODE} from './fields/mac.address.field';
+export {MAC_ADDRESS_MODE, MacAddressField} from './fields/mac.address.field';
 export type {MacAddressConfiguration} from './fields/mac.address.field';
 export {ApnField} from './fields/mobile/apn.field';
 export type {ApnModel} from './fields/mobile/apn.field';
@@ -146,22 +142,8 @@ export type {
 export {StatusProcessor} from './entity-status/status-processor';
 
 // RCI model types shared with the public entity and field signatures.
-export {
-  CELLULAR_STANDARD,
-  MOBILE_PDP,
-  NETWORK_ROLE,
-  SIM_CARD_STATE,
-  WIFI_BAND,
-  WIFI_ENCRYPTION,
-} from './rci/constants';
-export type {
-  CellularStandard,
-  MobilePdp,
-  NetworkRole,
-  SimCardState,
-  WifiBand,
-  WifiEncryption,
-} from './rci/constants';
+export {CELLULAR_STANDARD, MOBILE_PDP, NETWORK_ROLE, SIM_CARD_STATE, WIFI_BAND, WIFI_ENCRYPTION} from './rci/constants';
+export type {CellularStandard, MobilePdp, NetworkRole, SimCardState, WifiBand, WifiEncryption} from './rci/constants';
 export type {
   InterfaceIpoeConfiguration,
   InterfaceIpoeReadConfiguration,
