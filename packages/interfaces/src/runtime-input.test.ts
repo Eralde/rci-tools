@@ -156,17 +156,20 @@ describe('runtime input', () => {
 
         if (entity instanceof SegmentEntity && entity.name === 'Bridge0') {
           expect(entity.isHomeSegment()).toBe(true);
+
           sawHomeSegment = true;
         }
 
         if (entity instanceof WifiMasterEntity && entity.name === 'WifiMaster0') {
           expect(entity.band()).toBe(WIFI_BAND.BAND_2_GHZ);
+
           sawDefaultMaster = true;
         }
 
         if (entity instanceof WifiStationEntity && entity.name.startsWith('WifiMaster0/')) {
           expect(entity.getBand()).toBe(WIFI_BAND.BAND_2_GHZ);
           expect(entity.wifi.band()).toBe(WIFI_BAND.BAND_2_GHZ);
+
           sawDefaultStation = true;
         }
       }

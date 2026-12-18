@@ -68,6 +68,7 @@ describe('RciQueue', () => {
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
 
       const completed = vi.fn();
+
       queue.state$.subscribe({complete: completed});
 
       queue.destroy();
@@ -273,6 +274,7 @@ describe('RciQueue', () => {
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
 
       const sub1 = queue.addTask({path: 'show.version'}).subscribe();
+
       sub1.unsubscribe();
 
       // Another task should still flush correctly
@@ -291,6 +293,7 @@ describe('RciQueue', () => {
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100});
 
       const subscription = queue.addTask({path: 'show.version'}).subscribe();
+
       subscription.unsubscribe();
 
       vi.advanceTimersByTime(100);
@@ -304,6 +307,7 @@ describe('RciQueue', () => {
       const results: unknown[] = [];
 
       const removed = queue.addTask({path: 'show.version'}).subscribe();
+
       queue.addTask({path: 'show.system'}).subscribe((result) => results.push(result));
       removed.unsubscribe();
 
@@ -317,10 +321,13 @@ describe('RciQueue', () => {
     it('leaves an in-flight task alone when its subscriber unsubscribes', () => {
       const transport = makeTransport();
       const response$ = new Subject<BaseHttpResponse>();
+
       vi.mocked(transport.post).mockReturnValue(response$);
+
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});
 
       const subscription = queue.addTask({path: 'show.version'}).subscribe();
+
       vi.advanceTimersByTime(0);
       expect(transport.post).toHaveBeenCalledTimes(1);
 
@@ -345,6 +352,7 @@ describe('RciQueue', () => {
       respondToQueryArray(transport, (queryArray) => of(queryArray));
 
       const removed = queue.addTask({path: 'show.version'}).subscribe();
+
       queue.addTask({path: 'show.version'}).subscribe((result) => results.push(result));
       removed.unsubscribe();
 
@@ -369,6 +377,7 @@ describe('RciQueue', () => {
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 100, scheduler});
 
       const removed = queue.addTask({path: 'show.version'}).subscribe();
+
       queue.addTask({path: 'show.system'}).subscribe();
       removed.unsubscribe();
 
@@ -431,7 +440,9 @@ describe('RciQueue', () => {
   describe('scheduler error handling', () => {
     it('delivers a malformed batch reply to queue subscribers as RciHttpError', () => {
       const transport = makeTransport();
+
       vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {}}));
+
       const queue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0});
       const error = vi.fn();
 

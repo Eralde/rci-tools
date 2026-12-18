@@ -60,6 +60,7 @@ describe('RciPayloadHelper', () => {
 
     it(`should move "system configuration save" to end (sortMask=${QUERY_SORT.SAVE_CONFIGURATION_LAST})`, () => {
       const {queryArray} = RciPayloadHelper.compactQueries(queries, QUERY_SORT.SAVE_CONFIGURATION_LAST);
+
       // "system.configuration.save" should be last
       expect(last(queryArray)).toEqual(expectObjectContainingPath(SYSTEM_CONFIGURATION_SAVE));
     });
@@ -206,6 +207,7 @@ describe('RciPayloadHelper', () => {
 
       // should match the original list, but each item processed with toQueryObject
       const expected = list.map(q => RciPayloadHelper['toQueryObject'](q));
+
       expect(inflated).toEqual(expected);
     }
   });

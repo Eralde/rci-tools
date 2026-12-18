@@ -14,6 +14,7 @@ export class Roles extends Capability<'roles'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
   }
 

@@ -127,6 +127,7 @@ describe('RciQueue stats collection', () => {
     vi.advanceTimersByTime(0);
 
     const stats = await statsPromise;
+
     expect(stats.success).toBe(false);
     expect(stats.error).toBe(error);
   });
@@ -136,6 +137,7 @@ describe('RciQueue stats collection', () => {
     const collector = new QueryStatsCollector();
 
     collector.toggle(true);
+
     collector.collect = vi.fn(() => {
       throw new Error('collector crash');
     });

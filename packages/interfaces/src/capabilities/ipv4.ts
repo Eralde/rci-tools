@@ -31,6 +31,7 @@ export class Ipv4 extends Capability<'ip'> {
     options: {unavailable?: ReadonlyArray<'mtu' | 'dns'>} = {},
   ) {
     super();
+
     this.entity = entity;
     this.address = new Ipv4AddressField(entity);
     this.gateway = new StringField(entity, IP_GATEWAY);

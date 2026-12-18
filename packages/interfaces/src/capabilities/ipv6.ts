@@ -25,6 +25,7 @@ export class Ipv6 extends Capability<'ipv6'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
     this.address = new Ipv6AddressField(entity);
     this.prefix = new Ipv6PrefixField(entity);

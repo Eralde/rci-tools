@@ -16,6 +16,7 @@ export class Include extends Capability<'include'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
   }
 

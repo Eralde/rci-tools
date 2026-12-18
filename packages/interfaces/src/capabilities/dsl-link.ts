@@ -15,6 +15,7 @@ export class DslLink extends Capability<'dsl'> {
 
   constructor(entity: InterfaceEntity, deps: {ipvc: IpvcField | null}) {
     super();
+
     this.entity = entity;
     this.deps = deps;
   }

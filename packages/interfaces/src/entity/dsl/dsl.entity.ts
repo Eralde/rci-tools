@@ -26,6 +26,7 @@ class DslRoles extends Roles {
 
   constructor(entity: InterfaceEntity, deps: {ipvc: IpvcField | null}) {
     super(entity);
+
     this.ipvc = deps.ipvc;
   }
 

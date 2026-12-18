@@ -27,6 +27,7 @@ describe('TimerScheduler', () => {
     const next = vi.fn();
 
     const sub = scheduler.schedule(batch$).subscribe({next});
+
     sub.unsubscribe();
     vi.advanceTimersByTime(25);
 

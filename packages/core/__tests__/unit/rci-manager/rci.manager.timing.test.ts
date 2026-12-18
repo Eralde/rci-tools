@@ -39,7 +39,9 @@ describe('RciManager timing options', () => {
 
   it('applies requestTimeout to execute()', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const manager = new RciManager('http://device', transport, {requestTimeout: 1000});
     const errors: unknown[] = [];
 
@@ -57,7 +59,9 @@ describe('RciManager timing options', () => {
 
   it('applies requestTimeout to both queues', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const manager = new RciManager('http://device', transport, {requestTimeout: 1000});
     const batchErrors: unknown[] = [];
     const priorityErrors: unknown[] = [];
@@ -88,7 +92,9 @@ describe('RciManager timing options', () => {
 
   it('requestTimeout 0 disables the timeout', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const manager = new RciManager('http://device', transport, {requestTimeout: 0});
     const errors: unknown[] = [];
 
@@ -105,7 +111,9 @@ describe('RciManager timing options', () => {
 
   it('defaults requestTimeout to 60 seconds', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const manager = new RciManager('http://device', transport);
     const errors: unknown[] = [];
 
@@ -122,13 +130,16 @@ describe('RciManager timing options', () => {
 
   it('copies timing options at construction', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const options = {requestTimeout: 1000, batchTimeout: 50};
     const manager = new RciManager('http://device', transport, options);
     const errors: unknown[] = [];
 
     options.requestTimeout = 0;
     options.batchTimeout = 500;
+
     manager.queue({path: 'show.version'}).subscribe({error: error => errors.push(error)});
 
     vi.advanceTimersByTime(49);
@@ -146,7 +157,9 @@ describe('RciManager timing options', () => {
 
   it('applies requestTimeout in a standalone RciQueue', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
+
     const queue = new RciQueue(RCI, transport, {batchTimeout: 0, requestTimeout: 500});
     const errors: unknown[] = [];
 

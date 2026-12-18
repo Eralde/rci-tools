@@ -10,6 +10,7 @@ export class Igmp extends Capability<'igmp'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
     this.upstream = new BooleanField(entity, 'igmp.upstream');
     this.downstream = new BooleanField(entity, 'igmp.downstream');

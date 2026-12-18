@@ -26,6 +26,7 @@ export class Wifi extends Capability<'wifi'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
     this.ssid = new StringField(entity, 'ssid');
     this.psk = new WrappedStringField(entity, 'authentication.wpa-psk', 'psk');

@@ -115,6 +115,7 @@ export class RciPayloadHelper {
         });
 
       chunks.push(chunk);
+
       startIdx = endIdx;
     }
 

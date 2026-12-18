@@ -148,6 +148,7 @@ describe('RciQueue with a busy blocker queue', () => {
     const batchQueue = new RciQueue(FAKE_RCI, transport, {batchTimeout: 0, blockerQueue: priorityQueue});
 
     const subscription = batchQueue.addTask({path: 'show.version'}).subscribe();
+
     vi.advanceTimersByTime(0);
 
     // the batch is in flight, its response withheld

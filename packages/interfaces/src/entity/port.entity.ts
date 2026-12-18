@@ -124,6 +124,7 @@ class PortRoles extends Roles {
 
   constructor(entity: InterfaceEntity, label: string) {
     super(entity);
+
     this.label = label;
   }
 

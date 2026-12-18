@@ -24,6 +24,7 @@ export class Deletable extends Capability<'lifecycle'> {
 
   constructor(entity: InterfaceEntity) {
     super();
+
     this.entity = entity;
   }
 
@@ -43,6 +44,7 @@ export class InterlayerDeletable extends Deletable {
 
   constructor(entity: InterfaceEntity, interlayer: string) {
     super(entity);
+
     this.interlayer = interlayer;
   }
 

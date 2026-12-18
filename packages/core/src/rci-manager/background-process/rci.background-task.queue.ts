@@ -125,7 +125,9 @@ export class RciBackgroundTaskQueue<QueryPath extends string = string> {
       process.destroy();
       trigger.complete();
     });
+
     this.queuedProcesses = [];
+
     this.nextProcess$.complete();
     this.stateSub$.complete();
   }

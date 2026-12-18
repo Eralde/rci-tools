@@ -15,6 +15,7 @@ describe('RciManager stats', () => {
   it('emits stats after a batch completes when enabled', async () => {
     const transport = makeTransport();
     const manager = new RciManager('http://device', transport);
+
     manager.toggleStats(true);
 
     const statsPromise = firstValueFrom(manager.stats$.pipe(take(1)));
@@ -23,6 +24,7 @@ describe('RciManager stats', () => {
     vi.advanceTimersByTime(20);
 
     const stats = await statsPromise;
+
     expect(stats.queueName).toBe('batch');
     expect(stats.taskCount).toBeGreaterThanOrEqual(1);
     expect(stats.success).toBe(true);
@@ -56,6 +58,7 @@ describe('RciManager stats', () => {
   it('emits ordered queryPaths for completed batch when stats are enabled', async () => {
     const transport = makeTransport();
     const manager = new RciManager('http://device', transport);
+
     manager.toggleStats(true);
 
     const statsPromise = firstValueFrom(manager.stats$.pipe(take(1)));
@@ -65,6 +68,7 @@ describe('RciManager stats', () => {
     vi.advanceTimersByTime(20);
 
     const stats = await statsPromise;
+
     expect(stats.queryPaths).toEqual(['show.version', 'show.system']);
   });
 });

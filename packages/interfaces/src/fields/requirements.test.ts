@@ -74,7 +74,9 @@ describe('field requirements', () => {
     const field = new StringField(vlan, 'description', {requires: [feature('wps'), component('wifi')]});
 
     expect(field.isAvailable()).toBe(false);
+
     runtime.components = {wifi: true};
+
     expect(field.isAvailable()).toBe(true);
     expect(field.writeConfig('x')).not.toEqual([]);
   });
@@ -152,9 +154,11 @@ describe('requirements on entity fields', () => {
     }
 
     runtime.features = {};
+
     expect(segment.iappKey.isAvailable()).toBe(false);
 
     runtime.features = {wifi_ft: true};
+
     expect(segment.iappKey.isAvailable()).toBe(true);
     expect(segment.iappKey.writeConfig('x')).not.toEqual([]);
   });
@@ -168,9 +172,11 @@ describe('requirements on entity fields', () => {
     }
 
     runtime.features = {};
+
     expect(accessPoint.mlo.isAvailable()).toBe(false);
 
     runtime.features = {wifi7: true};
+
     expect(accessPoint.mlo.isAvailable()).toBe(true);
     expect(accessPoint.mlo.writeConfig(true)).not.toEqual([]);
   });
@@ -184,9 +190,11 @@ describe('requirements on entity fields', () => {
     }
 
     runtime.mode = 'router';
+
     expect(station.isp.standby.isAvailable()).toBe(true);
 
     runtime.mode = 'client';
+
     expect(station.isp.standby.isAvailable()).toBe(false);
     expect(station.isp.standby.writeConfig({isEnabled: false})).toEqual([]);
   });

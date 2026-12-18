@@ -74,6 +74,7 @@ describe('RciManager.destroy', () => {
 
   it('destroys background queues created before destroy', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
 
     const manager = new RciManager('http://device', transport);

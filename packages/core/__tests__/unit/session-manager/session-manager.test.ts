@@ -104,6 +104,7 @@ describe('SessionManager', () => {
     const session = new SessionManager('http://device', transport);
 
     const subscription = session.login('admin', 'password').subscribe();
+
     expect(authErrorSuspension.suspend).toHaveBeenCalledTimes(1);
 
     subscription.unsubscribe();
@@ -251,10 +252,12 @@ describe('SessionManager', () => {
     staleInitialSubscription.unsubscribe();
 
     const currentResults: boolean[] = [];
+
     session.login('second', 'password').subscribe((value) => currentResults.push(value));
     expect(get).toHaveBeenCalledTimes(2);
 
     const staleResults: boolean[] = [];
+
     stale$.subscribe((value) => staleResults.push(value));
     expect(get).toHaveBeenCalledTimes(2);
 
@@ -289,6 +292,7 @@ describe('SessionManager', () => {
 
     const md5 = createHash('md5').update('b:Keenetic:pb').digest('hex');
     const expected = createHash('sha256').update(`challenge-token${md5}`).digest('hex');
+
     expect(post).toHaveBeenCalledOnce();
     expect(post).toHaveBeenCalledWith('http://device/auth', {login: 'b', password: expected});
   });
@@ -351,7 +355,9 @@ describe('SessionManager', () => {
   it('keeps auth errors muted until the last overlapping login settles', async () => {
     const handler = new AuthErrorHandler();
     const emitted = vi.fn();
+
     handler.authError$.subscribe(emitted);
+
     const transport = makeTransport({
       get: vi.fn().mockReturnValue(NEVER),
       authErrorSuspension: handler,
@@ -382,7 +388,9 @@ describe('SessionManager', () => {
   it('suppresses nested final validation but emits for standalone isAuthenticated', async () => {
     const handler = new AuthErrorHandler();
     const emitted = vi.fn();
+
     handler.authError$.subscribe(emitted);
+
     const initialResponse = {
       status: 401,
       data: {},
@@ -799,6 +807,7 @@ describe('SessionManager.loginDetailed()', () => {
     });
     const session = new SessionManager('http://device', transport);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
     session.toggleErrorLogging(true);
 
     try {
@@ -822,6 +831,7 @@ describe('SessionManager.loginDetailed()', () => {
     });
     const session = new SessionManager('http://device', transport);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
     session.toggleErrorLogging(true);
 
     try {

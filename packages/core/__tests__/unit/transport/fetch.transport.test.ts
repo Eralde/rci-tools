@@ -13,6 +13,7 @@ describe('FetchTransport', () => {
   beforeEach(() => {
     transport = new FetchTransport();
     authErrorCount = 0;
+
     transport.authError$.subscribe(() => authErrorCount++);
   });
 
@@ -167,6 +168,7 @@ describe('FetchTransport', () => {
 
     it('reports a network failure as status null', async () => {
       const cause = new TypeError('fetch failed');
+
       vi.spyOn(global, 'fetch').mockRejectedValue(cause);
 
       const error = await firstValueFrom(transport.get('http://example.com/auth')).catch((reason) => reason);
@@ -180,6 +182,7 @@ describe('FetchTransport', () => {
     it('reports a failure to read the body as RciHttpError', async () => {
       const cause = new TypeError('body stream failed');
       const fetchResponse = makeResponse(200);
+
       vi.spyOn(fetchResponse, 'text').mockRejectedValue(cause);
       vi.spyOn(global, 'fetch').mockResolvedValue(fetchResponse);
 
@@ -194,6 +197,7 @@ describe('FetchTransport', () => {
     it('keeps a 401 status and emits authError$ when reading the body fails', async () => {
       const cause = new TypeError('body stream failed');
       const fetchResponse = makeResponse(401);
+
       vi.spyOn(fetchResponse, 'text').mockRejectedValue(cause);
       vi.spyOn(global, 'fetch').mockResolvedValue(fetchResponse);
 

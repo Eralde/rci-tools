@@ -30,6 +30,7 @@ describe('AuthErrorHandler', () => {
     it('emits to authError$ exactly once on 401 and rethrows', async () => {
       const handler = new AuthErrorHandler();
       const spy = vi.fn();
+
       handler.authError$.subscribe(spy);
 
       const err = new RciHttpError('HTTP 401', {status: 401});
@@ -45,6 +46,7 @@ describe('AuthErrorHandler', () => {
     it('does not emit to authError$ on non-401 and rethrows', async () => {
       const handler = new AuthErrorHandler();
       const spy = vi.fn();
+
       handler.authError$.subscribe(spy);
 
       const err = new RciHttpError('HTTP 500', {status: 500});
@@ -62,13 +64,16 @@ describe('AuthErrorHandler', () => {
       const result = await firstValueFrom(
         of(1, 2, 3).pipe(handler.handleAuthError<number>(), toArray()),
       );
+
       expect(result).toEqual([1, 2, 3]);
     });
 
     it('suppresses a 401 while suspended and still rethrows it', async () => {
       const handler = new AuthErrorHandler();
       const emitted = vi.fn();
+
       handler.authError$.subscribe(emitted);
+
       const error = new RciHttpError('HTTP 401', {status: 401});
 
       handler.suspend();
@@ -85,7 +90,9 @@ describe('AuthErrorHandler', () => {
     it('keeps 401s suppressed until the outermost resume', async () => {
       const handler = new AuthErrorHandler();
       const emitted = vi.fn();
+
       handler.authError$.subscribe(emitted);
+
       const error = new RciHttpError('HTTP 401', {status: 401});
 
       handler.suspend();
@@ -110,7 +117,9 @@ describe('AuthErrorHandler', () => {
     it('does not let resume underflow affect a later suspension', async () => {
       const handler = new AuthErrorHandler();
       const emitted = vi.fn();
+
       handler.authError$.subscribe(emitted);
+
       const error = new RciHttpError('HTTP 401', {status: 401});
 
       handler.resume();
@@ -133,6 +142,7 @@ describe('AuthErrorHandler', () => {
     it('completes authError$', async () => {
       const handler = new AuthErrorHandler();
       const completed = vi.fn();
+
       handler.authError$.subscribe({complete: completed});
 
       handler.destroy();

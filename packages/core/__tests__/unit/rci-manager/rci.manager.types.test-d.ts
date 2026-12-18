@@ -163,6 +163,7 @@ describe('RciManager typed queries', () => {
     const queries = [{path: 'show.version'}, {path: 'show.system'}];
 
     expectTypeOf(manager.queue(queries)).toEqualTypeOf<Observable<Array<GenericObject | undefined>>>();
+
     const pair: readonly [RciQuery, RciQuery] = [{path: 'show.version'}, {path: 'show.system'}];
 
     expectTypeOf(manager.queue(pair))

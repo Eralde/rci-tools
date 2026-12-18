@@ -33,6 +33,7 @@ export class Mobile extends Capability<'mobile'> {
 
   constructor(entity: InterfaceEntity, deps: {auth?: AuthField} = {}) {
     super();
+
     this.entity = entity;
     this.deps = deps;
     this.apn = new ApnField(entity);

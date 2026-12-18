@@ -70,6 +70,7 @@ export abstract class InterfaceEntity implements EntityCore {
       up: _.get(dto, 'show.state') === 'up',
       connected: _.get(dto, 'show.connected') !== 'no',
     };
+
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
   }
 

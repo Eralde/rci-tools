@@ -23,6 +23,7 @@ export class XHRHeaders {
 
       if (HEADER_NAME_PATTERN.test(name)) {
         headers.append(name, line.slice(separator + 1).trim());
+
         previousName = name;
 
         continue;
@@ -162,6 +163,7 @@ export class XHRTransport implements HttpTransport<XHRTransportResponse> {
 
         xhr.onreadystatechange = null;
         xhr.onerror = null;
+
         xhr.abort();
       };
     });

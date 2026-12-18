@@ -15,6 +15,7 @@ export class Isp extends Capability<'isp'> {
 
   constructor(entity: InterfaceEntity, deps: {ip: Ipv4}) {
     super();
+
     this.entity = entity;
     this.deps = deps;
     this.global = new IpGlobalField(entity, {

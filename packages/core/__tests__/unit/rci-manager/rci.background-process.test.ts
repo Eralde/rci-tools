@@ -188,6 +188,7 @@ describe('RciBackgroundProcess cleanup', () => {
 
     try {
       const transport = makeTransport();
+
       vi.mocked(transport.post).mockReturnValue(NEVER);
       vi.mocked(transport.delete).mockReturnValue(of({status: 200, data: {}}));
 
@@ -222,6 +223,7 @@ describe('RciBackgroundProcess cleanup', () => {
 
     for (const [reason, state] of cases) {
       const process = new TestBackgroundProcess('show.version', {}, {}, 'http://device/rci/', makeTransport());
+
       process.finish(reason);
       expect(process.getState()).toBe(state);
       process.destroy();
@@ -271,6 +273,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
 
   it('publishes polled data, the result and DONE', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValueOnce(of({status: 200, data: S1}));
     vi.mocked(transport.get)
       .mockReturnValueOnce(of({status: 200, data: S2}))
@@ -321,6 +324,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
 
   it('waits pollInterval between polls', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValueOnce(of({status: 200, data: S1}));
     vi.mocked(transport.get)
       .mockReturnValueOnce(of({status: 200, data: S2}))
@@ -333,6 +337,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
     );
     const data: unknown[] = [];
     const results: unknown[] = [];
+
     process.data$.subscribe(value => data.push(value));
     process.result$.subscribe(value => results.push(value));
 
@@ -353,6 +358,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
 
   it('finishes without polling when the first reply is final', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValueOnce(of({status: 200, data: {step: 1}}));
 
     const manager = new RciManager('http://device', transport);
@@ -363,6 +369,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
     const data: unknown[] = [];
     const results: unknown[] = [];
     const done: RCI_BACKGROUND_PROCESS_FINISH_REASON[] = [];
+
     process.data$.subscribe(value => data.push(value));
     process.result$.subscribe(value => results.push(value));
     process.done$.subscribe(value => done.push(value));
@@ -379,6 +386,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
 
   it('emits the final payload of attachToRunning once', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.get)
       .mockReturnValueOnce(of({status: 200, data: {continued: true, step: 1}}))
       .mockReturnValueOnce(of({status: 200, data: {step: 2}}));
@@ -391,6 +399,7 @@ describe('RciBackgroundProcess polling lifecycle', () => {
     const data: unknown[] = [];
     const results: unknown[] = [];
     const done: RCI_BACKGROUND_PROCESS_FINISH_REASON[] = [];
+
     process.data$.subscribe(value => data.push(value));
     process.result$.subscribe(value => results.push(value));
     process.done$.subscribe(value => done.push(value));
@@ -469,6 +478,7 @@ describe('RciBackgroundProcess options', () => {
 
   it('timeout 0 means no timeout', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {continued: true}}));
     vi.mocked(transport.get).mockReturnValue(of({status: 200, data: {continued: true}}));
     vi.mocked(transport.delete).mockReturnValue(of({status: 200, data: {}}));
@@ -490,6 +500,7 @@ describe('RciBackgroundProcess options', () => {
 
   it('stops the process when timeout expires', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {continued: true}}));
     vi.mocked(transport.get).mockReturnValue(of({status: 200, data: {continued: true}}));
     vi.mocked(transport.delete).mockReturnValue(of({status: 200, data: {}}));
@@ -497,6 +508,7 @@ describe('RciBackgroundProcess options', () => {
     const manager = new RciManager('http://device', transport);
     const process = manager.initBackgroundProcess({path: 'tools.ping'}, {timeout: 5000});
     const done: RCI_BACKGROUND_PROCESS_FINISH_REASON[] = [];
+
     process.done$.subscribe(reason => done.push(reason));
 
     process.start();
@@ -515,8 +527,10 @@ describe('RciBackgroundProcess options', () => {
 
   it('copies options at construction', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {continued: true}}));
     vi.mocked(transport.get).mockReturnValue(of({status: 200, data: {continued: true}}));
+
     const manager = new RciManager('http://device', transport);
     const options = {pollInterval: 1000};
     const process = manager.initBackgroundProcess({path: 'tools.ping'}, options);

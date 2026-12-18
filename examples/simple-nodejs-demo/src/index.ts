@@ -103,6 +103,7 @@ const runBackgroundProcess = async (rciService: RciService): Promise<void> => {
 
   // Manually start the process
   console.log('Starting the process manually...\n');
+
   const started = process.start();
 
   if (!started) {
@@ -190,6 +191,7 @@ const queueBackgroundProcesses = async (rciService: RciService): Promise<void> =
     process.state$
       .subscribe((state) => {
         const hostPart = item.description.split(':')[1]?.trim() || item.description;
+
         logTimestamped(`Ping #${index + 1} (${hostPart}) state: ${state}`);
       });
 
@@ -211,6 +213,7 @@ const queueBackgroundProcesses = async (rciService: RciService): Promise<void> =
     process.state$
       .subscribe((state) => {
         const sandboxPart = item.description.split(':')[1]?.trim() || item.description;
+
         logTimestamped(`Components.list #${index + 1} (${sandboxPart}) state: ${state}`);
       });
 
