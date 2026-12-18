@@ -1,0 +1,437 @@
+import {expectTypeOf} from 'vitest';
+import type {
+  AccessPointEntity,
+  AddressConfigModel,
+  AdjustMssField,
+  ApnField,
+  ApnModel,
+  AssertNever,
+  AuthField,
+  AuthModel,
+  AuthType,
+  BaseField,
+  BooleanField,
+  BridgeEntity,
+  CELLULAR_MODE,
+  Capability,
+  CapabilityClass,
+  CdcEthernetEntity,
+  CellularStandard,
+  ChannelField,
+  ClatEntity,
+  CommonEntity,
+  ConnectField,
+  CreateEntityOptions,
+  Creatable,
+  CreatableEntityType,
+  CustomInterfaceType,
+  Deletable,
+  DeletableOnlyEntityType,
+  DeviceResponses,
+  DslEntity,
+  DslIspProfileField,
+  DslIspProfileModel,
+  DslLink,
+  DsliteEntity,
+  EntityCore,
+  EntityDto,
+  EntityModel,
+  EntityModelOptions,
+  EntityResolver,
+  EntityStatus,
+  EntityStatusInfo,
+  EntityStatusKind,
+  EntityTypeInfo,
+  EntityTypePart,
+  EnumField,
+  ExtendedMobile,
+  FieldOptions,
+  FieldRequirement,
+  GigabitEthernetEntity,
+  IndestructibleEntityType,
+  Igmp,
+  Include,
+  InterfaceCollection,
+  InterfaceCollectionOptions,
+  InterfaceEntity,
+  InterfaceEntityType,
+  InterfaceTrait,
+  InterfaceIpoeConfiguration,
+  InterfaceIpoeReadConfiguration,
+  InterfaceIpvcConfiguration,
+  InterfaceIpvcReadConfiguration,
+  InterfaceIsegConfiguration,
+  InterfaceIsegReadConfiguration,
+  InterfaceRead,
+  InterfaceReadBatch,
+  InterfaceReadResult,
+  InterfaceTarget,
+  InterfaceRrdAttribute,
+  InterfaceStat,
+  PortPhy,
+  SnapshotQuery,
+  SnapshotQueryGroup,
+  SnapshotQueryKey,
+  SnapshotResults,
+  InterfaceStatusDetails,
+  InterlayerCreation,
+  InterlayerDeletable,
+  InterlayerEntityType,
+  IpGlobalField,
+  IpGlobalModel,
+  IpRemoteField,
+  IpoeEntity,
+  IpoeField,
+  Ipv4,
+  Ipv4AddressField,
+  Ipv6,
+  Ipv6AddressField,
+  Ipv6AddressValue,
+  Ipv6NameServerField,
+  Ipv6NameServerItem,
+  Ipv6NameServerValue,
+  Ipv6PrefixField,
+  Ipv6PrefixValue,
+  IpvcDeletable,
+  IpvcEntity,
+  IpvcField,
+  IpvcModel,
+  IpvcRolesField,
+  IsegField,
+  IsegModel,
+  Isp,
+  KeyMismatches,
+  KeyOf,
+  L2tpEntity,
+  LayerProcessor,
+  LayerProcessorConf,
+  MacAddressConfiguration,
+  MacAddressField,
+  MaptEntity,
+  MinimalIpoeModel,
+  Mobile,
+  MobileConnectionInfo,
+  MobilePdp,
+  ModelContext,
+  ModelLogger,
+  ModelPlugin,
+  LayerDetailsItem,
+  DnsServerRecord,
+  DeviceInterfaceType,
+  InterlayerName,
+  LayerName,
+  LayerStatus,
+  NetworkRole,
+  IpoeListItem,
+  IpvcListItem,
+  NetworkIpoeModel,
+  NetworkIpoeRole,
+  ObjectListField,
+  OpmodeField,
+  OpmodeModel,
+  PppoeEntity,
+  PptpEntity,
+  PortEntity,
+  PortLink,
+  PortMedium,
+  PortSfp,
+  SfpDdmi,
+  SfpModule,
+  PvcEntity,
+  ProcessLayerArgument,
+  ReadableField,
+  RciListType,
+  RciQuery,
+  Roles,
+  RuntimeInput,
+  SegmentEntity,
+  SimCardState,
+  SimMobile,
+  StandbyConfiguration,
+  StandbyField,
+  StatusProcessor,
+  StatusType,
+  StringField,
+  UsbLteEntity,
+  UsbModemEntity,
+  UsbQmiEntity,
+  VlanEntity,
+  WepKey,
+  WepKeys,
+  Wifi,
+  WifiBand,
+  WifiEncryption,
+  WifiMasterEntity,
+  WifiStationEntity,
+  With,
+  WritableField,
+  XGigabitEthernetEntity,
+  YotaEntity,
+  // @ts-expect-error internal
+  Constructable,
+  // @ts-expect-error internal; core owns its own GenericObject
+  GenericObject,
+  // @ts-expect-error internal
+  StringMap,
+  // @ts-expect-error internal
+  Values,
+} from './index';
+
+export type PublicTypes = [
+  AccessPointEntity,
+  AddressConfigModel,
+  AdjustMssField,
+  ApnField,
+  ApnModel,
+  AssertNever<KeyMismatches<InterfaceEntityType>>,
+  AuthField,
+  AuthModel,
+  AuthType,
+  BaseField<unknown>,
+  BooleanField,
+  BridgeEntity,
+  Capability,
+  CapabilityClass,
+  CdcEthernetEntity,
+  CellularStandard,
+  ChannelField,
+  ClatEntity,
+  CommonEntity,
+  ConnectField,
+  CreateEntityOptions,
+  Creatable,
+  CreatableEntityType,
+  CustomInterfaceType,
+  Deletable,
+  DeletableOnlyEntityType,
+  DeviceResponses,
+  DslEntity,
+  DslIspProfileField,
+  DslIspProfileModel,
+  DslLink,
+  DsliteEntity,
+  EntityCore,
+  EntityDto,
+  EntityModel,
+  EntityModelOptions,
+  EntityResolver,
+  EntityStatus,
+  EntityStatusInfo,
+  EntityStatusKind,
+  EntityTypeInfo,
+  EntityTypePart,
+  EnumField<unknown>,
+  ExtendedMobile,
+  FieldOptions<unknown>,
+  FieldRequirement,
+  GigabitEthernetEntity,
+  IndestructibleEntityType,
+  Igmp,
+  Include,
+  InterfaceCollection,
+  InterfaceCollectionOptions,
+  InterfaceEntity,
+  InterfaceEntityType,
+  InterfaceIpoeConfiguration,
+  InterfaceIpoeReadConfiguration,
+  InterfaceIpvcConfiguration,
+  InterfaceIpvcReadConfiguration,
+  InterfaceIsegConfiguration,
+  InterfaceIsegReadConfiguration,
+  InterfaceRead<InterfaceTarget, unknown>,
+  InterfaceReadBatch<unknown>,
+  InterfaceReadResult<unknown>,
+  InterfaceTarget,
+  InterfaceRrdAttribute,
+  InterfaceStat,
+  InterfaceStatusDetails,
+  PortPhy,
+  InterlayerCreation<unknown>,
+  InterlayerDeletable,
+  InterlayerEntityType,
+  IpGlobalField,
+  IpGlobalModel,
+  IpRemoteField,
+  IpoeEntity,
+  IpoeField,
+  Ipv4,
+  Ipv4AddressField,
+  Ipv6,
+  Ipv6AddressField,
+  Ipv6AddressValue,
+  Ipv6NameServerField,
+  Ipv6NameServerItem,
+  Ipv6NameServerValue,
+  Ipv6PrefixField,
+  Ipv6PrefixValue,
+  IpvcDeletable,
+  IpvcEntity,
+  IpvcField,
+  IpvcModel,
+  IpvcRolesField,
+  IsegField,
+  IsegModel,
+  Isp,
+  KeyOf<Ipv4>,
+  L2tpEntity,
+  LayerProcessor,
+  LayerProcessorConf,
+  MacAddressConfiguration,
+  MacAddressField,
+  MaptEntity,
+  MinimalIpoeModel,
+  Mobile,
+  MobileConnectionInfo,
+  MobilePdp,
+  ModelContext,
+  ModelLogger,
+  ModelPlugin,
+  LayerDetailsItem,
+  DnsServerRecord,
+  DeviceInterfaceType,
+  InterlayerName,
+  LayerName,
+  LayerStatus,
+  NetworkRole,
+  IpoeListItem,
+  IpvcListItem,
+  InterfaceTrait,
+  NetworkIpoeModel,
+  NetworkIpoeRole,
+  ObjectListField<unknown>,
+  OpmodeField,
+  OpmodeModel,
+  PppoeEntity,
+  PptpEntity,
+  PortEntity,
+  PortLink,
+  PortMedium,
+  PortSfp,
+  PvcEntity,
+  ProcessLayerArgument,
+  ReadableField<unknown>,
+  RciListType<unknown>,
+  RciQuery,
+  Roles,
+  RuntimeInput,
+  SfpDdmi,
+  SfpModule,
+  SegmentEntity,
+  SimCardState,
+  SimMobile,
+  StandbyConfiguration,
+  StandbyField,
+  StatusProcessor,
+  StatusType,
+  SnapshotQuery,
+  SnapshotQueryGroup,
+  SnapshotQueryKey,
+  SnapshotResults,
+  StringField,
+  UsbLteEntity,
+  UsbModemEntity,
+  UsbQmiEntity,
+  VlanEntity,
+  WepKey,
+  WepKeys,
+  Wifi,
+  WifiBand,
+  WifiEncryption,
+  WifiMasterEntity,
+  WifiStationEntity,
+  With<typeof Ipv4>,
+  WritableField<unknown>,
+  XGigabitEthernetEntity,
+  YotaEntity,
+];
+
+export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
+
+expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<InterfaceEntity['hasTrait']>().toEqualTypeOf<(trait: InterfaceTrait) => boolean>();
+expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string>();
+expectTypeOf<Mobile['cellularMode']>().toEqualTypeOf<EnumField<CELLULAR_MODE>>();
+expectTypeOf<PortEntity['link']>().toEqualTypeOf<PortLink>();
+expectTypeOf<PortEntity['medium']>().toEqualTypeOf<PortMedium>();
+expectTypeOf<PortEntity['sfp']>().toEqualTypeOf<PortSfp | null>();
+expectTypeOf<PortSfp['module']>().toEqualTypeOf<SfpModule | null>();
+expectTypeOf<SfpModule['ddmi']>().toEqualTypeOf<SfpDdmi | null>();
+expectTypeOf<SnapshotQuery['key']>().toEqualTypeOf<SnapshotQueryKey>();
+expectTypeOf<SnapshotQuery['group']>().toEqualTypeOf<SnapshotQueryGroup>();
+expectTypeOf<SnapshotQuery['path']>().toEqualTypeOf<
+  'show.interface' | 'show.sc.interface' | 'show.sc.interface.ipoe' | 'show.sc.interface.ipvc'
+>();
+expectTypeOf<SnapshotResults>().toEqualTypeOf<
+  Readonly<Partial<Record<SnapshotQueryKey, Record<string, unknown>>>>
+>();
+expectTypeOf<InterfaceRead<InterfaceTarget, InterfaceStat, 'show.interface.stat'>['query']>().toEqualTypeOf<
+  (target: InterfaceTarget) => RciQuery<'show.interface.stat'>
+>();
+expectTypeOf<InterfaceRead<InterfaceTarget, InterfaceStat, 'show.interface.stat'>['parse']>().toEqualTypeOf<
+  (reply: unknown, target: InterfaceTarget) => InterfaceStat | null
+>();
+expectTypeOf<InterfaceReadResult<InterfaceStat>>().toEqualTypeOf<
+  | {readonly value: InterfaceStat; readonly problem: null}
+  | {
+    readonly value: null;
+    readonly problem: 'no-reply' | 'device-error' | 'unrecognized';
+    readonly reply: unknown;
+  }
+>();
+expectTypeOf<InterfaceReadBatch<InterfaceStat, 'show.interface.stat'>['queries']>().toEqualTypeOf<
+  RciQuery<'show.interface.stat'>[]
+>();
+expectTypeOf<typeof import('./index').interfaceStat>().toEqualTypeOf<
+  InterfaceRead<InterfaceTarget, InterfaceStat, 'show.interface.stat'>
+>();
+expectTypeOf<typeof import('./index').portPhy>().toEqualTypeOf<
+  InterfaceRead<PortEntity, PortPhy, 'show.interface.ethernet.capabilities'>
+>();
+expectTypeOf<Parameters<typeof import('./index').interfaceRrd>>().toEqualTypeOf<
+  [attribute: InterfaceRrdAttribute, detail?: number]
+>();
+expectTypeOf<ReturnType<typeof import('./index').interfaceRrd>>().toEqualTypeOf<
+  InterfaceRead<InterfaceTarget, Readonly<Record<string, unknown>>, 'show.interface.rrd'>
+>();
+expectTypeOf<Parameters<typeof import('./index').snapshotQueries>>().toEqualTypeOf<[RuntimeInput]>();
+expectTypeOf<ReturnType<typeof import('./index').snapshotQueries>>().toEqualTypeOf<SnapshotQuery[]>();
+expectTypeOf<ReturnType<typeof import('./index').fromResults>>().toEqualTypeOf<DeviceResponses>();
+expectTypeOf<RuntimeInput>().toEqualTypeOf<{
+  mode: string;
+  components: Record<string, boolean>;
+  features: Record<string, boolean>;
+}>();
+type IsegReadConfigurationShape = InterfaceIsegReadConfiguration extends
+  InterfaceIsegConfiguration & {'free-port': string; 'busy-vlan': string} ? true : false;
+expectTypeOf<IsegReadConfigurationShape>().toEqualTypeOf<true>();
+expectTypeOf<keyof ModelContext>().toEqualTypeOf<
+  'logger' | 'hasFeature' | 'isComponentInstalled' | 'isInRouterMode' | 'isDslDevice' | 'getParentDslInterface'
+>();
+
+declare const api: typeof import('./index');
+declare const port: PortEntity;
+declare const vlan: VlanEntity;
+declare const collection: InterfaceCollection;
+
+api.portPhy.query(port);
+// @ts-expect-error portPhy only accepts a PortEntity, not a name-only target
+api.portPhy.query({name: 'GigabitEthernet0/3'});
+// @ts-expect-error portPhy only accepts a PortEntity, not another interface entity
+api.portPhy.query(vlan);
+// @ts-expect-error the collection may include non-port entities
+api.readBatch(api.portPhy, collection.deviceEntities);
+
+const ports = collection.deviceEntities.filter((entity) => entity instanceof api.PortEntity);
+
+api.readBatch(api.portPhy, ports);
+
+declare const traitResponses: DeviceResponses;
+declare const traitRuntime: RuntimeInput;
+
+const traitModel = api.createEntityModel({runtime: () => traitRuntime});
+const fullTraitCollection = traitModel.fromResponses(traitResponses);
+const hasIpv6Trait = fullTraitCollection.get('GigabitEthernet0')?.hasTrait('Ip6') ?? false;
+const wifiTraitCollection = traitModel.fromResponses(traitResponses, {trait: 'Wifi'});
+
+expectTypeOf(hasIpv6Trait).toEqualTypeOf<boolean>();
+expectTypeOf(wifiTraitCollection).toEqualTypeOf<InterfaceCollection>();

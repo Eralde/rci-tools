@@ -27,6 +27,7 @@ describe('RciBackgroundProcess lifecycle', () => {
 
   it('destroy during polling stops further GET requests', async () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of(CONTINUED));
     vi.mocked(transport.get).mockReturnValue(of(CONTINUED));
 
@@ -48,6 +49,7 @@ describe('RciBackgroundProcess lifecycle', () => {
   it('destroy during initial POST tears down the request', () => {
     const transport = makeTransport();
     const teardown = vi.fn();
+
     vi.mocked(transport.post).mockReturnValue(new Observable<BaseHttpResponse>(() => teardown));
 
     const process = new RciBackgroundProcess('tools.ping', {}, {}, RCI_PATH, transport);
@@ -91,6 +93,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
     expect(transport.post).toHaveBeenCalledTimes(2);
 
     let state: string | undefined;
+
     queue.state$.subscribe((value) => (state = value));
 
     expect(state).toBe(RCI_BACKGROUND_TASK_QUEUE_STATE.READY);
@@ -100,6 +103,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
 
   it('advances after a process that fails synchronously', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post)
       .mockReturnValueOnce(throwError(() => new Error('boom')))
       .mockReturnValue(of({status: 200, data: {}}));
@@ -107,6 +111,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
     const queue = new RciBackgroundTaskQueue(RCI_PATH, 'tools.ping', transport);
 
     const first = queue.push({});
+
     queue.push({});
 
     expect(first.getState()).toBe(RCI_BACKGROUND_PROCESS_STATE.ERROR);
@@ -117,11 +122,13 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
 
   it('advances when the current process is destroyed', () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(NEVER);
 
     const queue = new RciBackgroundTaskQueue(RCI_PATH, 'tools.ping', transport);
 
     const first = queue.push({});
+
     queue.push({});
 
     expect(transport.post).toHaveBeenCalledTimes(1);
@@ -136,6 +143,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
   it('skips a queued process that was destroyed', () => {
     const transport = makeTransport();
     const firstPost$ = new Subject<BaseHttpResponse>();
+
     vi.mocked(transport.post)
       .mockReturnValueOnce(firstPost$)
       .mockReturnValue(NEVER);
@@ -143,6 +151,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
     const queue = new RciBackgroundTaskQueue(RCI_PATH, 'tools.ping', transport);
 
     queue.push({n: 1});
+
     const second = queue.push({n: 2});
     const third = queue.push({n: 3});
 
@@ -160,6 +169,7 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
   it('skips a queued process that was aborted', () => {
     const transport = makeTransport();
     const firstPost$ = new Subject<BaseHttpResponse>();
+
     vi.mocked(transport.post)
       .mockReturnValueOnce(firstPost$)
       .mockReturnValue(NEVER);
@@ -167,7 +177,9 @@ describe('RciBackgroundTaskQueue lifecycle', () => {
     const queue = new RciBackgroundTaskQueue(RCI_PATH, 'tools.ping', transport);
 
     queue.push({n: 1});
+
     const second = queue.push({n: 2});
+
     queue.push({n: 3});
 
     expect(second.abort()).toBe(true);

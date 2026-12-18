@@ -1,0 +1,299 @@
+import * as _ from 'lodash-es';
+import type {ModelContext} from '../context';
+import {interlayerLists, type InterfaceCollection} from '../collection';
+import {Roles} from '../capabilities/roles';
+import {
+  type EntityDto,
+  type InterfaceEntityType,
+  DEVICE_INTERFACE_TYPE,
+  type IpoeListItem,
+  showData,
+} from '../entity-model.types';
+import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
+import {type GenericObject, NETWORK_ROLE, type NetworkRole} from '../rci';
+import {InterfaceEntity} from './interface.entity';
+
+export interface PortLink {
+  speedMbps: number | null;
+  duplex: string | null;
+  autoNegotiation: boolean | null;
+  flowControl: boolean | null;
+  eee: boolean | null;
+  lastChangeSeconds: number | null;
+}
+
+export type PortMedium = 'ethernet' | 'sfp' | null;
+
+export interface PortSfp {
+  combo: boolean;
+  module: SfpModule | null;
+}
+
+export interface SfpModule {
+  vendor: string | null;
+  partNumber: string | null;
+  serialNumber: string | null;
+  model: string | null;
+  connector: string | null;
+  ddmi: SfpDdmi | null;
+}
+
+export interface SfpDdmi {
+  temperatureC: number | null;
+  vccV: number | null;
+  txBiasMa: number | null;
+  txPowerDbm: number | null;
+  rxPowerDbm: number | null;
+}
+
+interface RawSfpData {
+  'combo'?: unknown;
+  'transceiver'?: unknown;
+  'vendor'?: unknown;
+  'model'?: unknown;
+  'connector'?: unknown;
+  'temperature'?: unknown;
+  'vcc'?: unknown;
+  'tx-bias'?: unknown;
+  'tx-power'?: unknown;
+  'rx-power'?: unknown;
+}
+
+interface RawSfpVendor {
+  'name'?: unknown;
+  'part-number'?: unknown;
+  'serial-number'?: unknown;
+}
+
+const parseNumber = (value: unknown): number | null => {
+  if (typeof value !== 'string' && typeof value !== 'number') {
+    return null;
+  }
+
+  const parsed = typeof value === 'string' ? Number.parseFloat(value) : value;
+
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const parseToggle = (value: unknown): boolean | null => {
+  if (value === 'on') {
+    return true;
+  }
+
+  if (value === 'off') {
+    return false;
+  }
+
+  return null;
+};
+
+const readString = (value: unknown): string | null => {
+  return typeof value === 'string' ? value : null;
+};
+
+const readSfpModule = (sfp: RawSfpData): SfpModule | null => {
+  const vendorData: unknown = sfp.vendor;
+  const vendor = _.isPlainObject(vendorData) ? (vendorData as RawSfpVendor) : null;
+  const model = readString(sfp.model);
+
+  if (vendor === null && !(model && model.length > 0)) {
+    return null;
+  }
+
+  const hasDdmi = ['temperature', 'vcc', 'tx-bias', 'tx-power', 'rx-power'].some((key) => _.has(sfp, key));
+
+  return {
+    vendor: vendor ? readString(vendor.name) : null,
+    partNumber: vendor ? readString(vendor['part-number']) : null,
+    serialNumber: vendor ? readString(vendor['serial-number']) : null,
+    model,
+    connector: readString(sfp.connector),
+    ddmi: hasDdmi
+      ? {
+          temperatureC: parseNumber(sfp.temperature),
+          vccV: parseNumber(sfp.vcc),
+          txBiasMa: parseNumber(sfp['tx-bias']),
+          txPowerDbm: parseNumber(sfp['tx-power']),
+          rxPowerDbm: parseNumber(sfp['rx-power']),
+        }
+      : null,
+  };
+};
+
+class PortRoles extends Roles {
+  protected readonly label: string;
+
+  constructor(entity: InterfaceEntity, label: string) {
+    super(entity);
+
+    this.label = label;
+  }
+
+  public override getRoles(): NetworkRole[] {
+    if (_.has(this.entity.dto, 'sc.role')) {
+      const roleList: GenericObject[] = this.entity.dto.sc['role'] as GenericObject[];
+
+      return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NetworkRole);
+    }
+
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
+
+    if (ipvcOwner) {
+      return [ipvcOwner.role];
+    }
+
+    const ipoeOwner = this.getIpoeOwner();
+
+    return ipoeOwner ? [NETWORK_ROLE.INET] : [];
+  }
+
+  public override getRoleOwner(): InterfaceEntityType | null {
+    if (_.has(this.entity.dto, 'sc.role')) {
+      const ifor = this.getRoleOwnerName();
+
+      return this.entity.getEntityByName(ifor);
+    }
+
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
+
+    if (ipvcOwner) {
+      return this.entity.getEntityByName(ipvcOwner.id);
+    }
+
+    const ipoeOwner = _.find(interlayerLists(this.entity).ipoe, (ipoe) => ipoe['inet-port'] === this.label);
+
+    return ipoeOwner ? this.entity.getEntityByName(ipoeOwner.id) : null;
+  }
+
+  public override hasRoleOwner(): boolean {
+    return this.getRoleOwner() !== null;
+  }
+
+  private getIpoeOwner(): IpoeListItem | null {
+    return _.find(
+      interlayerLists(this.entity).ipoe,
+      (ipoe) => {
+        return ipoe['inet-port'] === this.label
+          || ipoe['iptv-port'].includes(this.label)
+          || ipoe['voip-port'].includes(this.label);
+      },
+    ) ?? null;
+  }
+}
+
+export class PortEntity extends InterfaceEntity {
+  public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Port;
+  protected readonly label: string = this.getStatusLabel();
+  public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
+
+  public get link(): PortLink {
+    const show = showData(this.dto);
+
+    return {
+      speedMbps: parseNumber(show?.speed),
+      duplex: readString(show?.duplex),
+      autoNegotiation: parseToggle(show?.['auto-negotiation']),
+      flowControl: parseToggle(show?.['flow-control']),
+      eee: parseToggle(show?.eee),
+      lastChangeSeconds: parseNumber(show?.['last-change']),
+    };
+  }
+
+  public get medium(): PortMedium {
+    if (!_.has(this.dto.show, 'sfp')) {
+      return 'ethernet';
+    }
+
+    const sfpData: unknown = showData(this.dto)?.sfp;
+
+    if (!_.isPlainObject(sfpData)) {
+      return null;
+    }
+
+    const sfp = sfpData as RawSfpData;
+
+    if (sfp.combo !== true) {
+      return 'sfp';
+    }
+
+    if (sfp.transceiver === 'internal') {
+      return 'ethernet';
+    }
+
+    if (sfp.transceiver === 'external') {
+      return 'sfp';
+    }
+
+    return null;
+  }
+
+  public get sfp(): PortSfp | null {
+    const sfpData: unknown = showData(this.dto)?.sfp;
+
+    if (!_.isPlainObject(sfpData)) {
+      return null;
+    }
+
+    const sfp = sfpData as RawSfpData;
+
+    return {
+      combo: sfp.combo === true,
+      module: readSfpModule(sfp),
+    };
+  }
+
+  constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    super(dto, ctx, collection);
+    this.plugProcessor(EthernetProcessor);
+  }
+
+  public isCablePlugged(): boolean {
+    return this.status.link;
+  }
+
+  public getSwitchId(): string {
+    return this.name.split('/')[0] ?? '';
+  }
+
+  public getLabel(): string {
+    return this.label;
+  }
+
+  private getStatusLabel(): string {
+    return showData(this.dto)?.label ?? '';
+  }
+
+  public isSfpPort(): boolean {
+    return _.has(this.dto.show, 'sfp');
+  }
+
+  public isComboPort(): boolean {
+    return Boolean(showData(this.dto)?.sfp?.combo);
+  }
+
+  public isSfpTransceiverActive(): boolean {
+    return showData(this.dto)?.sfp?.transceiver === 'external';
+  }
+
+  public isWanPort(): boolean {
+    return this.roles.getRoles().includes(NETWORK_ROLE.INET);
+  }
+
+  public override getStatus(): EntityStatusInfo {
+    const statusInfo = this.statusProcessor.getStatus();
+
+    if (statusInfo.status === ENTITY_STATUS.DISABLED) {
+      return {
+        kind: 'pending',
+        type: STATUS_TYPE.WARNING,
+        status: ENTITY_STATUS.FAIL_PORT_DISABLED,
+      };
+    }
+
+    return statusInfo;
+  }
+}
+
+export const isPortEntity = (entity: InterfaceEntityType | InterfaceEntity): entity is PortEntity => {
+  return entity.type === DEVICE_INTERFACE_TYPE.Port;
+};

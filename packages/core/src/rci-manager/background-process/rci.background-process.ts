@@ -203,6 +203,7 @@ export class RciBackgroundProcess<CommandType extends string = string> {
     }
 
     this.isAttached = true;
+
     this.startTrigger$.next();
 
     return true;
@@ -304,6 +305,7 @@ export class RciBackgroundProcess<CommandType extends string = string> {
       },
       error: (error: unknown) => {
         this.lastError = error;
+
         this.finish(RCI_BACKGROUND_PROCESS_FINISH_REASON.ERROR);
       },
     });

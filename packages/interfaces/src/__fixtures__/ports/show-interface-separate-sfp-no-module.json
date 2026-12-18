@@ -1,0 +1,5 @@
+{
+  "id": "GigabitEthernet0/4",
+  "type": "Port",
+  "sfp": {"transceiver": "external"}
+}

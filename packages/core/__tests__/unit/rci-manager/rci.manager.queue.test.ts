@@ -53,6 +53,7 @@ describe('RciManager.queue', () => {
 
     vi.mocked(transport.post).mockImplementation(() => {
       const response$ = new Subject<BaseHttpResponse>();
+
       subjects.push(response$);
 
       return response$;
@@ -88,6 +89,7 @@ describe('RciManager.queue', () => {
     const manager = new RciManager('http://device', transport, {batchTimeout: 50});
 
     const removed = manager.queue({path: 'show.version'}).subscribe();
+
     manager.queue({path: 'show.system'}).subscribe();
     removed.unsubscribe();
 

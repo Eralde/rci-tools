@@ -7,11 +7,13 @@
   "license": "ISC",
   "scripts": {
     "dev": "tsx src/index.ts",
+    "dev:vlan": "tsx src/index.ts --vlan",
     "fmt": "dprint fmt \"./src/**/*.ts\""
   },
   "dependencies": {
     "@rci-tools/adapter-axios": "workspace:*",
     "@rci-tools/core": "workspace:*",
+    "@rci-tools/interfaces": "workspace:*",
     "inquirer": "^12.11.1",
     "lodash": "^4.18.1",
     "rxjs": "^7.8.2"

@@ -20,6 +20,7 @@ describe('RciHttpError', () => {
 
   it('recognizes an error from another package copy by brand', () => {
     const foreignError = new Error('HTTP 503');
+
     Object.defineProperty(foreignError, Symbol.for('@rci-tools/core/RciHttpError'), {value: true});
     Object.assign(foreignError, {status: 503});
 

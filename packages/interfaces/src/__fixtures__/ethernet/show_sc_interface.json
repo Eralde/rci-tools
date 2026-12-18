@@ -1,0 +1,7 @@
+{
+  "GigabitEthernet0/Vlan1": {
+    "ip": {
+      "name-server": ["203.0.113.53", "198.51.100.53"]
+    }
+  }
+}

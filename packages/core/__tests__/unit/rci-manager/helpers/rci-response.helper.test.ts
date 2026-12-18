@@ -5,6 +5,7 @@ describe('RciResponseHelper', () => {
   describe('hasErrors', () => {
     it('should return false for a plain success response with no error field', () => {
       const response = {hostname: 'Keenetic-1575', cpuload: 3};
+
       expect(RciResponseHelper.hasErrors(response)).toBe(false);
     });
 
@@ -23,11 +24,13 @@ describe('RciResponseHelper', () => {
           },
         ],
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(false);
     });
 
     it('should return false for a status field that is not "error"', () => {
       const response = {'status': 'ok', 'body': {}};
+
       expect(RciResponseHelper.hasErrors(response)).toBe(false);
     });
 
@@ -37,11 +40,13 @@ describe('RciResponseHelper', () => {
         'code': '7405600',
         'message': 'no such command: foo.',
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
     it('should return true when an "error" property exists at top level', () => {
       const response = {'error': 'something went wrong', 'message': 'details'};
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
@@ -60,6 +65,7 @@ describe('RciResponseHelper', () => {
           },
         },
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
@@ -68,6 +74,7 @@ describe('RciResponseHelper', () => {
         {hostname: 'Keenetic-1575'},
         {'status': 'error', 'code': '99999', 'message': 'nested error in array'},
       ];
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
@@ -92,6 +99,7 @@ describe('RciResponseHelper', () => {
           },
         },
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
@@ -105,6 +113,7 @@ describe('RciResponseHelper', () => {
           },
         },
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(false);
     });
 
@@ -119,6 +128,7 @@ describe('RciResponseHelper', () => {
           },
         ],
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(true);
     });
 
@@ -133,6 +143,7 @@ describe('RciResponseHelper', () => {
           },
         ],
       };
+
       expect(RciResponseHelper.hasErrors(response)).toBe(false);
     });
 
@@ -156,6 +167,7 @@ describe('RciResponseHelper', () => {
           },
         ],
       };
+
       expect(RciResponseHelper.hasCode('6553601', response)).toBe(true);
     });
 
@@ -170,6 +182,7 @@ describe('RciResponseHelper', () => {
           },
         ],
       };
+
       expect(RciResponseHelper.hasCode('999999', response)).toBe(false);
     });
 
@@ -188,6 +201,7 @@ describe('RciResponseHelper', () => {
           },
         },
       };
+
       expect(RciResponseHelper.hasCode('72155140', response)).toBe(true);
     });
 
@@ -223,6 +237,7 @@ describe('RciResponseHelper', () => {
           },
         },
       ];
+
       expect(RciResponseHelper.hasCode('8912996', response)).toBe(true);
     });
 
@@ -232,6 +247,7 @@ describe('RciResponseHelper', () => {
 
     it('should return false for response without status arrays', () => {
       const response = {hostname: 'Keenetic', cpuload: 3};
+
       expect(RciResponseHelper.hasCode('6553601', response)).toBe(false);
     });
   });
@@ -239,6 +255,7 @@ describe('RciResponseHelper', () => {
   describe('getErrors', () => {
     it('should return empty object for a success response', () => {
       const response = {hostname: 'Keenetic-1575', cpuload: 3};
+
       expect(RciResponseHelper.getErrors(response)).toEqual({});
     });
 
@@ -255,6 +272,7 @@ describe('RciResponseHelper', () => {
       const expected: Record<string, RciError> = {
         '': {error: 'command_failed', message: 'No such command', code: '7405600'},
       };
+
       expect(RciResponseHelper.getErrors(response)).toEqual(expected);
     });
 
@@ -267,6 +285,7 @@ describe('RciResponseHelper', () => {
       const expected: Record<string, RciError> = {
         '': {error: '', message: 'Something went wrong', code: '99999'},
       };
+
       expect(RciResponseHelper.getErrors(response)).toEqual(expected);
     });
 
@@ -286,10 +305,12 @@ describe('RciResponseHelper', () => {
         },
       };
       const errors = RciResponseHelper.getErrors(response);
+
       expect(Object.keys(errors).length).toBeGreaterThanOrEqual(1);
 
       const errorPaths = Object.keys(errors);
       const errorValues = Object.values(errors);
+
       expect(errorValues.some((e) => e.code === '72155286')).toBe(true);
       expect(errorValues.some((e) => e.message === '"Bridge1": interface is down.')).toBe(true);
     });
@@ -314,6 +335,7 @@ describe('RciResponseHelper', () => {
       ];
       const errors = RciResponseHelper.getErrors(response);
       const codes = Object.values(errors).map((e) => e.code);
+
       expect(codes).toContain('100');
       expect(codes).toContain('200');
     });
@@ -338,6 +360,7 @@ describe('RciResponseHelper', () => {
       ];
       const errors = RciResponseHelper.getErrors(response, ['100', '300']);
       const codes = Object.values(errors).map((e) => e.code);
+
       expect(codes).toContain('200');
       expect(codes).not.toContain('100');
       expect(codes).not.toContain('300');
@@ -349,6 +372,7 @@ describe('RciResponseHelper', () => {
         'code': '123',
         'message': 'Test error',
       };
+
       expect(RciResponseHelper.getErrors(response, ['123'])).toEqual({});
     });
 
@@ -366,6 +390,7 @@ describe('RciResponseHelper', () => {
       };
       const errors = RciResponseHelper.getErrors(response);
       const errorValues = Object.values(errors);
+
       expect(errorValues.length).toBeGreaterThan(0);
       expect(errorValues[0].code).toBe('90001');
     });
@@ -386,8 +411,11 @@ describe('RciResponseHelper', () => {
         },
       };
       const errors = RciResponseHelper.getErrors(response);
+
       expect(errors).not.toEqual({});
+
       const codes = Object.values(errors).map((e) => e.code);
+
       expect(codes).toContain('99999');
       expect(codes).not.toContain('6553601');
     });
@@ -406,6 +434,7 @@ describe('RciResponseHelper', () => {
       };
       const errors = RciResponseHelper.getErrors(response);
       const path = Object.keys(errors)[0];
+
       // path should not start with "body."
       expect(path).toBe('interface.Bridge1.description');
     });

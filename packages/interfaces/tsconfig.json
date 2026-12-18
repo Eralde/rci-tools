@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "target": "ES2022",
+    "baseUrl": ".",
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "useDefineForClassFields": true,
+    "paths": {
+      "@rci-tools/core": ["../core/src"]
+    }
+  },
+  "include": [
+    "src/**/*"
+  ]
+}

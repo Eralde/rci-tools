@@ -37,6 +37,7 @@ class FakeXHR {
     this.responseText = responseText;
     this.responseHeaders = headers;
     this.readyState = FakeXHR.DONE;
+
     this.onreadystatechange?.();
   }
 
@@ -60,6 +61,7 @@ const createXHRMock = (): {new(): FakeXHR; DONE: number} => {
 
   const factory = vi.fn((): FakeXHR => {
     const xhr = new FakeXHR();
+
     instances.push(xhr);
 
     return xhr;
@@ -87,10 +89,12 @@ describe('XHRTransport', () => {
 
   beforeEach(() => {
     xhrMock = createXHRMock();
+
     vi.stubGlobal('XMLHttpRequest', xhrMock);
 
     transport = new XHRTransport();
     authErrorCount = 0;
+
     transport.authError$.subscribe(() => authErrorCount++);
   });
 
@@ -124,6 +128,7 @@ describe('XHRTransport', () => {
       transport.authErrorSuspension.suspend();
 
       const suspended = firstValueFrom(transport.post('http://example.com/rci/', [{}])).catch(() => {});
+
       xhrMock.instances[0]!.respond(401, '', '');
       await suspended;
       expect(authErrorCount).toBe(0);
@@ -131,6 +136,7 @@ describe('XHRTransport', () => {
       transport.authErrorSuspension.resume();
 
       const resumed = firstValueFrom(transport.post('http://example.com/rci/', [{}])).catch(() => {});
+
       xhrMock.instances[1]!.respond(401, '', '');
       await resumed;
       expect(authErrorCount).toBe(1);
@@ -305,6 +311,7 @@ describe('XHRTransport', () => {
       expect(header).toContain('x-ndw4-interactive');
 
       const endpoint = header.match(/endpoint="([^"]+)"/)?.[1];
+
       expect(endpoint).toBe('/auth');
     });
 

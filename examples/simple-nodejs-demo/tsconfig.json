@@ -11,6 +11,9 @@
       ],
       "@rci-tools/adapter-axios": [
         "../../packages/adapter-axios/src/index.ts"
+      ],
+      "@rci-tools/interfaces": [
+        "../../packages/interfaces/src/index.ts"
       ]
     }
   },

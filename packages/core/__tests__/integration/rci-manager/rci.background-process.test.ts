@@ -174,6 +174,7 @@ describe('RciBackgroundProcess', () => {
     );
 
     let resultEmitted = false;
+
     process.result$.subscribe(() => {
       resultEmitted = true;
     });

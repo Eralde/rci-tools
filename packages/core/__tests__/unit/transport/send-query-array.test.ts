@@ -8,6 +8,7 @@ describe('sendQueryArray', () => {
   it('posts the queries and returns the reply data', async () => {
     const transport = makeTransport();
     const queries = [{show: {version: {}}}];
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: [{a: 1}]}));
 
     await expect(firstValueFrom(sendQueryArray(transport, 'http://device/rci/', queries))).resolves.toEqual([{a: 1}]);
@@ -16,6 +17,7 @@ describe('sendQueryArray', () => {
 
   it('rejects a non-array batch reply', async () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {}}));
 
     const error = await firstValueFrom(sendQueryArray(transport, 'http://device/rci/', [{}])).catch(value => value);
@@ -29,6 +31,7 @@ describe('sendQueryArray', () => {
   it('passes transport errors through', async () => {
     const transport = makeTransport();
     const error = new RciHttpError('HTTP 500', {status: 500});
+
     vi.mocked(transport.post).mockReturnValue(throwError(() => error));
 
     await expect(firstValueFrom(sendQueryArray(transport, 'http://device/rci/', [{}]))).rejects.toBe(error);

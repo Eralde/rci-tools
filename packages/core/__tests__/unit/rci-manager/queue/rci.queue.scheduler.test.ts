@@ -77,6 +77,7 @@ describe('RciQueue scheduler integration', () => {
     const scheduler: BatchScheduler = {
       schedule: (batch$) => {
         const flush$ = new Subject<void>();
+
         flushTriggers$.push(flush$);
         batch$.subscribe((s) => snapshots.push(s));
         return flush$;
@@ -123,6 +124,7 @@ describe('RciQueue scheduler integration', () => {
     expect(sentBatches[0]).toHaveLength(1);
 
     const newFlush$ = new Subject<void>();
+
     queue.setScheduler({schedule: () => newFlush$.asObservable()});
 
     queue.addTask({path: 'show.system'}).subscribe();

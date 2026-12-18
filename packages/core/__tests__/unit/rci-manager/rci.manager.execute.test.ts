@@ -16,7 +16,9 @@ function makeVersionTransport() {
 describe('RciManager.execute extractData handling', () => {
   it('delivers a malformed batch reply to execute subscribers as RciHttpError', async () => {
     const transport = makeTransport();
+
     vi.mocked(transport.post).mockReturnValue(of({status: 200, data: {}}));
+
     const manager = new RciManager('http://device', transport);
 
     const error = await firstValueFrom(manager.execute({path: 'show.version'})).catch(value => value);

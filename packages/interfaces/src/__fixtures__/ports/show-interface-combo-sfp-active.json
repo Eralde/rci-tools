@@ -1,0 +1,24 @@
+{
+  "id": "GigabitEthernet0/4",
+  "type": "Port",
+  "speed": "1000",
+  "duplex": "full",
+  "auto-negotiation": "off",
+  "sfp": {
+    "transceiver": "external",
+    "combo": true,
+    "connector": "LC",
+    "model": "1000BASE-LX",
+    "vendor": {
+      "name": "FAKE-OPTICS",
+      "part-number": "FO-SFP-LX10",
+      "serial-number": "FO2412000123"
+    },
+    "temperature": "36.50 (C)",
+    "vcc": "3.29 (V)",
+    "tx-bias": "14.20 (mA)",
+    "tx-power": "-5.20 (dBm)",
+    "rx-power": "-9.87 (dBm)"
+  },
+  "last-change": "3725.418"
+}

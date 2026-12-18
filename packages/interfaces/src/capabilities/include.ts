@@ -1,0 +1,36 @@
+import type {RciQuery} from '@rci-tools/core';
+import {makeConfigurationQueries} from '../helpers/query.helper';
+import type {InterfaceEntityType} from '../entity-model.types';
+import {NO_COMMAND} from '../rci';
+import {Capability} from '../capability';
+import type {InterfaceEntity} from '../entity/interface.entity';
+
+export interface IncludeItem {
+  interface: string;
+}
+
+export class Include extends Capability<'include'> {
+  public static readonly key = 'include';
+  protected readonly entity: InterfaceEntity;
+
+  constructor(entity: InterfaceEntity) {
+    super();
+
+    this.entity = entity;
+  }
+
+  public getIncludedEntities(): InterfaceEntityType[] {
+    const includeList = (this.entity.dto.sc['include'] ?? []) as IncludeItem[];
+    const idList = includeList.map((item) => item.interface);
+
+    return this.entity.deviceEntities.filter((entity) => idList.includes(entity.name));
+  }
+
+  public getIncludeQueries(interfaceId: string): RciQuery[] {
+    return makeConfigurationQueries(this.entity.name, 'include', {interface: interfaceId});
+  }
+
+  public getExcludeQueries(interfaceId: string): RciQuery[] {
+    return makeConfigurationQueries(this.entity.name, 'include', {interface: interfaceId, ...NO_COMMAND});
+  }
+}
