@@ -15,7 +15,7 @@ import {Ipv4} from './capabilities/ipv4';
 import {Isp} from './capabilities/isp';
 import {Wifi} from './capabilities/wifi';
 import {NO_COMMAND} from './rci';
-import {fromResults, type InterfaceReadResults} from './read-recipe';
+import {fromResults, type SnapshotResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
 import {BaseField} from './fields/_base.field';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
@@ -360,7 +360,7 @@ describe('EntityModel immutable replies', () => {
         readAndWriteEveryField(entity);
       });
 
-      const results: InterfaceReadResults = {
+      const results: SnapshotResults = {
         show: responses.show,
         sc: responses.sc,
         ipoe: responses.ipoe ?? {},

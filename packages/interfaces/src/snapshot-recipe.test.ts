@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import type {RuntimeInput} from './context';
 import {createEntityModel} from './entity-model';
-import {fromResults, readQueries, type InterfaceReadQueryKey} from './read-recipe';
+import {fromResults, snapshotQueries, type SnapshotQueryKey} from './snapshot-recipe';
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 
 const NON_DSL_QUERIES = [
@@ -17,7 +17,7 @@ describe('interface read recipe', () => {
     {name: 'USB DSL', components: {usbdsl: true}},
   ])('returns stable core queries for $name devices', ({components}) => {
     const runtime: RuntimeInput = {mode: 'router', components, features: {}};
-    const queries = readQueries(runtime);
+    const queries = snapshotQueries(runtime);
 
     if (['dsl', 'usbdsl'].some((component) => runtime.components[component])) {
       expect(queries).toEqual([
@@ -34,9 +34,9 @@ describe('interface read recipe', () => {
   it('converts fixture replies into the same model collections as fromResponses', () => {
     for (const scenario of FIXTURE_SCENARIOS) {
       const {responses, runtime} = loadScenario(scenario);
-      const results: Partial<Record<InterfaceReadQueryKey, Record<string, unknown>>> = {};
+      const results: Partial<Record<SnapshotQueryKey, Record<string, unknown>>> = {};
 
-      readQueries(runtime).forEach(({key}) => {
+      snapshotQueries(runtime).forEach(({key}) => {
         const reply = responses[key];
 
         if (reply !== undefined) {
@@ -68,7 +68,7 @@ describe('interface read recipe', () => {
   });
 
   it.each(['show', 'sc', 'ipoe'] as const)('reports a missing required %s reply', (key) => {
-    const results: Partial<Record<InterfaceReadQueryKey, Record<string, unknown>>> = {
+    const results: Partial<Record<SnapshotQueryKey, Record<string, unknown>>> = {
       show: {},
       sc: {},
       ipoe: {},

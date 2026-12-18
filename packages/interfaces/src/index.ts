@@ -1,19 +1,22 @@
 // Model construction and runtime inputs.
 export {createEntityModel} from './entity-model';
-export {fromResults, readQueries} from './read-recipe';
+export {fromResults, snapshotQueries} from './snapshot-recipe';
 export type {
-  InterfaceReadQuery,
-  InterfaceReadQueryGroup,
-  InterfaceReadQueryKey,
-  InterfaceReadResults,
-} from './read-recipe';
-// Pure helpers for live interface data.
-export {ethernetCapabilitiesQuery, parseEthernetCapabilities} from './live/ethernet-capabilities';
-export type {EthernetCapabilities} from './live/ethernet-capabilities';
-export {interfaceRrdQuery} from './live/interface-rrd';
-export type {InterfaceRrdAttribute} from './live/interface-rrd';
-export {interfaceStatQuery, parseInterfaceStat} from './live/interface-stat';
-export type {InterfaceStat} from './live/interface-stat';
+  SnapshotQuery,
+  SnapshotQueryGroup,
+  SnapshotQueryKey,
+  SnapshotResults,
+} from './snapshot-recipe';
+// Pure per-interface reads outside the collection snapshot.
+export {interfaceRrd} from './reads/interface-rrd';
+export type {InterfaceRrdAttribute} from './reads/interface-rrd';
+export {interfaceStat} from './reads/interface-stat';
+export type {InterfaceStat} from './reads/interface-stat';
+export {portPhy} from './reads/port-phy';
+export type {PortPhy} from './reads/port-phy';
+export {readBatch} from './reads/read-batch';
+export type {InterfaceReadBatch, InterfaceReadResult} from './reads/read-batch';
+export type {InterfaceRead, InterfaceTarget} from './reads/interface-read';
 export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
 export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
 export {InterfaceCollection} from './collection';

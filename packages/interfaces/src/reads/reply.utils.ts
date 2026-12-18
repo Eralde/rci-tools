@@ -15,3 +15,11 @@ export const toNumber = (value: unknown): number | null => {
 
   return null;
 };
+
+export const hasDeviceError = (reply: unknown): boolean => {
+  if (!isRecord(reply) || !Array.isArray(reply['status'])) {
+    return false;
+  }
+
+  return reply['status'].some((entry) => isRecord(entry) && entry['status'] === 'error');
+};

@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest';
-import {interfaceStatQuery, parseInterfaceStat, type InterfaceStat} from './interface-stat';
+import {interfaceStat, type InterfaceStat} from './interface-stat';
 
 const NAME = 'GigabitEthernet0/3';
 const flatReply = {
@@ -26,7 +26,9 @@ const expected: InterfaceStat = {
 };
 
 it('builds a core-compatible query for one interface', () => {
-  expect(interfaceStatQuery(NAME)).toEqual({path: 'show.interface.stat', data: {name: NAME}});
+  expect(JSON.stringify(interfaceStat.query({name: NAME}))).toBe(
+    JSON.stringify({path: 'show.interface.stat', data: {name: NAME}}),
+  );
 });
 
 it.each([
@@ -34,11 +36,11 @@ it.each([
   ['stat wrapped', {stat: flatReply}],
   ['keyed by interface name', {[NAME]: flatReply}],
 ])('parses the %s counter reply', (_shape, reply) => {
-  expect(parseInterfaceStat(reply, NAME)).toEqual(expected);
+  expect(interfaceStat.parse(reply, {name: NAME})).toEqual(expected);
 });
 
 it('returns null parts for missing or unparseable counters', () => {
-  expect(parseInterfaceStat({[NAME]: {stat: {rxbytes: 'bad', txbytes: 10}}}, NAME)).toEqual({
+  expect(interfaceStat.parse({[NAME]: {stat: {rxbytes: 'bad', txbytes: 10}}}, {name: NAME})).toEqual({
     timestampSeconds: null,
     rxBytes: null,
     txBytes: 10,
@@ -52,5 +54,5 @@ it('returns null parts for missing or unparseable counters', () => {
 });
 
 it.each([undefined, null, [], 'no reply', {}, {Other: flatReply}])('returns null for an odd reply: %j', (reply) => {
-  expect(parseInterfaceStat(reply, NAME)).toBeNull();
+  expect(interfaceStat.parse(reply, {name: NAME})).toBeNull();
 });

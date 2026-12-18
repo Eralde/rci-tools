@@ -5,13 +5,13 @@ import {
   type EntityModel,
   type InterfaceEntityType,
   type InterfaceCollection,
-  type InterfaceReadQueryKey,
+  type SnapshotQueryKey,
   type ModelLogger,
   type RuntimeInput,
   VlanEntity,
   createEntityModel,
   fromResults,
-  readQueries,
+  snapshotQueries,
 } from '@rci-tools/interfaces';
 import type {RciService} from './rci.service';
 
@@ -120,9 +120,9 @@ const readCollection = async (
   model: EntityModel,
   runtime: RuntimeInput,
 ): Promise<InterfaceCollection> => {
-  const queries = readQueries(runtime);
+  const queries = snapshotQueries(runtime);
   const replies = await firstValueFrom(rciService.executeStrict(queries)) as unknown[];
-  const results: Partial<Record<InterfaceReadQueryKey, RecordValue>> = {};
+  const results: Partial<Record<SnapshotQueryKey, RecordValue>> = {};
 
   queries.forEach(({key}, index) => {
     const reply = replies[index];

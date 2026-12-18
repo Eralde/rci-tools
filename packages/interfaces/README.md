@@ -11,15 +11,15 @@ export list and type surface are checked by `src/public-api.test.ts` and `src/pu
 
 ## Entity model
 
-Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` live on
-`InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity where they are specific to
+Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` are
+properties of `InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity when specific to
 that entity, such as `vlan.description` or `vlan.mac`.
 
 `RuntimeInput` contains the device mode, installed components, and feature flags. The model uses internal IDs
 `WifiMaster0` for the default 2.4 GHz Wi-Fi master and `Bridge0` for the home segment. DSL device detection uses the
 `dsl` or `usbdsl` component flag.
 
-Shared behavior lives on capabilities stored under their key:
+Shared behavior is expressed through capabilities stored under their key:
 
 | Capability | Entity property | Examples |
 | --- | --- | --- |
@@ -38,49 +38,77 @@ Not every entity has every capability. Use `has()` before accessing an optional 
 
 ## Ports
 
-`PortEntity.link` maps the live speed to Mbps, link toggles to booleans, and `last-change` to seconds; unavailable or
+`PortEntity.link` maps current speed to Mbps, link toggles to booleans, and `last-change` to seconds; unavailable or
 unrecognized values are `null`. `medium` reports the active `'ethernet'` or `'sfp'` side, or `null` when a combo
 transceiver state is unknown. `sfp` describes combo status and an inserted module; DDMI values are numeric °C, V, mA,
-and dBm readings, with `null` for missing or unparseable readings. `InterfaceEntity.getCurrentMac()` returns live
+and dBm readings, with `null` for missing or unparseable readings. `InterfaceEntity.getCurrentMac()` returns the current
 `show.mac` or an empty string when absent.
 
-## Live data
+## Snapshot and reads
 
-Live-data helpers are pure: query builders return core-compatible `RciQuery` values. Parsers accept `unknown` replies
-without throwing on malformed input. `interfaceStatQuery(name)` builds `show.interface.stat`.
-`parseInterfaceStat(reply, name)` accepts flat replies, a `{stat: ...}` wrapper, or a reply keyed by interface name.
-Counter fields are numbers or `null` when missing or unparseable; the parser returns `null` when no counter fields are
-present.
+A collection is a snapshot: every entity comes from the replies used to build it, and nothing updates those entities
+afterwards. Build a new collection for fresher state. Values returned only by a per-interface command are separate
+reads and are never written into the collection. Each read is a pure object with `kind`, `query(target)`, and
+`parse(reply, target)`. `kind` is `measurement` for values that change by themselves, or `static` for values that stay
+the same until hardware or saved configuration changes.
 
-`ethernetCapabilitiesQuery(name)` builds `show.interface.ethernet.capabilities`. `parseEthernetCapabilities(reply)`
-returns `{maxSpeedMbps}` for the largest positive speed in `mdi.phy[]`, or `null` when no usable speed is present. It
-does not calculate link rates or health.
+| Read | Kind | Target |
+| --- | --- | --- |
+| `interfaceStat` | measurement | `InterfaceTarget` |
+| `interfaceRrd(attribute, detail?)` | measurement | `InterfaceTarget` |
+| `portPhy` | static | `PortEntity` |
 
-`interfaceRrdQuery(name, attribute, detail = 0)` builds one `show.interface.rrd` query. `attribute` is `txspeed` or
-`rxspeed`; `detail` is numeric because the RCI query takes a number and the current consumer uses `0`. This package
-does not parse RRD ticks.
+`InterfaceTarget` accepts an entity or a name-only object such as `{name: 'GigabitEthernet0/3'}`. `portPhy` is limited
+to `PortEntity`. Parsers accept `unknown` replies without throwing on malformed input; `interfaceStat` accepts flat
+replies, a `{stat: ...}` wrapper, or a reply keyed by interface name. Counter values are numbers or `null` when missing
+or unparseable; it returns `null` when no counter fields are present. `interfaceRrd(attribute, detail)` queries
+`show.interface.rrd` and returns a raw record for the consumer's RRD parser. `portPhy` queries
+`show.interface.ethernet.capabilities` and returns the largest positive `mdi.phy[].speed` in Mbps, or `null` when no
+speed is usable. This package does not parse RRD ticks.
+
+New reads are admitted only when all three conditions hold: a real consumer needs the value, a device reply is saved as
+a fixture or quoted in a test, and the subject is one interface. Commands about clients or hosts behind an interface,
+actions, transport, caching, and derived values stay outside this package.
+
+`readBatch` builds one query per target name and parses aligned replies into a `Map` keyed by interface name. Duplicate
+names use the first target; missing or unusable replies remain visible as `problem` values. A `no-reply` means the
+reply array was short, `device-error` means a top-level status entry reported an error, and `unrecognized` means the
+parser could not use the reply. Failed results keep the raw reply; parsed values take precedence.
+
+```typescript
+import {firstValueFrom} from 'rxjs';
+import {interfaceStat, readBatch} from '@rci-tools/interfaces';
+
+const batch = readBatch(interfaceStat, collection.deviceEntities);
+const replies = await firstValueFrom(rci.queue(batch.queries));
+const stats = batch.parse(replies);
+
+for (const entity of collection.deviceEntities) {
+  const counters = stats.get(entity.name)?.value ?? null;
+}
+```
 
 ## Reading from a device
 
-`readQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and
+`snapshotQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and
 `ipvc`) and a read group. It always includes `show.interface` in the `live` group and `show.sc.interface` plus
 `show.sc.interface.ipoe` in the `config` group; it adds `show.sc.interface.ipvc` for DSL devices. Send the returned
 queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`:
 
 ```typescript
 import {firstValueFrom} from 'rxjs';
-import {fromResults, readQueries} from '@rci-tools/interfaces';
+import {fromResults, snapshotQueries} from '@rci-tools/interfaces';
 
-const queries = readQueries(runtime);
+const queries = snapshotQueries(runtime);
 const replies = await firstValueFrom(rci.queue(queries));
 const results = Object.fromEntries(queries.map((query, index) => [query.key, replies[index]]));
 const collection = model.fromResponses(fromResults(results));
 ```
 
-The live group contains current link and status data and can be refreshed often; the config group contains saved
+The `live` group contains current link and status data and can be refreshed often; the `config` group contains saved
 configuration and can be cached separately until the device's saved configuration changes. The host reads the groups
-apart so it can refresh live status each tick without re-reading config replies, which change only on a save. A host
-can detect a save with `show last-change`; this package exposes no API for it.
+apart so it can refresh the `live` group each tick without re-reading config replies, which change only on a save. A
+host can detect a save with `show last-change`; this package exposes no API for it.
 
 Use the standard write → save → re-read sequence: send entity write queries, send `system configuration save`, then
 read again and build a new collection. `fromResponses()` reads configuration from `show sc interface`, so an unsaved
