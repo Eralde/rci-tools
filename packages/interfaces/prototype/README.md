@@ -26,8 +26,8 @@ npx tsup
 # 2. Compile-time checks (no output, exit code 0 = pass)
 npx tsc -p prototype/tsconfig.json --noEmit
 
-# 3. Runtime checks against the saved characterization scenario (no device access)
-npx tsx --tsconfig prototype/tsconfig.json prototype/src/run.ts src/__characterization__/fixtures/ethernet
+# 3. Runtime checks against the compact Ethernet fixture (no device access)
+npx tsx --tsconfig prototype/tsconfig.json prototype/src/run.ts src/__fixtures__/ethernet
 
 # 4. Initialization-order pitfall
 npx tsc -p prototype/checks             # expect exactly one error: TS2729 in bad-init.ts

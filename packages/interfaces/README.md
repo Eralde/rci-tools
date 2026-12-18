@@ -234,3 +234,8 @@ export const isIsp = (entity: InterfaceEntity): boolean => {
   return entity.roles.hasRole(NDM_NETWORK_ROLE.INET) || entity.isp.global.isEnabled;
 };
 ```
+
+## Tests
+
+Run `node_modules/.bin/vitest run` from `packages/interfaces`. Tests use focused inline replies or the typed loader in
+`src/__fixtures__/loader.ts`; `src/__fixtures__/README.md` lists each shared fixture's purpose.

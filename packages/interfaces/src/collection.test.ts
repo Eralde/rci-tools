@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {loadScenario, scenarioModel} from './__characterization__/harness';
+import {loadScenario, scenarioModel} from './__fixtures__/loader';
 import type {ModelContext} from './context';
 import {createEntityModel} from './entity-model';
 import type {EntityDto} from './entity-model.types';

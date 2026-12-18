@@ -5,16 +5,136 @@ import {SegmentEntity} from './entity/segment/segment.entity';
 import {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
 import {WIFI_BAND} from './rci';
-import {loadScenario} from './__characterization__/harness';
-import {SCENARIOS} from './__characterization__/probes';
+import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
+import {ENTITY_STATUS} from './entity-status';
+
+const STATUS_CASES = [
+  {
+    name: 'all layers running',
+    id: 'GigabitEthernet0/Vlan1',
+    type: 'Vlan',
+    showData: {address: '192.0.2.1'},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'running'},
+    details: {},
+    expected: {
+      kind: 'running',
+      status: ENTITY_STATUS.CONNECTED,
+      extraInfo: {address: '192.0.2.1'},
+    },
+  },
+  {
+    name: 'configuration disabled',
+    id: 'GigabitEthernet0/Vlan2',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'disabled', link: 'running', ipv4: 'running'},
+    details: {base: {layer: 'conf', status: 'disabled'}},
+    expected: {kind: 'disabled', status: ENTITY_STATUS.DISABLED},
+  },
+  {
+    name: 'schedule suspends configuration',
+    id: 'GigabitEthernet0/Vlan3',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'pending', link: 'running', ipv4: 'running'},
+    details: {schedule: {layer: 'conf', status: 'pending'}},
+    expected: {kind: 'disabled', status: ENTITY_STATUS.DISABLED_ON_SCHEDULE},
+  },
+  {
+    name: 'MWS suspends configuration',
+    id: 'GigabitEthernet0/Vlan4',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'pending', link: 'running', ipv4: 'running'},
+    details: {mws: {layer: 'conf', status: 'pending'}},
+    expected: {kind: 'disabled', status: ENTITY_STATUS.DISABLED_VIA_MWS},
+  },
+  {
+    name: 'standby configuration',
+    id: 'GigabitEthernet0/Vlan5',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'pending', link: 'running', ipv4: 'running'},
+    details: {standby: {layer: 'conf', status: 'pending'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.ON_STANDBY},
+  },
+  {
+    name: 'base configuration pending',
+    id: 'GigabitEthernet0/Vlan6',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'pending', link: 'running', ipv4: 'running'},
+    details: {base: {layer: 'conf', status: 'pending'}},
+    expected: {kind: 'disabled', status: ENTITY_STATUS.DISABLED},
+  },
+  {
+    name: 'IPv4 disabled',
+    id: 'GigabitEthernet0/Vlan7',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'disabled'},
+    details: {
+      ip: {layer: 'ipv4', status: 'disabled'},
+      ipv4: {layer: 'ipv4', status: 'disabled'},
+    },
+    expected: {kind: 'disabled', status: ENTITY_STATUS.NO_IPV4},
+  },
+  {
+    name: 'IPv4 conflict',
+    id: 'GigabitEthernet0/Vlan8',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'pending'},
+    details: {'dhcp-client': {layer: 'ipv4', status: 'pending', reason: 'network conflict'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.IPV4_CONFLICT},
+  },
+  {
+    name: 'link down during IPv4 setup',
+    id: 'GigabitEthernet0/Vlan9',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'pending'},
+    details: {'dhcp-client': {layer: 'ipv4', status: 'pending', reason: 'link-down'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_LINK},
+  },
+  {
+    name: 'unknown pending configuration',
+    id: 'GigabitEthernet0/Vlan11',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'pending', link: 'running', ipv4: 'running'},
+    details: {},
+    expected: {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN},
+  },
+  {
+    name: 'unlisted IPv4 failure',
+    id: 'GigabitEthernet0/Vlan12',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'pending'},
+    details: {'dhcp-client': {layer: 'ipv4', status: 'pending', reason: 'unlisted reason'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_IPV4},
+  },
+  {
+    name: 'port link pending',
+    id: 'GigabitEthernet0/6',
+    type: 'Port',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'pending', ipv4: 'running'},
+    details: {ethernet: {layer: 'link', status: 'pending'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_LINK},
+  },
+];
+
+const DEFAULT_RUNTIME: RuntimeInput = {mode: 'router', components: {}, features: {}};
 
 describe('runtime input', () => {
-  it('builds every fixture, reports status, and builds write queries without constants', () => {
+  it('reports status and builds write queries from current runtime input', () => {
     let sawDefaultMaster = false;
     let sawDefaultStation = false;
     let sawHomeSegment = false;
 
-    for (const scenarioName of SCENARIOS) {
+    for (const scenarioName of FIXTURE_SCENARIOS) {
       const {responses, runtime: fixtureRuntime} = loadScenario(scenarioName);
 
       expect(fixtureRuntime).not.toHaveProperty('constants');
@@ -32,7 +152,7 @@ describe('runtime input', () => {
 
       for (const entity of collection.entities) {
         expect(entity.getStatus().status).toBeTruthy();
-        expect(entity.description.writeConfig(`r3:${scenarioName}:${entity.name}`)).toHaveLength(1);
+        expect(entity.description.writeConfig(`${scenarioName}:${entity.name}`)).toHaveLength(1);
 
         if (entity instanceof SegmentEntity && entity.name === 'Bridge0') {
           expect(entity.isHomeSegment()).toBe(true);
@@ -55,6 +175,16 @@ describe('runtime input', () => {
     expect(sawDefaultMaster).toBe(true);
     expect(sawDefaultStation).toBe(true);
     expect(sawHomeSegment).toBe(true);
+  });
+
+  it.each(STATUS_CASES)('maps status for $name', ({id, type, showData, summaryLayer, details, expected}) => {
+    const model = createEntityModel({runtime: () => DEFAULT_RUNTIME});
+    const collection = model.fromResponses({
+      show: {[id]: {id, type, ...showData, summary: {layer: summaryLayer}, details}},
+      sc: {},
+    });
+
+    expect(collection.get(id)?.getStatus()).toMatchObject(expected);
   });
 
   it('identifies DSL devices from installed components only', () => {

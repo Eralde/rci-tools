@@ -3,10 +3,10 @@ import type {AccessPointEntity} from '../entity/wifi/access-point.entity';
 import type {IpoeEntity} from '../entity/ethernet/ipoe.entity';
 import type {VlanEntity} from '../entity/ethernet/vlan.entity';
 import {WrappedStringField} from './basic/wrapped.string.field';
-import {loadScenario, scenarioModel} from '../__characterization__/harness';
+import {loadScenario, scenarioModel} from '../__fixtures__/loader';
 
 const model = scenarioModel('ethernet');
-const wifiModel = scenarioModel('wifi');
+const wifiModel = scenarioModel('wireless');
 
 describe('BaseField baseline', () => {
   it('computes the baseline without delayed init actions', () => {
@@ -54,7 +54,7 @@ describe('BaseField baseline', () => {
 
 describe('WrappedStringField', () => {
   it('reads wrapped config paths and preserves options', () => {
-    const ap = wifiModel.fromResponses(loadScenario('wifi').responses)
+    const ap = wifiModel.fromResponses(loadScenario('wireless').responses)
       .get('WifiMaster0/AccessPoint0') as AccessPointEntity;
 
     expect(ap.wifi.psk.readConfig()).toBe('REDACTED');

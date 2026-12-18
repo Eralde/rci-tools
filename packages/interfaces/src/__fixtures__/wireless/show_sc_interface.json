@@ -1,0 +1,8 @@
+{
+  "Bridge0": {
+    "iseg": {}
+  },
+  "WifiMaster0/AccessPoint0": {
+    "authentication": {"wpa-psk": {"psk": "REDACTED"}}
+  }
+}

@@ -2,9 +2,9 @@ import {describe, expect, it} from 'vitest';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {ClatEntity} from './entity/ip46/clat.entity';
 import {PppoeEntity} from './entity/tunnel/pppoe.entity';
-import {loadScenario, scenarioModel} from './__characterization__/harness';
+import {loadScenario, scenarioModel} from './__fixtures__/loader';
 
-const SCENARIO = 'tunnel-ip46';
+const SCENARIO = 'ethernet';
 
 function modelAndCollection() {
   const {responses, runtime} = loadScenario(SCENARIO);
@@ -53,12 +53,19 @@ describe('EntityModel drafts', () => {
   it('ignores drafts in package lookups', () => {
     const {collection, ipoe} = modelAndCollection();
     const childrenBeforeDraft = ipoe.getIp46Children().map((entity) => entity.name);
+
+    expect(childrenBeforeDraft).not.toEqual([]);
+
     const draft = collection.create(ClatEntity, {parent: ipoe});
 
     draft.dto.show['traits'] = ['Ip46'];
 
     expect(collection.get(draft.name)).toBeNull();
-    expect(ipoe.collection?.entities.filter((entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasNdmTrait('Ip46')))
+    expect(
+      ipoe.collection?.entities.filter(
+        (entity) => entity.name.startsWith(`${ipoe.name}/`) && entity.hasNdmTrait('Ip46'),
+      ),
+    )
       .toContain(draft);
     expect(ipoe.getIp46Children().map((entity) => entity.name)).toEqual(childrenBeforeDraft);
     expect(draft.getEntityByName(ipoe.name)).toBe(ipoe);
@@ -109,16 +116,16 @@ describe('InterfaceCollection.discard', () => {
 describe('InterfaceCollection.discard draft descendants', () => {
   it('discards draft descendants but keeps device descendants', () => {
     const {responses, runtime} = loadScenario('ethernet');
-    const savedClatId = 'GigabitEthernet0/Vlan77/Clat9';
+    const savedClatId = 'GigabitEthernet1/Vlan77/Clat9';
 
     responses.show[savedClatId] = {type: 'Clat', id: savedClatId, traits: ['Ip46']};
 
     const model = scenarioModel('ethernet', runtime);
     const collection = model.fromResponses(responses);
-    const parent = collection.get('GigabitEthernet0');
+    const parent = collection.get('GigabitEthernet1');
 
     if (!parent) {
-      throw new Error('Test fixture is missing GigabitEthernet0');
+      throw new Error('Test fixture is missing GigabitEthernet1');
     }
 
     const vlan = collection.create(VlanEntity, {parent, index: 77});

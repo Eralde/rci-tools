@@ -1,6 +1,0 @@
-{
-  "GigabitEthernet1": {"role":["inet"],"ip":{"global":{"order":0}},"ip6":{"address":{"address":["2001:db8::1"]}}},
-  "PPPoE0": {"role":["inet"],"connect":{"via":"GigabitEthernet1"},"pppoe":{"service":"example"},"peer":"vpn.example.test","remote":"198.51.100.10","ipcp":{"default-route":true,"dns-routes":true,"address":true},"ipv6cp":true,"ip":{"adjust-mss":true},"auth":{"username":"user","password":"REDACTED"}},
-  "PPTP0": {"ccp":true,"encryption":{"mppe":true}},
-  "L2TP0": {"connect":{"via":"MissingInterface0"}}
-}

@@ -1,5 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import type {RuntimeInput} from '../context';
+import {createEntityModel} from '../entity-model';
 import {AccessPointEntity} from '../entity/wifi/access-point.entity';
 import {SegmentEntity} from '../entity/segment/segment.entity';
 import {WifiStationEntity} from '../entity/wifi/wifi-station.entity';
@@ -8,7 +9,7 @@ import {ConnectField} from './mobile/connect.field';
 import {StringField} from './basic/string.field';
 import {StringListField} from './list/string.list.field';
 import {component, custom, feature, unavailable} from './requirements';
-import {loadScenario, scenarioModel} from '../__characterization__/harness';
+import {loadScenario, scenarioModel} from '../__fixtures__/loader';
 
 const makeEthernet = () => {
   const scenario = loadScenario('ethernet');
@@ -28,16 +29,31 @@ const makeEthernet = () => {
   return {runtime, vlan};
 };
 
-const makeDeviceCapture = () => {
-  const scenario = loadScenario('device-capture');
+const makeWireless = () => {
+  const scenario = loadScenario('wireless');
   const runtime: RuntimeInput = {
     ...scenario.runtime,
     features: {...scenario.runtime.features},
-    components: {...scenario.runtime.components},
+    components: {...scenario.runtime.components, 'wpa-eap': true},
   };
-  const collection = scenarioModel('device-capture', runtime).fromResponses(scenario.responses);
+  const collection = scenarioModel('wireless', runtime).fromResponses(scenario.responses);
 
   return {runtime, interfaces: collection};
+};
+
+const makeMobile = () => {
+  const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+  const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+    show: {CdcEthernet0: {id: 'CdcEthernet0', type: 'CdcEthernet'}},
+    sc: {},
+  });
+  const mobile = collection.get('CdcEthernet0');
+
+  if (!mobile) {
+    throw new Error('Inline fixture is missing CdcEthernet0');
+  }
+
+  return mobile;
 };
 
 describe('field requirements', () => {
@@ -90,14 +106,7 @@ describe('field requirements', () => {
   });
 
   it('ConnectField respects requirements', () => {
-    const scenario = loadScenario('mobile');
-    const mobile = scenarioModel('mobile')
-      .fromResponses(scenario.responses)
-      .get('CdcEthernet0');
-
-    if (!mobile) {
-      throw new Error('Mobile fixture is missing CdcEthernet0');
-    }
+    const mobile = makeMobile();
 
     const field = new ConnectField(mobile, {requires: [unavailable()]});
 
@@ -115,11 +124,11 @@ describe('field requirements', () => {
 
 describe('requirements on entity fields', () => {
   it('segment RADIUS fields need the wpa-eap component', () => {
-    const {runtime, interfaces} = makeDeviceCapture();
+    const {runtime, interfaces} = makeWireless();
     const segment = interfaces.get('Bridge0');
 
     if (!(segment instanceof SegmentEntity)) {
-      throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
+      throw new Error('Wireless fixture is missing SegmentEntity Bridge0');
     }
 
     expect(segment.radiusServerAddress.isAvailable()).toBe(true);
@@ -135,11 +144,11 @@ describe('requirements on entity fields', () => {
   });
 
   it('iappKey needs the wifi_ft feature', () => {
-    const {runtime, interfaces} = makeDeviceCapture();
+    const {runtime, interfaces} = makeWireless();
     const segment = interfaces.get('Bridge0');
 
     if (!(segment instanceof SegmentEntity)) {
-      throw new Error('Device-capture fixture is missing SegmentEntity Bridge0');
+      throw new Error('Wireless fixture is missing SegmentEntity Bridge0');
     }
 
     runtime.features = {};
@@ -151,11 +160,11 @@ describe('requirements on entity fields', () => {
   });
 
   it('mlo needs the wifi7 feature', () => {
-    const {runtime, interfaces} = makeDeviceCapture();
+    const {runtime, interfaces} = makeWireless();
     const accessPoint = interfaces.get('WifiMaster0/AccessPoint0');
 
     if (!(accessPoint instanceof AccessPointEntity)) {
-      throw new Error('Device-capture fixture is missing AccessPointEntity WifiMaster0/AccessPoint0');
+      throw new Error('Wireless fixture is missing AccessPointEntity WifiMaster0/AccessPoint0');
     }
 
     runtime.features = {};
@@ -167,11 +176,11 @@ describe('requirements on entity fields', () => {
   });
 
   it('standby needs router mode', () => {
-    const {runtime, interfaces} = makeDeviceCapture();
+    const {runtime, interfaces} = makeWireless();
     const station = interfaces.get('WifiMaster0/WifiStation0');
 
     if (!(station instanceof WifiStationEntity)) {
-      throw new Error('Device-capture fixture is missing WifiStationEntity WifiMaster0/WifiStation0');
+      throw new Error('Wireless fixture is missing WifiStationEntity WifiMaster0/WifiStation0');
     }
 
     runtime.mode = 'router';

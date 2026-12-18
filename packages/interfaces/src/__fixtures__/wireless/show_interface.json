@@ -1,0 +1,17 @@
+{
+  "Bridge0": {
+    "id": "Bridge0",
+    "address": "192.0.2.10",
+    "uptime": 1234,
+    "link": "up",
+    "state": "up"
+  },
+  "WifiMaster0/AccessPoint0": {
+    "id": "WifiMaster0/AccessPoint0",
+    "type": "AccessPoint"
+  },
+  "WifiMaster0/WifiStation0": {
+    "id": "WifiMaster0/WifiStation0",
+    "type": "WifiStation"
+  }
+}

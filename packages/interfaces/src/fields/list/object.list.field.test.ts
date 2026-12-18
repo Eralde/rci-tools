@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {VlanEntity} from '../../entity/ethernet/vlan.entity';
-import {loadScenario, scenarioModel} from '../../__characterization__/harness';
+import {loadScenario, scenarioModel} from '../../__fixtures__/loader';
 import {StringListField} from './string.list.field';
 
 const vlanEntity = (): VlanEntity => {

@@ -1,4 +1,0 @@
-{
-  "UsbDsl0": {"id":"UsbDsl0","index":0,"type":"UsbDsl","summary":{"layer":{"conf":"running","link":"disabled"}},"details":{"dsl":{"layer":"link","status":"disabled"}}},
-  "UsbDsl0/Ipvc0": {"id":"UsbDsl0/Ipvc0","index":0,"type":"Ipvc","summary":{"layer":{"conf":"running","link":"running"}},"details":{}}
-}

@@ -2,8 +2,7 @@ import {describe, expect, it} from 'vitest';
 import type {RuntimeInput} from './context';
 import {createEntityModel} from './entity-model';
 import {fromResults, readQueries, type InterfaceReadQueryKey} from './read-recipe';
-import {loadScenario} from './__characterization__/harness';
-import {SCENARIOS} from './__characterization__/probes';
+import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 
 const NON_DSL_QUERIES = [
   {key: 'show', group: 'live', path: 'show.interface'},
@@ -33,7 +32,7 @@ describe('interface read recipe', () => {
   });
 
   it('converts fixture replies into the same model collections as fromResponses', () => {
-    for (const scenario of SCENARIOS) {
+    for (const scenario of FIXTURE_SCENARIOS) {
       const {responses, runtime} = loadScenario(scenario);
       const results: Partial<Record<InterfaceReadQueryKey, Record<string, unknown>>> = {};
 

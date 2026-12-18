@@ -1,11 +1,6 @@
 {
   "id": "GigabitEthernet0/4",
-  "index": 4,
-  "interface-name": "5",
-  "label": "5",
   "type": "Port",
-  "traits": ["EthernetPort", "SwitchPort"],
-  "link": "up",
   "speed": "1000",
   "duplex": "full",
   "auto-negotiation": "off",
@@ -14,37 +9,16 @@
     "combo": true,
     "connector": "LC",
     "model": "1000BASE-LX",
-    "fibre": {
-      "speed": "100 MBytes/sec",
-      "media": "Single Mode",
-      "transmitter": "Longwave laser (LC)",
-      "link-length": "10 km",
-      "wave-length": "1310 nm"
-    },
-    "bitrate": "1300 MBd",
-    "encoding": "8B10B",
     "vendor": {
-      "oui": "00:90:65",
       "name": "FAKE-OPTICS",
       "part-number": "FO-SFP-LX10",
-      "serial-number": "FO2412000123",
-      "date": "2024-03-18"
+      "serial-number": "FO2412000123"
     },
     "temperature": "36.50 (C)",
     "vcc": "3.29 (V)",
     "tx-bias": "14.20 (mA)",
     "tx-power": "-5.20 (dBm)",
-    "tx-power-mw": "0.3020 (mW)",
-    "rx-power": "-9.87 (dBm)",
-    "rx-power-mw": "0.1031 (mW)"
+    "rx-power": "-9.87 (dBm)"
   },
-  "last-change": "3725.418",
-  "last-overflow": "0",
-  "cable-diagnostics": false,
-  "admin-only": false,
-  "public": false,
-  "link-group": {"supported": true, "group-id": 0, "enabled": false},
-  "summary": {
-    "layer": {"conf": "running", "link": "running", "ipv4": "disabled", "ipv6": "disabled", "ctrl": "disabled"}
-  }
+  "last-change": "3725.418"
 }

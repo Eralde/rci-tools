@@ -1,5 +1,0 @@
-# R5: list delete builders leave the field as read; later reads see the original list.
-~ * :: * :: * :: *.deleteOne(first)+getScalarList
-~ * :: * :: * :: *.deleteOne(first)>writeConfig(original)
-~ * :: * :: * :: *.deleteAll>writeConfig(original)
-~ * :: * :: * :: *.deleteAll>writeConfig(default)
