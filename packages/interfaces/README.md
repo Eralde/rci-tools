@@ -3,7 +3,47 @@
 TypeScript model for network interfaces returned by the Keenetic / Netcraze REST Core Interface. It turns device
 responses into typed entity objects with fields, status, and capability objects.
 
+## Install
+
+Install the package with its core peer and RxJS for the core query API:
+
+```sh
+npm install @rci-tools/interfaces @rci-tools/core rxjs
+```
+
+`@rci-tools/interfaces` supports `@rci-tools/core` `^0.7.0` as a peer dependency.
+
+## Quick start
+
+Pass a configured [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) and a
+`RuntimeInput` built as described in [Runtime input](#runtime-input):
+
+```typescript
+import {firstValueFrom} from 'rxjs';
+import type {RciManager} from '@rci-tools/core';
+import {
+  createEntityModel,
+  fromResults,
+  snapshotQueries,
+  type RuntimeInput,
+} from '@rci-tools/interfaces';
+
+const readMac = async (rci: RciManager, runtime: RuntimeInput): Promise<string | undefined> => {
+  // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
+  // `runtime` comes from Runtime input.
+  const model = createEntityModel({runtime: () => runtime});
+  const queries = snapshotQueries(runtime);
+  const replies = await firstValueFrom(rci.queue(queries));
+  const results = Object.fromEntries(queries.map((query, index) => [query.key, replies[index]]));
+  const collection = model.fromResponses(fromResults(results));
+
+  return collection.get('GigabitEthernet0')?.getCurrentMac();
+};
+```
+
 ## Public API
+
+Source paths in this README refer to the repository and are not included in the npm package.
 
 The package root exports the explicit list in `src/index.ts`. It includes documented names, names imported by known
 consumers, and types used by those public signatures. Helpers and implementation details stay internal. The runtime
@@ -13,11 +53,25 @@ export list and type surface are checked by `src/public-api.test.ts` and `src/pu
 
 Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` are
 properties of `InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity when specific to
-that entity, such as `vlan.description` or `vlan.mac`.
+that entity, such as `vlan.mac`.
 
-`RuntimeInput` contains the device mode, installed components, and feature flags. The model uses internal IDs
-`WifiMaster0` for the default 2.4 GHz Wi-Fi master and `Bridge0` for the home segment. DSL device detection uses the
-`dsl` or `usbdsl` component flag.
+### Runtime input
+
+`RuntimeInput` is the current device context supplied by the host. Pass it to `snapshotQueries(runtime)` and provide it
+to `createEntityModel({runtime: () => runtime})`; the model calls the provider when it needs runtime facts. It has three
+fields:
+
+- `mode`: device mode string; `isInRouterMode()` checks whether it is `'router'`.
+- `components`: component names mapped to booleans. Component lookups lowercase the requested name; `dsl` and
+  `usbdsl` select DSL behavior, and field requirements can check other component names.
+- `features`: feature names mapped to booleans. Feature lookups use the requested name, such as `wpa3`.
+
+The host builds this object from device data. The repository's `readRuntime()` and `toFlags()` are shown in the
+[Node.js demo](https://github.com/Eralde/rci-tools/blob/master/examples/simple-nodejs-demo/src/vlan.demo.ts). It reads
+the active mode from `show.system.mode` and comma-separated component and feature names from `show.version`
+(`ndw.components` and `ndw.features`), mapping each name to `true`. The package does not export a runtime-input
+builder. The model uses internal IDs `WifiMaster0` for the default 2.4 GHz Wi-Fi master and `Bridge0` for the home
+segment.
 
 Shared behavior is expressed through capabilities stored under their key:
 
@@ -90,25 +144,21 @@ for (const entity of collection.deviceEntities) {
 
 ## Reading from a device
 
-`snapshotQueries(runtime)` returns core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and
-`ipvc`) and a read group. It always includes `show.interface` in the `live` group and `show.sc.interface` plus
+The [Quick start](#quick-start) shows this read flow through collection creation. `snapshotQueries(runtime)` returns
+core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and `ipvc`) and a read group.
+It always includes `show.interface` in the `live` group and `show.sc.interface` plus
 `show.sc.interface.ipoe` in the `config` group; it adds `show.sc.interface.ipvc` for DSL devices. Send the returned
-queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`:
-
-```typescript
-import {firstValueFrom} from 'rxjs';
-import {fromResults, snapshotQueries} from '@rci-tools/interfaces';
-
-const queries = snapshotQueries(runtime);
-const replies = await firstValueFrom(rci.queue(queries));
-const results = Object.fromEntries(queries.map((query, index) => [query.key, replies[index]]));
-const collection = model.fromResponses(fromResults(results));
-```
+queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`.
 
 The `live` group contains current link and status data and can be refreshed often; the `config` group contains saved
 configuration and can be cached separately until the device's saved configuration changes. The host reads the groups
 apart so it can refresh the `live` group each tick without re-reading config replies, which change only on a save. A
 host can detect a save with `show last-change`; this package exposes no API for it.
+
+If a host already reads these replies for other UI, reuse the same reply objects: `show.interface` → `show`,
+`show.sc.interface` → `sc`, `show.sc.interface.ipoe` → `ipoe`, and `show.sc.interface.ipvc` → `ipvc`. Pass them to
+`fromResults()`; on refresh, pass its returned model input to `model.fromResponses()` again to get a new collection.
+The model accepts deep-frozen replies and does not mutate them. See [Snapshot and reads](#snapshot-and-reads).
 
 Use the standard write → save → re-read sequence: send entity write queries, send `system configuration save`, then
 read again and build a new collection. `fromResponses()` reads configuration from `show sc interface`, so an unsaved
@@ -192,7 +242,7 @@ draft descendants with `collection.discard(draft)`. It throws if passed an entit
 const draft = collection.create(VlanEntity, {parent, index});
 const queries = draft.lifecycle.makeCreationQueries();
 try {
-  await firstValueFrom(rciService.execute(queries));
+  await firstValueFrom(rci.execute(queries));
 } catch (error) {
   collection.discard(draft);
   throw error;
