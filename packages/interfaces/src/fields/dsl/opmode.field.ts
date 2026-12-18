@@ -33,16 +33,18 @@ export class OpmodeField extends BaseField<OpmodeModel> {
 
   public override readConfig(): OpmodeModel {
     const configuration = this.entity.dto.sc;
-    const opmodeConfiguration = _.get(configuration, this.writePath, null);
+    const opmodeConfiguration = _.get(configuration, this.writePath, null) as {
+      mode?: string | null;
+      annex?: string | null;
+    } | null;
 
     if (!opmodeConfiguration) {
       return this.getDefaultValue();
     }
 
-    const mode = _.get(opmodeConfiguration, MODE) ?? this.getDefaultValue().mode;
-    const annex = _.get(opmodeConfiguration, ANNEX, '');
+    const mode = opmodeConfiguration[MODE] ?? this.getDefaultValue().mode;
 
-    return {mode, annex};
+    return {mode, annex: opmodeConfiguration[ANNEX] ?? ''};
   }
 
   public override getValueChangingQuery(model: OpmodeModel): RciQuery[] {

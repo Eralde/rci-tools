@@ -81,10 +81,67 @@ export interface IpvcListItem extends InterfaceIpvcReadConfiguration {
   id: string;
 }
 
+/** Subset of `show interface` fields read by the entity model. */
+export interface EntityShowData extends GenericObject {
+  'id'?: string;
+  'type'?: string;
+  'link'?: string;
+  'state'?: string;
+  'connected'?: string;
+  'index'?: number;
+  'group'?: string;
+  'uptime'?: number;
+  'mac'?: unknown;
+  'security-level'?: string;
+  'traits'?: string[];
+  'usedby'?: string[];
+  'priority'?: number | string;
+  'defaultgw'?: boolean;
+  'address'?: string;
+  'mask'?: string;
+  'conflict'?: {interface?: string} | null;
+  'ipv6'?: {addresses?: Array<{address: string}> | null} | null;
+  'plugged'?: string;
+  'imei'?: string;
+  'product'?: string;
+  'mobile'?: string;
+  'apn'?: string;
+  'operator'?: string;
+  'signal-level'?: number | string;
+  'sim'?: string;
+  'pin-attempts'?: number | string;
+  'phone'?: string;
+  'embedded'?: unknown;
+  'line'?: string;
+  'no-carrier'?: number | string;
+  'opmode'?: unknown;
+  'tunnel-local-source'?: string;
+  'tunnel-remote-destination'?: string;
+  'label'?: string;
+  'speed'?: unknown;
+  'duplex'?: unknown;
+  'auto-negotiation'?: unknown;
+  'flow-control'?: unknown;
+  'eee'?: unknown;
+  'last-change'?: unknown;
+  'sfp'?: {combo?: unknown; transceiver?: unknown} | null;
+  'dfs'?: {cac?: unknown} | null;
+  'clat'?: {'ipv6-address'?: string; 'ipv6-remote-prefix'?: string} | null;
+  'map-t'?: {
+    'ipv6-address'?: string;
+    'rules'?: Array<{dmr?: string} | null> | null;
+  } | null;
+}
+
 export interface EntityDto {
   sc: GenericObject; // saved configuration
   show: GenericObject; // status
 }
+
+/** Read the internally typed subset of `show` data without changing the public DTO shape. */
+export const showData = (dto: EntityDto): EntityShowData | null | undefined => {
+  return dto.show as EntityShowData | null | undefined;
+};
 
 export type EntityTypePart = InterlayerName | DeviceInterfaceType | CustomInterfaceType;
 

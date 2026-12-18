@@ -15,6 +15,7 @@ import {
   type EntityTypeInfo,
   type InterfaceEntityType,
   DEVICE_INTERFACE_TYPE,
+  showData,
 } from '../../entity-model.types';
 import {DslProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
@@ -55,7 +56,7 @@ class DslRoles extends Roles {
 /** Main DSL interface (Dsl0 or UsbDsl0), including its line settings and status. */
 export class DslEntity extends InterfaceEntity {
   public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Dsl;
-  public readonly isIpvc = _.some(interlayerLists(this).ipvc, (item) => _.get(item, 'id', '') === this.name);
+  public readonly isIpvc = _.some(interlayerLists(this).ipvc, (item) => item.id === this.name);
   public readonly ipvc = this.isIpvc ? new IpvcField(this) : null;
   public readonly dsl = this.use(new DslLink(this, {ipvc: this.ipvc}));
   public readonly roles: DslRoles = this.use(new DslRoles(this, {ipvc: this.ipvc}));
@@ -81,7 +82,9 @@ export class DslEntity extends InterfaceEntity {
   }
 
   public isCableDown(): boolean {
-    return _.get(this.dto, 'show.line', 'down') === 'down' || _.get(this.dto, 'show.no-carrier', 0) > 0;
+    const show = showData(this.dto);
+
+    return (show?.line ?? 'down') === 'down' || Number(show?.['no-carrier'] ?? 0) > 0;
   }
   public isCablePlugged(): boolean {
     return !this.isCableDown();
@@ -103,7 +106,7 @@ export class DslEntity extends InterfaceEntity {
   }
 
   public getCurrentOpmode(): string {
-    return String(_.get(this.dto, 'show.opmode'));
+    return String(showData(this.dto)?.opmode);
   }
 
   private isInetIpvc(): boolean {

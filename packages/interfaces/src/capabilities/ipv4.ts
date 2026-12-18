@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {findDeviceEntity} from '../collection';
 import {
   BooleanField,
@@ -14,6 +13,7 @@ import {Ipv4Helper} from '../rci';
 import {Ipv4LayerProcessor} from '../entity-status';
 import {Capability, type With, has} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
+import {showData} from '../entity-model.types';
 import {DnsServerHelper, type DnsServerRecord} from '../helpers';
 
 export class Ipv4 extends Capability<'ip'> {
@@ -67,15 +67,15 @@ export class Ipv4 extends Capability<'ip'> {
   }
 
   public getCurrentAddress(): string {
-    return String(_.get(this.entity.dto, 'show.address', ''));
+    return String(showData(this.entity.dto)?.address ?? '');
   }
 
   public getCurrentMask(): string {
-    return String(_.get(this.entity.dto, 'show.mask', ''));
+    return String(showData(this.entity.dto)?.mask ?? '');
   }
 
   public hasConflictWith(): With<typeof Ipv4> | null {
-    const conflict = _.get(this.entity.dto, 'show.conflict.interface');
+    const conflict = showData(this.entity.dto)?.conflict?.interface;
     const entity = findDeviceEntity(this.entity, String(conflict ?? ''));
 
     return entity && has(entity, Ipv4) ? entity : null;

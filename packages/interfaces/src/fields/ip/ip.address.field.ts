@@ -20,14 +20,15 @@ export class Ipv4AddressField extends BaseField<AddressConfigModel> {
   }
 
   public override readConfig(): AddressConfigModel {
-    const addressBlock = _.get(this.entity.dto, `sc.${IP_ADDRESS}`, {});
-    const address = _.get(addressBlock, 'address', '');
-    const mask = _.get(addressBlock, 'mask', '');
+    const ipConfiguration = this.entity.dto.sc['ip'] as {
+      address?: {address?: string | null; mask?: string | null; dhcp?: unknown} | null;
+    } | null | undefined;
+    const addressBlock = ipConfiguration?.address;
     const dhcp = _.has(addressBlock, 'dhcp');
 
     return {
-      address,
-      mask,
+      address: addressBlock?.address ?? '',
+      mask: addressBlock?.mask ?? '',
       dhcp,
     };
   }
@@ -41,18 +42,17 @@ export class Ipv4AddressField extends BaseField<AddressConfigModel> {
   }
 
   public override getValueChangingQuery(model: Partial<AddressConfigModel>): RciQuery[] {
-    const address = _.get(model, 'address', '');
-    const mask = _.get(model, 'mask', IP_SUBNET_MASK_CLASS_C);
-    const dhcp = _.get(model, 'dhcp', false);
+    const address = model?.address ?? '';
+    const mask = model?.mask ?? IP_SUBNET_MASK_CLASS_C;
+    const dhcp = model?.dhcp ?? false;
 
     // Many interfaces without the `EthernetIp` trait have a mock
     // `interface ip address dhcp` command which just
     // throws an error. To avoid such errors, this method
     // has a separate branch for those interfaces.
     if (!this.entity.hasTrait('EthernetIp')) {
-      const tunnelMask = _.get(model, 'mask', IP_MASK_SINGLE);
       const queryData = address
-        ? [NO_COMMAND, {address, mask: tunnelMask}]
+        ? [NO_COMMAND, {address, mask: model?.mask ?? IP_MASK_SINGLE}]
         : [NO_COMMAND];
 
       return makeConfigurationQueries(

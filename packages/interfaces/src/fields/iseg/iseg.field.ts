@@ -7,17 +7,22 @@ import {VLAN_SUFFIX} from '../../entity-model.constants';
 import {type PortEntity, isPortEntity} from '../../entity/port.entity';
 import {INTERLAYER_NAME} from '../../entity-model.types';
 import {BaseField} from '../_base.field';
-import {type InterfaceIncludeType, type InterfaceIsegConfiguration, StringHelper} from '../../rci';
+import {
+  type InterfaceIncludeType,
+  type InterfaceIsegConfiguration,
+  type InterfaceIsegReadConfiguration,
+  StringHelper,
+} from '../../rci';
 
 export class IsegField extends BaseField<IsegModel, SegmentEntity> {
-  private readonly configuration: InterfaceIsegConfiguration;
+  private readonly configuration: InterfaceIsegReadConfiguration;
 
   constructor(
     entity: SegmentEntity,
   ) {
     super(entity, '');
 
-    this.configuration = _.get(this.entity.dto, `sc.${INTERLAYER_NAME.ISEG}`, {}) as InterfaceIsegConfiguration;
+    this.configuration = (this.entity.dto.sc[INTERLAYER_NAME.ISEG] ?? {}) as InterfaceIsegReadConfiguration;
   }
 
   public static getIsegConfiguration(iseg: IsegModel): InterfaceIsegConfiguration {
@@ -47,13 +52,11 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
     const trunkPorts = StringHelper.stringToPortsArray(this.configuration['vlan-port']);
 
     const accessPorts = _.difference(port, trunkPorts);
-    const vlan = _.get(this.configuration, 'vlan', '');
-    const include = _.get(this.configuration, 'include', '')
-      .split(',')
+    const include = (this.configuration.include ?? '').split(',')
       .filter(Boolean);
 
     return {
-      vlan,
+      vlan: this.configuration.vlan ?? '',
       accessPorts,
       trunkPorts,
       include,
@@ -61,9 +64,7 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
   }
 
   public getBusyVlanList(): number[] {
-    const busyVlanStr = _.get(this.configuration, 'busy-vlan', '');
-
-    return String(busyVlanStr)
+    return String(this.configuration['busy-vlan'] ?? '')
       .split(',')
       .filter(Boolean)
       .map(Number);
@@ -89,17 +90,20 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
     // To get its index (VLAN id), we need to read the configuration of the segment entity itself.
     // The Vlan interface will be either in the list of interfaces included in the segment
     // or in the `inherit` configuration block.
-    const configuration = this.entity.dto?.sc;
+    const configuration = this.entity.dto.sc;
 
     if (_.has(configuration, 'inherit')) {
-      const inheritInterfaceId = _.get(configuration, 'inherit.interface', '');
-      const chunks = String(inheritInterfaceId).split(VLAN_SUFFIX);
+      const inherit = configuration.inherit as {interface?: unknown} | null | undefined;
+      const chunks = String((inherit?.interface ?? '') as string).split(VLAN_SUFFIX);
 
       return chunks[1] ?? '';
     }
 
-    const includeList: string[] = (_.get(configuration, 'include', []) as InterfaceIncludeType[])
-      .map((item) => String(_.get(item, 'interface', '')))
+    const includeItems = (configuration['include'] ?? []) as InterfaceIncludeType[];
+    const includeList: string[] = includeItems
+      .map((item) => {
+        return String((item as {interface?: string | null} | null | undefined)?.interface ?? '');
+      })
       .filter(Boolean);
 
     const includedVlanId = _.find(includeList, (id) => id.includes(VLAN_SUFFIX));

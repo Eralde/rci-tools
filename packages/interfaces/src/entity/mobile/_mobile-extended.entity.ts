@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {Igmp} from '../../capabilities/igmp';
 import {Ipv4} from '../../capabilities/ipv4';
 import {Ipv6} from '../../capabilities/ipv6';
@@ -34,6 +33,6 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
   }
 
   public isInternalModem(): boolean {
-    return Boolean(_.get(this.dto, 'show.embedded'));
+    return this.mobile.isInternalModem();
   }
 }

@@ -3,7 +3,7 @@ import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import type {EntityCore} from '../../entity-core';
 import {BaseField} from '../_base.field';
-import {IP_REMOTE, IP_REMOTE_ADDRESS} from './ip.constants';
+import {IP_REMOTE} from './ip.constants';
 import {IP_MASK_SINGLE, NO_COMMAND} from '../../rci';
 
 export class IpRemoteField extends BaseField<string> {
@@ -18,7 +18,11 @@ export class IpRemoteField extends BaseField<string> {
   }
 
   public override readConfig(): string {
-    return _.get(this.entity.dto.sc, IP_REMOTE_ADDRESS, '') as string;
+    const ipConfiguration = this.entity.dto.sc['ip'] as {
+      remote?: {address?: string | null} | null;
+    } | null | undefined;
+
+    return ipConfiguration?.remote?.address ?? '';
   }
 
   public override getValueChangingQuery(remote: string): RciQuery[] {

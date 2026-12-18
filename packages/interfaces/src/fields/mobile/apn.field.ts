@@ -27,12 +27,13 @@ export class ApnField extends BaseField<ApnModel> {
   }
 
   public override readConfig(): ApnModel {
-    const apnData = _.get(this.entity.dto, this.readPath, {});
+    const apnData = _.get(this.entity.dto, this.readPath, {}) as
+      {apn?: string; comment?: string} | null | undefined;
 
-    const apn = _.get(apnData, 'apn', '');
-    const comment = _.get(apnData, 'comment', '');
-
-    return {apn, comment};
+    return {
+      apn: apnData?.apn ?? '',
+      comment: apnData?.comment ?? '',
+    };
   }
 
   public override getValueChangingQuery(model: ApnModel): RciQuery[] {

@@ -1,6 +1,5 @@
-import * as _ from 'lodash-es';
 import {StringField} from '../../fields';
-import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE} from '../../entity-model.types';
+import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE, showData} from '../../entity-model.types';
 import {Ip46Entity} from './_ip46.entity';
 import {InterfaceEntity} from '../interface.entity';
 
@@ -10,11 +9,11 @@ export class DsliteEntity extends Ip46Entity {
   public readonly destination = new StringField(this, 'tunnel.destination');
 
   public getCurrentSource(): string {
-    return String(_.get(this.dto.show, 'tunnel-local-source', ''));
+    return String(showData(this.dto)?.['tunnel-local-source'] ?? '');
   }
 
   public getCurrentDestination(): string {
-    return String(_.get(this.dto.show, 'tunnel-remote-destination', ''));
+    return String(showData(this.dto)?.['tunnel-remote-destination'] ?? '');
   }
 }
 

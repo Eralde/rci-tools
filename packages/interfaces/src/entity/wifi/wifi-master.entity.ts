@@ -1,9 +1,8 @@
-import * as _ from 'lodash-es';
 import {Roles} from '../../capabilities/roles';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {ChannelField, StringField} from '../../fields';
-import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
+import {showData, type EntityDto, type InterfaceEntityType} from '../../entity-model.types';
 import {WIFI_MASTER_ID} from '../../entity-model.constants';
 import {ENTITY_STATUS, type EntityStatusInfo, STATUS_TYPE, WifiProcessor} from '../../entity-status';
 import {WIFI_BAND, type WifiBand} from '../../rci';
@@ -25,7 +24,7 @@ export class WifiMasterEntity extends InterfaceEntity {
   }
 
   public getRemainingDfsCheckDuration(): number {
-    return Number(_.get(this.dto.show, 'dfs.cac', 0));
+    return Number(showData(this.dto)?.dfs?.cac ?? 0);
   }
 
   public override getStatus(): EntityStatusInfo {

@@ -168,6 +168,7 @@ export type {
   InterfaceIpvcConfiguration,
   InterfaceIpvcReadConfiguration,
   InterfaceIsegConfiguration,
+  InterfaceIsegReadConfiguration,
   InterfaceStatusDetails,
   Ipv6AddressValue,
   Ipv6NameServerValue,

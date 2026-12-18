@@ -37,7 +37,7 @@ export class BridgeEntity extends InterfaceEntity {
   }
 
   public getRelatedIpvcItems(): IpvcListItem[] {
-    return _.filter(interlayerLists(this).ipvc, (item) => _.get(item, 'bridge', '') === this.name);
+    return _.filter(interlayerLists(this).ipvc, (item) => item.bridge === this.name);
   }
 
   public getRelatedIpvcEntities(): Array<DslEntity | IpvcEntity> {

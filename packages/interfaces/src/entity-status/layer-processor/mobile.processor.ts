@@ -38,7 +38,7 @@ export class MobileProcessor implements LayerProcessor {
       return null;
     }
 
-    const connectionState = _.get(entityStatus, 'connection-state', '');
+    const connectionState = entityStatus?.['connection-state'] ?? '';
     const deviceStage = layerDetails['mobile']?.stage ?? '';
     const deviceReason = layerDetails['mobile']?.reason ?? '';
 
@@ -118,8 +118,8 @@ export class MobileProcessor implements LayerProcessor {
 
     if (
       // for embedded unplugged modems the `mobile` detail is irrelevant
-      _.get(entityStatus, 'embedded') // [!] Using type guards + `entity.isInternalModem` here breaks the build
-      && _.get(entityStatus, 'plugged') === YES_NO_VALUE.NO
+      entityStatus?.['embedded']
+      && entityStatus?.['plugged'] === YES_NO_VALUE.NO
     ) {
       return null;
     }

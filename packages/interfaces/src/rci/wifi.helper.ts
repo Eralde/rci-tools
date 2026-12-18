@@ -41,7 +41,7 @@ export class WifiEncryptionHelper {
     wifiInterfaceConfiguration: WifiInterfaceReadConfiguration,
     enterpriseOptionsAvailable: boolean,
   ): WifiEncryption {
-    const enc = _.get(wifiInterfaceConfiguration, 'encryption');
+    const enc = wifiInterfaceConfiguration.encryption;
 
     if (!enc?.enable) {
       return WIFI_ENCRYPTION.NONE;

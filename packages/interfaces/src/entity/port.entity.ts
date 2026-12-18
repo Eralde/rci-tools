@@ -7,6 +7,7 @@ import {
   type InterfaceEntityType,
   DEVICE_INTERFACE_TYPE,
   type IpoeListItem,
+  showData,
 } from '../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
 import {type GenericObject, NETWORK_ROLE, type NetworkRole} from '../rci';
@@ -130,7 +131,7 @@ class PortRoles extends Roles {
 
   public override getRoles(): NetworkRole[] {
     if (_.has(this.entity.dto, 'sc.role')) {
-      const roleList: GenericObject[] = _.get(this.entity.dto, 'sc.role', []) as GenericObject[];
+      const roleList: GenericObject[] = this.entity.dto.sc['role'] as GenericObject[];
 
       return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NetworkRole);
     }
@@ -148,7 +149,7 @@ class PortRoles extends Roles {
 
   public override getRoleOwner(): InterfaceEntityType | null {
     if (_.has(this.entity.dto, 'sc.role')) {
-      const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
+      const ifor = this.getRoleOwnerName();
 
       return this.entity.getEntityByName(ifor);
     }
@@ -182,17 +183,19 @@ class PortRoles extends Roles {
 
 export class PortEntity extends InterfaceEntity {
   public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Port;
-  protected readonly label: string = _.get(this.dto, 'show.label', '');
+  protected readonly label: string = this.getStatusLabel();
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
   public get link(): PortLink {
+    const show = showData(this.dto);
+
     return {
-      speedMbps: parseNumber(_.get(this.dto.show, 'speed')),
-      duplex: readString(_.get(this.dto.show, 'duplex')),
-      autoNegotiation: parseToggle(_.get(this.dto.show, 'auto-negotiation')),
-      flowControl: parseToggle(_.get(this.dto.show, 'flow-control')),
-      eee: parseToggle(_.get(this.dto.show, 'eee')),
-      lastChangeSeconds: parseNumber(_.get(this.dto.show, 'last-change')),
+      speedMbps: parseNumber(show?.speed),
+      duplex: readString(show?.duplex),
+      autoNegotiation: parseToggle(show?.['auto-negotiation']),
+      flowControl: parseToggle(show?.['flow-control']),
+      eee: parseToggle(show?.eee),
+      lastChangeSeconds: parseNumber(show?.['last-change']),
     };
   }
 
@@ -201,7 +204,7 @@ export class PortEntity extends InterfaceEntity {
       return 'ethernet';
     }
 
-    const sfpData: unknown = _.get(this.dto.show, 'sfp');
+    const sfpData: unknown = showData(this.dto)?.sfp;
 
     if (!_.isPlainObject(sfpData)) {
       return null;
@@ -225,7 +228,7 @@ export class PortEntity extends InterfaceEntity {
   }
 
   public get sfp(): PortSfp | null {
-    const sfpData: unknown = _.get(this.dto.show, 'sfp');
+    const sfpData: unknown = showData(this.dto)?.sfp;
 
     if (!_.isPlainObject(sfpData)) {
       return null;
@@ -256,16 +259,20 @@ export class PortEntity extends InterfaceEntity {
     return this.label;
   }
 
+  private getStatusLabel(): string {
+    return showData(this.dto)?.label ?? '';
+  }
+
   public isSfpPort(): boolean {
     return _.has(this.dto.show, 'sfp');
   }
 
   public isComboPort(): boolean {
-    return !!_.get(this.dto.show, 'sfp.combo');
+    return Boolean(showData(this.dto)?.sfp?.combo);
   }
 
   public isSfpTransceiverActive(): boolean {
-    return _.get(this.dto.show, 'sfp.transceiver') === 'external';
+    return showData(this.dto)?.sfp?.transceiver === 'external';
   }
 
   public isWanPort(): boolean {

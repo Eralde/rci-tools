@@ -1,4 +1,5 @@
 import * as _ from 'lodash-es';
+import type {GenericObject} from '../../rci';
 import {
   ENTITY_STATUS,
   type EntityStatusInfo,
@@ -29,7 +30,7 @@ export class Ipv4LayerProcessor implements LayerProcessor {
             kind: layerStatus,
             status: ENTITY_STATUS.IPV4_CONFLICT,
             details: layerDetails['dhcp-client'],
-            extraInfo: _.get(entityStatus, 'conflict', {}),
+            extraInfo: (entityStatus?.['conflict'] ?? {}) as GenericObject,
             type: STATUS_TYPE.WARNING,
           };
         }

@@ -4,6 +4,7 @@ import {StandbyField} from '../fields/standby.field';
 import {custom} from '../fields/requirements';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
+import {showData} from '../entity-model.types';
 import type {Ipv4} from './ipv4';
 
 export class Isp extends Capability<'isp'> {
@@ -28,11 +29,13 @@ export class Isp extends Capability<'isp'> {
   }
 
   public getPriority(): number {
-    return Number(_.get(this.entity.dto, 'show.priority', -1));
+    return Number(showData(this.entity.dto)?.priority ?? -1);
   }
 
   public isDefaultGateway(): boolean {
-    return Boolean(_.get(this.entity.dto, 'show.defaultgw'))
-      || this.entity.getIp46Children().some((child) => _.get(child.dto, 'show.defaultgw'));
+    return Boolean(showData(this.entity.dto)?.defaultgw)
+      || this.entity.getIp46Children().some((child) => {
+        return Boolean(showData(child.dto)?.defaultgw);
+      });
   }
 }

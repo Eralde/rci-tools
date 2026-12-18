@@ -1,5 +1,4 @@
-import * as _ from 'lodash-es';
-import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE} from '../../entity-model.types';
+import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE, showData} from '../../entity-model.types';
 import {InterfaceEntity} from '../interface.entity';
 import {Ip46Entity} from './_ip46.entity';
 
@@ -7,15 +6,11 @@ export class ClatEntity extends Ip46Entity implements Ip46Entity {
   public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Clat;
 
   public getCurrentSource(): string {
-    const status = this.dto.show;
-
-    return String(_.get(status, 'clat.ipv6-address', ''));
+    return String(showData(this.dto)?.clat?.['ipv6-address'] ?? '');
   }
 
   public getCurrentDestination(): string {
-    const status = this.dto.show;
-
-    return String(_.get(status, 'clat.ipv6-remote-prefix', ''));
+    return String(showData(this.dto)?.clat?.['ipv6-remote-prefix'] ?? '');
   }
 }
 

@@ -61,6 +61,7 @@ import type {
   InterfaceIpvcConfiguration,
   InterfaceIpvcReadConfiguration,
   InterfaceIsegConfiguration,
+  InterfaceIsegReadConfiguration,
   InterfaceRead,
   InterfaceReadBatch,
   InterfaceReadResult,
@@ -236,6 +237,7 @@ export type PublicTypes = [
   InterfaceIpvcConfiguration,
   InterfaceIpvcReadConfiguration,
   InterfaceIsegConfiguration,
+  InterfaceIsegReadConfiguration,
   InterfaceRead<InterfaceTarget, unknown>,
   InterfaceReadBatch<unknown>,
   InterfaceReadResult<unknown>,
@@ -399,6 +401,9 @@ expectTypeOf<RuntimeInput>().toEqualTypeOf<{
   components: Record<string, boolean>;
   features: Record<string, boolean>;
 }>();
+type IsegReadConfigurationShape = InterfaceIsegReadConfiguration extends
+  InterfaceIsegConfiguration & {'free-port': string; 'busy-vlan': string} ? true : false;
+expectTypeOf<IsegReadConfigurationShape>().toEqualTypeOf<true>();
 expectTypeOf<keyof ModelContext>().toEqualTypeOf<
   'logger' | 'hasFeature' | 'isComponentInstalled' | 'isInRouterMode' | 'isDslDevice' | 'getParentDslInterface'
 >();

@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {Ipv4} from '../../capabilities/ipv4';
 import {Isp} from '../../capabilities/isp';
 import {Creatable} from '../../capabilities/lifecycle';
@@ -24,7 +23,7 @@ export class UsbModemEntity extends InterfaceEntity {
   public readonly atCommands = new ObjectListField(
     this,
     (str) => ({string: str}),
-    (obj) => String(_.get(obj, 'string', '')),
+    (obj) => String(obj.string ?? ''),
     'tty.init',
   );
 

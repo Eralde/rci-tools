@@ -46,7 +46,9 @@ export class StatusProcessor {
   public getStatus(): EntityStatusInfo {
     const interfaceStatus = this.entity.dto.show;
     const details = interfaceStatus?.['details'] as GenericInterfaceStatus['details'];
-    const statusPerLayer = _.get(interfaceStatus, 'summary.layer') as InterfaceLayerSummary;
+    const summary = (interfaceStatus as GenericObject | null | undefined)?.['summary'] as
+      {layer?: InterfaceLayerSummary} | null | undefined;
+    const statusPerLayer = summary?.layer;
 
     if (!statusPerLayer || !details) {
       return {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};

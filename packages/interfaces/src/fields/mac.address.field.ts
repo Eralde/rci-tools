@@ -1,6 +1,7 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../entity-core';
+import {showData} from '../entity-model.types';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import {BaseField} from './_base.field';
 import {NO_COMMAND} from '../rci';
@@ -35,7 +36,8 @@ export class MacAddressField extends BaseField<MacAddressConfiguration> {
 
   public override readConfig(): MacAddressConfiguration {
     const configuration = this.entity.dto.sc;
-    const macData = _.get(configuration, MAC_ADDRESS, {});
+    const macConfiguration = configuration['mac'] as {address?: {mac?: unknown} | null} | null | undefined;
+    const macData: {mac?: unknown} = macConfiguration?.address ?? {};
 
     if (!_.has(macData, 'mac')) {
       return this.getDefaultValue();
@@ -43,7 +45,7 @@ export class MacAddressField extends BaseField<MacAddressConfiguration> {
 
     return {
       mode: MAC_ADDRESS_MODE.MANUAL,
-      address: _.get(macData, 'mac', ''),
+      address: (macData.mac ?? '') as string,
     };
   }
 
@@ -61,9 +63,7 @@ export class MacAddressField extends BaseField<MacAddressConfiguration> {
 
   // "Extra" methods
   public getCurrentAddress(): MacAddressConfiguration['address'] {
-    const status = this.entity.dto.show;
-
-    return String(_.get(status, 'mac', ''));
+    return String((showData(this.entity.dto)?.mac ?? '') as string);
   }
 
   public getCurrentMac(): string {

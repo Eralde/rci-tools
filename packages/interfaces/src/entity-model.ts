@@ -8,6 +8,7 @@ import {
   type InterfaceEntityType,
   type IpoeListItem,
   type IpvcListItem,
+  showData as readEntityShowData,
 } from './entity-model.types';
 import type {InterfaceTrait} from './interface-trait';
 import type {GenericObject} from './rci';
@@ -97,7 +98,7 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
     const resolver = resolvers.find((item) => item.match(dto, context, collection));
 
     if (!resolver) {
-      throw new Error(`model: no resolver found for "${_.get(dto, 'show.id')}"`);
+      throw new Error(`model: no resolver found for "${readEntityShowData(dto)?.id}"`);
     }
 
     return new resolver.ctor(dto, context, collection);

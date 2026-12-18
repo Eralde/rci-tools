@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import {ApnField, EnumField} from '../fields';
@@ -6,6 +5,7 @@ import type {AuthField, AuthModel} from '../fields/auth.field';
 import {CELLULAR_STANDARD, type CellularStandard, SIM_CARD_STATE, type SimCardState} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
+import {showData as getShowData, type EntityShowData} from '../entity-model.types';
 
 export enum CELLULAR_MODE {
   AUTO = 'auto',
@@ -41,25 +41,29 @@ export class Mobile extends Capability<'mobile'> {
   }
 
   public isPlugged(): boolean {
-    return _.get(this.entity.dto, 'show.plugged', 'yes') === 'yes';
+    return (this.showData?.plugged ?? 'yes') === 'yes';
   }
   public getCurrentImei(): string {
-    return String(_.get(this.entity.dto, 'show.imei', ''));
+    return String(this.showData?.imei ?? '');
   }
   public getCurrentModemName(): string {
-    return String(_.get(this.entity.dto, 'show.product', ''));
+    return String(this.showData?.product ?? '');
   }
   public getCurrentStandard(): CellularStandard {
-    return _.get(this.entity.dto, 'show.mobile', CELLULAR_STANDARD.STANDARD_UNKNOWN) as CellularStandard;
+    return (this.showData?.mobile ?? CELLULAR_STANDARD.STANDARD_UNKNOWN) as CellularStandard;
   }
   public getCurrentApn(): string {
-    return String(_.get(this.entity.dto, 'show.apn', ''));
+    return String(this.showData?.apn ?? '');
   }
   public getCurrentOperatorName(): string {
-    return String(_.get(this.entity.dto, 'show.operator', ''));
+    return String(this.showData?.operator ?? '');
   }
   public getCurrentSignalLevel(): number {
-    return Number(_.get(this.entity.dto, 'show.signal-level', -1));
+    return Number(this.showData?.['signal-level'] ?? -1);
+  }
+
+  protected get showData(): EntityShowData | null | undefined {
+    return getShowData(this.entity.dto);
   }
 
   public getConnectionInfo(): MobileConnectionInfo {
@@ -80,10 +84,10 @@ export class Mobile extends Capability<'mobile'> {
 
 export class SimMobile extends Mobile {
   public getSimState(): SimCardState {
-    return _.get(this.entity.dto, 'show.sim', SIM_CARD_STATE.UNKNOWN) as SimCardState;
+    return (this.showData?.sim ?? SIM_CARD_STATE.UNKNOWN) as SimCardState;
   }
   public getPinAttemptsCount(): number {
-    return Number(_.get(this.entity.dto, 'show.pin-attempts', 0));
+    return Number(this.showData?.['pin-attempts'] ?? 0);
   }
   public getSetPinCodeQueries(pin: string): RciQuery[] {
     return makeConfigurationQueries(this.entity.name, 'sim', {pin});
@@ -96,15 +100,12 @@ export class ExtendedMobile extends SimMobile {
   }
 
   public isInternalModem(): boolean {
-    return Boolean(this.entityDto['embedded']);
+    return Boolean(this.showData?.embedded);
   }
   public override isPlugged(): boolean {
     return this.isInternalModem() || super.isPlugged();
   }
   public getCurrentPhone(): string {
-    return String(_.get(this.entityDto, 'phone', ''));
-  }
-  private get entityDto(): Record<string, unknown> {
-    return this.entity.dto.show as Record<string, unknown>;
+    return String(this.showData?.phone ?? '');
   }
 }

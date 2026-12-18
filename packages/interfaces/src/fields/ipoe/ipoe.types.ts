@@ -14,7 +14,12 @@ export interface NetworkIpoeModel {
 export type MinimalIpoeModel = Partial<NetworkIpoeModel> & {inet: {ports: string[]}};
 
 export const isMinimalIpoeModel = (o: unknown): o is MinimalIpoeModel => {
-  return _.has(o, 'inet')
-    && _.isArray(_.get(o, 'inet.ports'))
-    && _.isString(_.get(o, 'inet.ports[0]'));
+  if (!_.has(o, 'inet')) {
+    return false;
+  }
+
+  const inet = (o as Record<string, unknown>)['inet'];
+  const ports = (inet as Record<string, unknown> | null | undefined)?.['ports'];
+
+  return _.isArray(ports) && _.isString(ports[0]);
 };

@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {findDeviceEntity, interlayerLists} from '../collection';
 import type {IpvcField, IpvcModel} from '../fields';
@@ -28,7 +27,7 @@ export class DslLink extends Capability<'dsl'> {
 
   public getInetIpvc(): IpvcEntity | null {
     const ipvcList = interlayerLists(this.entity).ipvc;
-    const inetIpvc = ipvcList.find((item) => _.get(item, 'role') === String(NETWORK_ROLE.INET));
+    const inetIpvc = ipvcList.find((item) => item.role === String(NETWORK_ROLE.INET));
 
     if (!inetIpvc) {
       this.entity.ctx.logger.warning('DslLink.getInetIpvc: "inet" ipvc not found!', ipvcList);

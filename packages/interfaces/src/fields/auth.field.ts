@@ -44,7 +44,8 @@ export class AuthField extends BaseField<AuthModel> {
 
   public override readConfig(): AuthModel {
     const configuration = this.entity.dto.sc;
-    const authData = _.get(configuration, this.writePath, null);
+    const authData = _.get(configuration, this.writePath, null) as
+      (GenericObject & {identity?: string; password?: string}) | null | undefined;
 
     if (!authData) {
       return this.getDefaultValue();
@@ -53,13 +54,10 @@ export class AuthField extends BaseField<AuthModel> {
     const type = DEVICE_AUTH_TYPE_KEYWORDS.find((keyword) => _.has(authData, keyword))
       || AUTH_TYPE.AUTO;
 
-    const identity = _.get(authData, IDENTITY, '');
-    const password = _.get(authData, PASSWORD, '');
-
     return {
       type: type,
-      identity,
-      password,
+      identity: authData[IDENTITY] ?? '',
+      password: authData[PASSWORD] ?? '',
     };
   }
 

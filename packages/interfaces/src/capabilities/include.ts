@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {InterfaceEntityType} from '../entity-model.types';
@@ -21,7 +20,7 @@ export class Include extends Capability<'include'> {
   }
 
   public getIncludedEntities(): InterfaceEntityType[] {
-    const includeList = _.get(this.entity.dto, 'sc.include', []) as IncludeItem[];
+    const includeList = (this.entity.dto.sc['include'] ?? []) as IncludeItem[];
     const idList = includeList.map((item) => item.interface);
 
     return this.entity.deviceEntities.filter((entity) => idList.includes(entity.name));

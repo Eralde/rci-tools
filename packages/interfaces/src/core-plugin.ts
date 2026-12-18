@@ -1,7 +1,13 @@
 import * as _ from 'lodash-es';
 import type {Constructable} from './rci';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
-import {type InterfaceEntityType, DEVICE_INTERFACE_TYPE, type DeviceInterfaceType} from './entity-model.types';
+import {
+  type EntityDto,
+  type InterfaceEntityType,
+  DEVICE_INTERFACE_TYPE,
+  type DeviceInterfaceType,
+  showData,
+} from './entity-model.types';
 import {CommonEntity} from './entity/common.entity';
 import {PortEntity} from './entity/port.entity';
 import {L2tpEntity, PppoeEntity, PptpEntity} from './entity/tunnel';
@@ -58,10 +64,18 @@ const TYPE_ENTITIES: Array<[DeviceInterfaceType, Constructable<InterfaceEntityTy
   [DEVICE_INTERFACE_TYPE.Clat, ClatEntity],
 ];
 
+const entityId = (dto: EntityDto): string | undefined => {
+  return showData(dto)?.id;
+};
+
+const entityType = (dto: EntityDto): string | undefined => {
+  return showData(dto)?.type;
+};
+
 const typeResolvers: EntityResolver[] = TYPE_ENTITIES.map(([type, ctor]) => ({
   id: `core:type:${type}`,
   priority: PRIORITY.TYPE,
-  match: (dto) => _.get(dto, 'show.type') === type,
+  match: (dto) => entityType(dto) === type,
   ctor,
 }));
 
@@ -72,7 +86,7 @@ export const corePlugin: ModelPlugin = {
       // Ethernet connection
       id: 'core:ipoe',
       priority: PRIORITY.IPOE,
-      match: (dto, _ctx, collection) => collection.ipoe.some((item) => item.id === _.get(dto, 'show.id')),
+      match: (dto, _ctx, collection) => collection.ipoe.some((item) => item.id === entityId(dto)),
       ctor: IpoeEntity,
     },
     {
@@ -80,7 +94,7 @@ export const corePlugin: ModelPlugin = {
       id: 'core:ipvc-dsl-root',
       priority: PRIORITY.IPVC_DSL_ROOT,
       match: (dto, ctx, collection) => {
-        const id = _.get(dto, 'show.id');
+        const id = entityId(dto);
 
         return collection.ipvc.some((item) => item.id === id) && id === ctx.getParentDslInterface();
       },
@@ -90,7 +104,7 @@ export const corePlugin: ModelPlugin = {
       // A part of a DSL connection
       id: 'core:ipvc',
       priority: PRIORITY.IPVC,
-      match: (dto, _ctx, collection) => collection.ipvc.some((item) => item.id === _.get(dto, 'show.id')),
+      match: (dto, _ctx, collection) => collection.ipvc.some((item) => item.id === entityId(dto)),
       ctor: IpvcEntity,
     },
     {

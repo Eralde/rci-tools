@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {
   BooleanField,
   IPV6_GATEWAY,
@@ -10,6 +9,7 @@ import {
 } from '../fields';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
+import {showData} from '../entity-model.types';
 import type {CurrentIpv6Address} from '../rci';
 
 export const LINK_LOCAL_PREFIX = 'fe80';
@@ -35,7 +35,8 @@ export class Ipv6 extends Capability<'ipv6'> {
   }
 
   public getCurrentAddresses(includeLinkLocal: boolean = false): string[] {
-    const list = _.get(this.entity.dto.show, 'ipv6.addresses', []) as CurrentIpv6Address[];
+    const addresses = showData(this.entity.dto)?.ipv6?.addresses;
+    const list = (addresses ?? []) as CurrentIpv6Address[];
 
     return list
       .map((item) => item?.address ?? '')

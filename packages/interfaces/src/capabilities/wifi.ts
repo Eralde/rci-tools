@@ -6,6 +6,7 @@ import {WIFI_BAND, WIFI_ENCRYPTION, type WifiBand, type WifiEncryption, WifiEncr
 import {Capability} from '../capability';
 import {WIFI_MASTER_ID} from '../entity-model.constants';
 import type {InterfaceEntity} from '../entity/interface.entity';
+import {showData} from '../entity-model.types';
 import type {WifiMasterEntity} from '../entity/wifi';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 
@@ -19,7 +20,6 @@ export type WepKeys = Record<number, WepKey>;
 export class Wifi extends Capability<'wifi'> {
   public static readonly key = 'wifi';
   protected readonly entity: InterfaceEntity;
-  private readonly WEP_KEYS_PATH = 'encryption.key';
   public readonly ssid: StringField;
   public readonly psk: WrappedStringField;
   public readonly wps: BooleanField;
@@ -34,9 +34,9 @@ export class Wifi extends Capability<'wifi'> {
   }
 
   public band(): WifiBand {
-    const id = String(_.get(this.entity.dto, 'show.id', ''));
-
-    return id.startsWith(WIFI_MASTER_ID) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
+    return String(showData(this.entity.dto)?.id ?? '').startsWith(WIFI_MASTER_ID)
+      ? WIFI_BAND.BAND_2_GHZ
+      : WIFI_BAND.BAND_5_GHZ;
   }
 
   public encryption(enterpriseOptionsAvailable: boolean = false): WifiEncryption {
@@ -57,17 +57,20 @@ export class Wifi extends Capability<'wifi'> {
   public defaultWepKey(): number {
     const defaultWepKey = _.find(this.wepKeys(), 'default');
 
-    return _.get(defaultWepKey, 'id', 1);
+    return defaultWepKey?.id ?? 1;
   }
 
   public wepKeys(): WepKeys {
-    return _.keyBy(_.get(this.entity.dto.sc, this.WEP_KEYS_PATH, []), 'id');
+    const encryption = this.entity.dto.sc['encryption'] as {key?: WepKey[] | null} | null | undefined;
+
+    return _.keyBy(encryption?.key ?? [], 'id');
   }
 
   public passkeyToShow(): string {
     switch (this.encryption()) {
-      case WIFI_ENCRYPTION.WEP:
-        return _.get(this.wepKeys(), [this.defaultWepKey(), 'hex'], '');
+      case WIFI_ENCRYPTION.WEP: {
+        return this.wepKeys()[this.defaultWepKey()]?.hex ?? '';
+      }
       case WIFI_ENCRYPTION.WPA:
       case WIFI_ENCRYPTION.WPA2:
       case WIFI_ENCRYPTION.WPA3:

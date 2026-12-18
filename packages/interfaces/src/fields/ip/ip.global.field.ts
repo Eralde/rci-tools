@@ -31,15 +31,16 @@ export class IpGlobalField extends BaseField<IpGlobalModel> {
 
   public override readConfig(): IpGlobalModel {
     const configuration = this.entity.dto.sc;
-
-    const ipGlobalData = _.get(configuration, IP_GLOBAL, {});
+    const ipConfiguration = configuration['ip'] as {
+      global?: {order?: number | null} | null;
+    } | null | undefined;
+    const ipGlobalData: {order?: number | null} = ipConfiguration?.global ?? {};
 
     const isEnabled = _.has(ipGlobalData, 'order');
-    const order = _.get(ipGlobalData, 'order', NO_IP_GLOBAL_ORDER_VALUE);
 
     return {
       isEnabled,
-      order,
+      order: ipGlobalData.order ?? NO_IP_GLOBAL_ORDER_VALUE,
     };
   }
 

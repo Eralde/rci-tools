@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {
   ENTITY_STATUS,
   type EntityStatusInfo,
@@ -27,9 +26,8 @@ export class DslProcessor implements LayerProcessor {
       const {stage} = dsl;
 
       switch (stage) {
-        case 'idle':
-          // eslint-disable-next-line no-case-declarations
-          const noCarrierTime = Number(_.get(entityStatus, 'no-carrier', 0));
+        case 'idle': {
+          const noCarrierTime = Number(entityStatus?.['no-carrier'] ?? 0);
 
           return {
             kind: layerStatus,
@@ -39,6 +37,7 @@ export class DslProcessor implements LayerProcessor {
             type: STATUS_TYPE.WARNING,
             extraInfo: {noCarrierTime},
           };
+        }
 
         case 'handshake':
         case 'training':

@@ -2,7 +2,7 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {InterfaceEntityType} from '../entity-model.types';
-import type {NetworkRole} from '../rci';
+import {type GenericObject, type NetworkRole} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 
@@ -19,7 +19,7 @@ export class Roles extends Capability<'roles'> {
   }
 
   public getRoles(): NetworkRole[] {
-    const roles: RoleType[] = _.get(this.entity, 'dto.sc.role', []);
+    const roles = (this.entity.dto.sc as GenericObject & {role?: RoleType[]}).role ?? [];
 
     return roles.map((roleObj) => _.isString(roleObj) ? roleObj : roleObj.role);
   }
@@ -37,14 +37,21 @@ export class Roles extends Capability<'roles'> {
   }
 
   public hasRoleOwner(): boolean {
-    const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
+    const ifor = this.getRoleOwnerName();
 
     return Boolean(ifor && this.entity.deviceEntities.some((item) => item.name === ifor));
   }
 
   public getRoleOwner(): InterfaceEntityType | null {
-    const ifor = String(_.get(this.entity.dto, 'sc.role[0].ifor', ''));
+    const ifor = this.getRoleOwnerName();
 
     return ifor ? this.entity.getEntityByName(ifor) : null;
+  }
+
+  protected getRoleOwnerName(): string {
+    const roles = this.entity.dto.sc['role'] as RoleType[] | null | undefined;
+    const firstRole = roles?.[0];
+
+    return String((typeof firstRole === 'object' && firstRole !== null ? firstRole.ifor : undefined) ?? '');
   }
 }

@@ -1,4 +1,5 @@
 import * as _ from 'lodash-es';
+import type {GenericObject} from '../../rci';
 import {
   ENTITY_STATUS,
   type EntityStatusInfo,
@@ -35,7 +36,7 @@ export class PppProcessor implements LayerProcessor {
         status: ENTITY_STATUS.FAIL_VIA,
         type: STATUS_TYPE.INFO,
         extraInfo: {
-          via: _.get(entityStatus, 'via', ''),
+          via: entityStatus?.['via'] ?? '',
         },
       };
     }
@@ -52,7 +53,7 @@ export class PppProcessor implements LayerProcessor {
         };
       }
 
-      const lastFailReason = _.get(relevantDetails, 'last-fail');
+      const lastFailReason = relevantDetails['last-fail'];
 
       switch (lastFailReason) {
         case 'conflict':
@@ -61,7 +62,7 @@ export class PppProcessor implements LayerProcessor {
             status: ENTITY_STATUS.IPV4_CONFLICT,
             type: STATUS_TYPE.WARNING,
             details: relevantDetails,
-            extraInfo: _.get(entityStatus, 'conflict', {}),
+            extraInfo: (entityStatus?.['conflict'] ?? {}) as GenericObject,
           };
 
         case 'auth':

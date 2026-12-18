@@ -15,6 +15,7 @@ import {
   type EntityTypePart,
   type InterfaceEntityType,
   type Ip46Entity,
+  showData,
 } from '../entity-model.types';
 import type {InterfaceTrait} from '../interface-trait';
 import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
@@ -56,19 +57,21 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
+    const show = showData(dto);
+
     this.dto = dto;
     this.ctx = ctx;
     this.#collection = collection;
-    this.name = _.get(dto, 'show.id', '');
-    this.type = _.get(dto, 'show.type', '') as EntityCore['type'];
-    this.rename = _.get(dto, 'sc.rename', '');
+    this.name = show?.id ?? '';
+    this.type = (show?.type ?? '') as EntityCore['type'];
+    this.rename = (dto.sc['rename'] ?? '') as string;
     this.description = new StringField(this, 'description');
     this.up = new BooleanField(this, 'up');
     this.schedule = new StringField(this, 'schedule');
     this.status = {
-      link: _.get(dto, 'show.link') === 'up',
-      up: _.get(dto, 'show.state') === 'up',
-      connected: _.get(dto, 'show.connected') !== 'no',
+      link: show?.link === 'up',
+      up: show?.state === 'up',
+      connected: show?.connected !== 'no',
     };
 
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
@@ -97,11 +100,11 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getIndex(): number {
-    return Number(_.get(this.dto, 'show.index', -1));
+    return Number(showData(this.dto)?.index ?? -1);
   }
 
   public getGroup(): string {
-    return String(_.get(this.dto, 'show.group', ''));
+    return String(showData(this.dto)?.group ?? '');
   }
 
   public getEntityByName(name: string): InterfaceEntityType | null {
@@ -109,27 +112,27 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getUptime(): number {
-    return _.get(this.dto.show, 'uptime', 0) as number;
+    return showData(this.dto)?.uptime ?? 0;
   }
 
   public getCurrentMac(): string {
-    const mac = _.get(this.dto.show, 'mac');
+    const mac = showData(this.dto)?.mac;
 
     return typeof mac === 'string' ? mac : '';
   }
 
   public isPublic(): boolean {
-    return _.get(this.dto, 'show.security-level', '') === SECURITY_LEVEL.PUBLIC;
+    return showData(this.dto)?.['security-level'] === SECURITY_LEVEL.PUBLIC;
   }
 
   public hasTrait(trait: InterfaceTrait): boolean {
-    const traitList = _.get(this.dto, 'show.traits', []) as InterfaceTrait[];
+    const traitList = showData(this.dto)?.traits ?? [];
 
     return _.includes(traitList, trait);
   }
 
   public get usedby(): string[] {
-    return _.get(this.dto.show, 'usedby', []) as string[];
+    return showData(this.dto)?.usedby ?? [];
   }
 
   public getIp46Children(): Array<Ip46Entity> {
@@ -151,7 +154,8 @@ export abstract class InterfaceEntity implements EntityCore {
   }
 
   public getTypeInfo(): EntityTypeInfo {
-    const parts: EntityTypePart[] = [_.get(this.constructor, 'DEVICE_TYPE', this.type)];
+    const constructor = this.constructor as typeof InterfaceEntity & {DEVICE_TYPE?: EntityTypePart};
+    const parts: EntityTypePart[] = [constructor.DEVICE_TYPE ?? this.type];
 
     if (!this.hasTrait('Ip6')) {
       return {parts};

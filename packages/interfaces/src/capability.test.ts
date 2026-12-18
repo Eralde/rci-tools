@@ -50,6 +50,10 @@ class PortRoles extends Roles {
   constructor(entity: InterfaceEntity, _port: string) {
     super(entity);
   }
+
+  public readRoleOwnerName(): string {
+    return this.getRoleOwnerName();
+  }
 }
 
 function createContext(): ModelContext {
@@ -63,9 +67,9 @@ function createContext(): ModelContext {
   );
 }
 
-function createDto(show: Record<string, unknown> = {}): EntityDto {
+function createDto(show: Record<string, unknown> = {}, sc: EntityDto['sc'] = {}): EntityDto {
   return {
-    sc: {},
+    sc,
     show: {id: 'Test0', type: 'Test', ...show},
   };
 }
@@ -114,6 +118,16 @@ describe('capability lookup', () => {
     expect(has(entity, Roles)).toBe(true);
     expect(has(entity, InterlayerDeletable)).toBe(true);
     expect(has(entity, Mobile)).toBe(true);
+  });
+
+  it('reads the first object role owner and defaults missing or null values', () => {
+    const missingRole = new CapabilityEntity(createDto());
+    const stringRole = new CapabilityEntity(createDto({}, {role: ['inet']}));
+    const nullOwner = new CapabilityEntity(createDto({}, {role: [{role: 'inet', ifor: null}]}));
+
+    expect(missingRole.roles.readRoleOwnerName()).toBe('');
+    expect(stringRole.roles.readRoleOwnerName()).toBe('');
+    expect(nullOwner.roles.readRoleOwnerName()).toBe('');
   });
 
   it('registers capability and entity processors in order', () => {

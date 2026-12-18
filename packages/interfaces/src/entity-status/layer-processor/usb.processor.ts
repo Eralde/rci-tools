@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import {
   ENTITY_STATUS,
   type EntityStatusInfo,
@@ -30,8 +29,7 @@ export class UsbProcessor implements LayerProcessor {
     }
 
     // Internal 4G modem
-    // [!] Using type guards + `entity.isInternalModem` here breaks the build
-    if (_.get(entityStatus, 'embedded')) {
+    if (entityStatus?.['embedded']) {
       return {
         kind: layerStatus,
         type: STATUS_TYPE.INFO,

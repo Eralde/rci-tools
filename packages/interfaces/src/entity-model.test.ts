@@ -180,6 +180,7 @@ const expectPluginFacingCapabilities = (): void => {
   }
 
   expect(wanPort.roles.getRoles()).toEqual(['inet']);
+  expect(wanPort.roles.getRoleOwner()?.name).toBe('GigabitEthernet1');
   expect(wanPort.isWanPort()).toBe(true);
   expect(wanPort.getLabel()).toBe('0');
   expect(otherPort.roles.getRoles()).toEqual([]);

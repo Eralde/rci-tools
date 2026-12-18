@@ -17,15 +17,18 @@ export class StandbyField extends BaseField<StandbyConfiguration> {
   }
 
   public override readConfig(): StandbyConfiguration {
-    const configuration = _.get(this.entity.dto, this.readPath);
+    const configuration = _.get(this.entity.dto, this.readPath) as {
+      enable?: boolean;
+      timeout?: {seconds?: number | string | null} | null;
+    } | null | undefined;
 
     if (!configuration) {
       return this.getDefaultValue();
     }
 
     return {
-      isEnabled: _.get(configuration, 'enable'),
-      timeout: _.get(configuration, 'timeout.seconds'),
+      isEnabled: configuration.enable as boolean,
+      timeout: configuration.timeout?.seconds as number | string,
     };
   }
 

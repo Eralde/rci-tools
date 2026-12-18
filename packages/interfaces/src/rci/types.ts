@@ -72,6 +72,11 @@ export interface InterfaceIsegConfiguration {
   'vlan-port': string;
 }
 
+export interface InterfaceIsegReadConfiguration extends InterfaceIsegConfiguration {
+  'free-port': string;
+  'busy-vlan': string;
+}
+
 // --- `show interface`
 
 export type LayerName =
