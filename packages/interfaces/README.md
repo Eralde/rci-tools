@@ -75,18 +75,18 @@ segment.
 
 Shared behavior is expressed through capabilities stored under their key:
 
-| Capability | Entity property | Examples |
-| --- | --- | --- |
-| `Ipv4` | `ip` | `address`, `mtu`, `dns`, `gateway` |
-| `Isp` | `isp` | `global`, `getPriority()`, `isDefaultGateway()` |
-| `Igmp` | `igmp` | `upstream`, `downstream` |
-| `Ipv6` | `ipv6` | `address`, `prefix`, `dns` |
-| `Roles` | `roles` | `hasRole()`, `getRoles()` |
-| `Wifi` | `wifi` | `ssid`, encryption settings |
-| `Mobile` | `mobile` | APN, connection and modem information |
-| `DslLink` | `dsl` | related DSL / IPVC operations |
-| `Include` | `include` | included entities and queries |
-| `Deletable` / `Creatable` | `lifecycle` | creation and deletion queries |
+| Capability                | Entity property | Examples                                        |
+|---------------------------|-----------------|-------------------------------------------------|
+| `Ipv4`                    | `ip`            | `address`, `mtu`, `dns`, `gateway`              |
+| `Isp`                     | `isp`           | `global`, `getPriority()`, `isDefaultGateway()` |
+| `Igmp`                    | `igmp`          | `upstream`, `downstream`                        |
+| `Ipv6`                    | `ipv6`          | `address`, `prefix`, `dns`                      |
+| `Roles`                   | `roles`         | `hasRole()`, `getRoles()`                       |
+| `Wifi`                    | `wifi`          | `ssid`, encryption settings                     |
+| `Mobile`                  | `mobile`        | APN, connection and modem information           |
+| `DslLink`                 | `dsl`           | related DSL / IPVC operations                   |
+| `Include`                 | `include`       | included entities and queries                   |
+| `Deletable` / `Creatable` | `lifecycle`     | creation and deletion queries                   |
 
 Not every entity has every capability. Use `has()` before accessing an optional capability.
 
@@ -145,11 +145,11 @@ reads and are never written into the collection. Each read is a pure object with
 `parse(reply, target)`. `kind` is `measurement` for values that change by themselves, or `static` for values that stay
 the same until hardware or saved configuration changes.
 
-| Read | Kind | Target |
-| --- | --- | --- |
-| `interfaceStat` | measurement | `InterfaceTarget` |
+| Read                               | Kind        | Target            |
+|------------------------------------|-------------|-------------------|
+| `interfaceStat`                    | measurement | `InterfaceTarget` |
 | `interfaceRrd(attribute, detail?)` | measurement | `InterfaceTarget` |
-| `portPhy` | static | `PortEntity` |
+| `portPhy`                          | static      | `PortEntity`      |
 
 `InterfaceTarget` accepts an entity or a name-only object such as `{name: 'GigabitEthernet0/3'}`. `portPhy` is limited
 to `PortEntity`. Parsers accept `unknown` replies without throwing on malformed input; `interfaceStat` accepts flat

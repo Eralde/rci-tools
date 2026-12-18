@@ -12,7 +12,7 @@ export class StringHelper {
   }
 
   /**
-   * SFP port on KN-2710 is named 'SFP', so stringToNumberArray
+   * SFP port on certain devices is named 'SFP', so stringToNumberArray
    * is not suitable for splitting ports list
    */
   public static stringToPortsArray(
