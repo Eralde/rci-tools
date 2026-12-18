@@ -12,7 +12,6 @@ const OFF = 'off';
 const WARN = 'warn';
 const ERROR = 'error';
 
-// Rules ported from the mndw ESLint config.
 // Formatting is up to dprint; the core formatting rules deprecated in ESLint 9 are replaced with `@stylistic/*`.
 /** @type {RulesRecord} */
 const JS_RULES = {
