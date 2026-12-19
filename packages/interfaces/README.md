@@ -185,7 +185,8 @@ for (const entity of collection.deviceEntities) {
 
 The [Quick start](#quick-start) shows this read flow through collection creation. `snapshotQueries(runtime)` returns
 core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and `ipvc`) and a read group.
-It always includes `show.interface` in the `live` group and `show.sc.interface` plus
+It always includes `show.interface` with `details: "yes"` in the `live` group, so status processors receive per-layer
+details (a host that builds its own query list must send the same argument), and `show.sc.interface` plus
 `show.sc.interface.ipoe` in the `config` group; it adds `show.sc.interface.ipvc` for DSL devices. Send the returned
 queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`.
 
@@ -194,7 +195,8 @@ configuration and can be cached separately until the device's saved configuratio
 apart so it can refresh the `live` group each tick without re-reading config replies, which change only on a save. A
 host can detect a save with `show last-change`; this package exposes no API for it.
 
-If a host already reads these replies for other UI, reuse the same reply objects: `show.interface` → `show`,
+If a host already reads these replies for other UI, reuse the same reply objects: `show.interface` → `show` (the
+reused `show.interface` reply must come from a query sent with `details: "yes"`),
 `show.sc.interface` → `sc`, `show.sc.interface.ipoe` → `ipoe`, and `show.sc.interface.ipvc` → `ipvc`. Pass them to
 `fromResults()`; on refresh, pass its returned model input to `model.fromResponses()` again to get a new collection.
 The model accepts deep-frozen replies and does not mutate them. See [Snapshot and reads](#snapshot-and-reads).

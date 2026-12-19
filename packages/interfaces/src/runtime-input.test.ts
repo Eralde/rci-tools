@@ -205,3 +205,48 @@ describe('runtime input', () => {
     }
   });
 });
+
+describe('device-captured status details', () => {
+  const loadStatusDetails = () => {
+    const {responses, runtime} = loadScenario('status-details');
+
+    return createEntityModel({runtime: () => runtime}).fromResponses(responses);
+  };
+
+  it('reports a running interface as connected', () => {
+    const bridge = loadStatusDetails().get('Bridge0');
+
+    expect(bridge?.getStatus().status).toBe(ENTITY_STATUS.CONNECTED);
+  });
+
+  it('maps the WAN link-down status from its details', () => {
+    const wan = loadStatusDetails().get('GigabitEthernet1');
+
+    expect(wan?.getStatus()).toEqual({
+      kind: 'pending',
+      status: ENTITY_STATUS.FAIL_LINK,
+      type: 'WARNING',
+    });
+  });
+
+  it('reports a disabled interface as disabled', () => {
+    const wireguard = loadStatusDetails().get('Wireguard0');
+
+    expect(wireguard?.getStatus().status).toBe(ENTITY_STATUS.DISABLED);
+  });
+
+  it('keeps UNKNOWN when a host reply omits details', () => {
+    const collection = createEntityModel({runtime: () => DEFAULT_RUNTIME}).fromResponses({
+      show: {
+        Bridge0: {
+          id: 'Bridge0',
+          type: 'Bridge',
+          summary: {layer: {conf: 'running', link: 'running', ipv4: 'running', ipv6: 'running', ctrl: 'running'}},
+        },
+      },
+      sc: {},
+    });
+
+    expect(collection.get('Bridge0')?.getStatus().status).toBe(ENTITY_STATUS.UNKNOWN);
+  });
+});

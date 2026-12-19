@@ -12,7 +12,11 @@ export type SnapshotQueryKey = 'show' | 'sc' | 'ipoe' | 'ipvc';
 export type SnapshotQueryGroup = 'live' | 'config';
 
 export type SnapshotQuery =
-  | (RciQuery<'show.interface'> & {readonly key: 'show'; readonly group: 'live'})
+  | (RciQuery<'show.interface'> & {
+    readonly data: {readonly details: 'yes'};
+    readonly key: 'show';
+    readonly group: 'live';
+  })
   | (RciQuery<'show.sc.interface'> & {readonly key: 'sc'; readonly group: 'config'})
   | (RciQuery<'show.sc.interface.ipoe'> & {readonly key: 'ipoe'; readonly group: 'config'})
   | (RciQuery<'show.sc.interface.ipvc'> & {readonly key: 'ipvc'; readonly group: 'config'});
@@ -23,7 +27,7 @@ export type SnapshotResults = Readonly<Partial<Record<SnapshotQueryKey, Record<s
 export const snapshotQueries = (runtime: RuntimeInput): SnapshotQuery[] => {
   const context = createModelContext(() => runtime, NO_OP_LOGGER);
   const queries: SnapshotQuery[] = [
-    {key: 'show', group: 'live', path: 'show.interface'},
+    {key: 'show', group: 'live', path: 'show.interface', data: {details: 'yes'}},
     {key: 'sc', group: 'config', path: 'show.sc.interface'},
     {key: 'ipoe', group: 'config', path: 'show.sc.interface.ipoe'},
   ];

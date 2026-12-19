@@ -1,3 +1,10 @@
+<a name="0.1.1"></a>
+# 0.1.1 (2026-12-19)
+
+### Bug Fixes
+
+- `snapshotQueries()` now sends `show.interface` with `details: "yes"`; hosts that build their own query list must add it.
+
 <a name="0.1.0"></a>
 # 0.1.0 (2026-12-18)
 

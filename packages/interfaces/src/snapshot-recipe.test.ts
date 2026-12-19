@@ -5,7 +5,7 @@ import {fromResults, snapshotQueries, type SnapshotQueryKey} from './snapshot-re
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 
 const NON_DSL_QUERIES = [
-  {key: 'show', group: 'live', path: 'show.interface'},
+  {key: 'show', group: 'live', path: 'show.interface', data: {details: 'yes'}},
   {key: 'sc', group: 'config', path: 'show.sc.interface'},
   {key: 'ipoe', group: 'config', path: 'show.sc.interface.ipoe'},
 ];

@@ -5,7 +5,7 @@ import {createEntityModel, type DeviceResponses, type EntityModel} from '../enti
 import type {RuntimeInput} from '../context';
 import type {GenericObject} from '../rci';
 
-export const FIXTURE_SCENARIOS = ['wireless', 'ethernet', 'all-types'] as const;
+export const FIXTURE_SCENARIOS = ['wireless', 'ethernet', 'all-types', 'status-details'] as const;
 
 export type ScenarioName = typeof FIXTURE_SCENARIOS[number];
 

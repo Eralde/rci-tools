@@ -1,0 +1,145 @@
+{
+  "Bridge0": {
+    "id": "Bridge0",
+    "index": 0,
+    "type": "Bridge",
+    "interface-name": "Home",
+    "description": "Home network",
+    "traits": ["Mac", "Ethernet", "Ip", "Ip6", "Supplicant", "EthernetIp", "Bridge"],
+    "link": "up",
+    "connected": "yes",
+    "state": "up",
+    "mtu": 1500,
+    "tx-queue-length": 0,
+    "admin-only": false,
+    "address": "192.168.1.1",
+    "mask": "255.255.255.0",
+    "uptime": 1738,
+    "global": false,
+    "security-level": "private",
+    "ipv6": {
+      "addresses": [
+        {"address": "fd00::1", "prefix-length": 64, "proto": "SLAAC", "valid-lifetime": "infinite"},
+        {"address": "fe80::1", "prefix-length": 64, "proto": "KERNEL", "valid-lifetime": "infinite"}
+      ]
+    },
+    "mac": "02:00:00:00:00:01",
+    "auth-type": "none",
+    "bridge": {
+      "interface": [
+        {"link": true, "interface": "GigabitEthernet0/Vlan1"},
+        {"link": true, "interface": "WifiMaster0/AccessPoint0"},
+        {"link": true, "interface": "WifiMaster1/AccessPoint0"}
+      ]
+    },
+    "summary": {
+      "layer": {
+        "conf": "running",
+        "link": "running",
+        "ipv4": "running",
+        "ipv6": "running",
+        "ctrl": "running"
+      }
+    },
+    "details": {
+      "base": {"layer": "conf", "status": "running", "age": 1739},
+      "ethernet": {"layer": "link", "status": "running", "age": 1727},
+      "l3-base": {"layer": "ctrl", "status": "running", "age": 1739},
+      "ip": {"layer": "ipv4", "status": "running", "age": 1738},
+      "ip6": {"layer": "ipv6", "status": "running", "age": 1735}
+    }
+  },
+  "GigabitEthernet1": {
+    "id": "GigabitEthernet1",
+    "index": 1,
+    "type": "GigabitEthernet",
+    "interface-name": "ISP",
+    "description": "Broadband connection",
+    "traits": ["Mac", "Ethernet", "Ip", "Ip6", "Supplicant", "EthernetIp", "GigabitEthernet"],
+    "link": "down",
+    "connected": "no",
+    "state": "up",
+    "mtu": 1500,
+    "tx-queue-length": 2000,
+    "admin-only": false,
+    "global": true,
+    "defaultgw": false,
+    "priority": 700,
+    "security-level": "public",
+    "ipv6": {"defaultgw": false},
+    "mac": "02:00:00:00:00:02",
+    "auth-type": "none",
+    "port": {
+      "id": "GigabitEthernet1/0",
+      "index": 0,
+      "interface-name": "0",
+      "label": "0",
+      "type": "Port",
+      "traits": ["EthernetPort", "GigabitEthernetPort"],
+      "role": [{"for": "GigabitEthernet1", "role": "inet"}],
+      "link": "down",
+      "cable-diagnostics": false,
+      "admin-only": false
+    },
+    "summary": {
+      "layer": {
+        "conf": "running",
+        "link": "pending",
+        "ipv4": "pending",
+        "ipv6": "pending",
+        "ctrl": "pending"
+      }
+    },
+    "details": {
+      "base": {"layer": "conf", "status": "running", "age": 1740},
+      "ethernet": {"layer": "link", "status": "pending", "age": 1754},
+      "l3-base": {"layer": "ctrl", "status": "running", "age": 1754},
+      "ip": {"layer": "ipv4", "status": "pending", "age": 1740},
+      "ip6": {"layer": "ipv6", "status": "pending", "age": 1740},
+      "dhcp-client": {"layer": "ipv4", "status": "pending", "reason": "link down", "age": 1739}
+    },
+    "pending": {
+      "interface": "GigabitEthernet1/0",
+      "reason": {"layer": "link", "status": "pending"}
+    }
+  },
+  "Wireguard0": {
+    "id": "Wireguard0",
+    "index": 0,
+    "type": "Wireguard",
+    "interface-name": "Wireguard0",
+    "description": "Wireguard VPN Server",
+    "traits": ["Ip", "Ip6", "Wireguard"],
+    "link": "down",
+    "connected": "no",
+    "state": "down",
+    "mtu": 1324,
+    "tx-queue-length": 50,
+    "admin-only": false,
+    "global": false,
+    "security-level": "private",
+    "ipv6": {},
+    "wireguard": {
+      "public-key": "<redacted>",
+      "listen-port": 41495,
+      "status": "down",
+      "server-owned": {}
+    },
+    "summary": {
+      "layer": {
+        "conf": "disabled",
+        "link": "disabled",
+        "ipv4": "disabled",
+        "ipv6": "disabled",
+        "ctrl": "disabled"
+      }
+    },
+    "details": {
+      "base": {"layer": "conf", "status": "disabled", "age": 1737},
+      "l3-base": {"layer": "ctrl", "status": "running", "age": 1737},
+      "ip": {"layer": "ipv4", "status": "running", "age": 1737},
+      "ip6": {"layer": "ipv6", "status": "disabled", "age": 1737},
+      "wireguard": {"layer": "link", "status": "running", "age": 1737}
+    }
+  }
+}
