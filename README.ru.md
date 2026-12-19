@@ -22,8 +22,13 @@
 ## 2. `npm`-пакеты
 
 Репозиторий содержит исходный код следующих `npm`-пакетов:
-- [@rci-tools/core](./packages/core/README.ru.md)
-- [@rci-tools/adapter-axios](./packages/adapter-axios/README.ru.md)
+- [@rci-tools/core](./packages/core/README.ru.md): сессии, авторизация и RCI-запросы (пакетные, типизированные,
+  с фоновыми процессами)
+- [@rci-tools/adapter-axios](./packages/adapter-axios/README.ru.md): HTTP-транспорт для `@rci-tools/core` на основе
+  `axios`
+- [@rci-tools/interfaces](./packages/interfaces/README.md): типизированная модель сетевых интерфейсов устройства,
+  построенная по ответам RCI: сущности с полями, статусом и ролями, запросы для чтения и для записи изменений
+  (документация пакета пока только на английском)
 
 > Предполагается, что ПО, необходимое для работы с JS/TS-кодом, уже установлено
 > на вашем компьютере:

@@ -22,8 +22,11 @@ There are three distinct parts in this repository:
 ## 2. `npm` Packages
 
 The repository contains the source code of the following `npm` packages:
-- [@rci-tools/core](./packages/core)
-- [@rci-tools/adapter-axios](./packages/adapter-axios)
+- [@rci-tools/core](./packages/core): sessions, authentication and RCI queries (batched, typed, with
+  background processes)
+- [@rci-tools/adapter-axios](./packages/adapter-axios): an `axios`-based HTTP transport for `@rci-tools/core`
+- [@rci-tools/interfaces](./packages/interfaces): a typed model of the device's network interfaces built from RCI
+  replies: entities with their fields, status and roles, the queries to read them and to write changes back
 
 > We assume that you have the necessary software to work with JS/TS code
 > installed on your machine:
