@@ -3,6 +3,7 @@ import {type ModelContext, type ModelLogger, type RuntimeInput, createModelConte
 import {InterfaceCollection} from './collection';
 import {corePlugin} from './core-plugin';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
+import {bindEntityClassResolver, isEntityClassReplacement, readEntityClassReplacement} from './entity-replacement';
 import {
   type EntityDto,
   type InterfaceEntityType,
@@ -47,11 +48,23 @@ const sortResolvers = (resolvers: EntityResolver[]): EntityResolver[] => {
   return _.sortBy(resolvers, (resolver) => -resolver.priority);
 };
 
-const collectResolvers = (plugins: ModelPlugin[]): EntityResolver[] => {
-  const resolvers: EntityResolver[] = [];
+const CORE_RESOLVER_IDS = new Set((corePlugin.entities ?? []).map((resolver) => resolver.id));
 
-  [corePlugin, ...plugins].forEach((plugin) => {
+const collectResolvers = (plugins: ModelPlugin[]): EntityResolver[] => {
+  const resolvers = [...(corePlugin.entities ?? [])];
+
+  plugins.forEach((plugin) => {
     (plugin.entities ?? []).forEach((resolver) => {
+      if (!Number.isFinite(resolver.priority) || resolver.priority < 1 || resolver.priority > 99) {
+        throw new Error(
+          `model: resolver "${resolver.id}" of plugin "${plugin.name}" has priority ${resolver.priority}; plugin resolvers use 1–99`,
+        );
+      }
+
+      if (CORE_RESOLVER_IDS.has(resolver.id)) {
+        throw new Error(`model: resolver id "${resolver.id}" of plugin "${plugin.name}" is reserved`);
+      }
+
       const index = resolvers.findIndex((item) => item.id === resolver.id);
 
       // The same `id` replaces the previous resolver
@@ -66,9 +79,79 @@ const collectResolvers = (plugins: ModelPlugin[]): EntityResolver[] => {
   return sortResolvers(resolvers);
 };
 
+interface ReplacementEntry {
+  sub: EntityResolver['ctor'];
+  plugin: ModelPlugin;
+}
+
+const collectReplacements = (plugins: ModelPlugin[]): Map<EntityResolver['ctor'], ReplacementEntry> => {
+  const replacements = new Map<EntityResolver['ctor'], ReplacementEntry>();
+
+  plugins.forEach((plugin) => {
+    (plugin.replace ?? []).forEach((replacement) => {
+      if (!isEntityClassReplacement(replacement)) {
+        throw new Error(`model: plugin "${plugin.name}" has a replace item not made by replaceEntityClass()`);
+      }
+
+      const {base, sub} = readEntityClassReplacement(replacement);
+      const existing = replacements.get(base);
+
+      if (existing) {
+        if (existing.plugin === plugin) {
+          throw new Error(`model: plugin "${plugin.name}" replaces ${base.name} twice`);
+        }
+
+        throw new Error(`model: plugins "${existing.plugin.name}" and "${plugin.name}" both replace ${base.name}`);
+      }
+
+      replacements.set(base, {sub, plugin});
+    });
+  });
+
+  return replacements;
+};
+
+const validateReplacements = (
+  replacements: Map<EntityResolver['ctor'], ReplacementEntry>,
+  resolvers: EntityResolver[],
+): void => {
+  replacements.forEach(({plugin}, base) => {
+    const hasResolver = resolvers.some((resolver) => resolver.ctor === base);
+    const hasPredecessor = [...replacements.values()].some((replacement) => replacement.sub === base);
+
+    if (!hasResolver && !hasPredecessor) {
+      throw new Error(
+        `model: plugin "${plugin.name}" replaces ${base.name}, but no resolver or replacement builds it`,
+      );
+    }
+  });
+};
+
+const createClassResolver = (
+  replacements: Map<EntityResolver['ctor'], ReplacementEntry>,
+): (EntityClass: EntityResolver['ctor']) => EntityResolver['ctor'] => {
+  return (EntityClass) => {
+    let resolvedClass = EntityClass;
+    let replacement = replacements.get(resolvedClass);
+
+    while (replacement) {
+      resolvedClass = replacement.sub;
+      replacement = replacements.get(resolvedClass);
+    }
+
+    return resolvedClass;
+  };
+};
+
 export const createEntityModel = (options: EntityModelOptions): EntityModel => {
   const context = createModelContext(options.runtime, options.logger ?? NO_OP_LOGGER);
-  const resolvers = collectResolvers(options.plugins ?? []);
+  const plugins = options.plugins ?? [];
+  const resolvers = collectResolvers(plugins);
+  const replacements = collectReplacements(plugins);
+
+  validateReplacements(replacements, resolvers);
+
+  const resolveClass = createClassResolver(replacements);
 
   const toInterlayerLists = (responses: DeviceResponses): {
     ipoe: IpoeListItem[];
@@ -101,24 +184,30 @@ export const createEntityModel = (options: EntityModelOptions): EntityModel => {
       throw new Error(`model: no resolver found for "${readEntityShowData(dto)?.id}"`);
     }
 
-    return new resolver.ctor(dto, context, collection);
+    const EntityClass = resolveClass(resolver.ctor);
+
+    return new EntityClass(dto, context, collection);
   };
 
   const fromResponses: EntityModel['fromResponses'] = (responses, {trait} = {}) => {
     const interlayers = toInterlayerLists(responses);
     const dtos = toDtoList(responses);
 
-    return new InterfaceCollection(
+    const collection = new InterfaceCollection(
       {ctx: context, ...interlayers},
-      (collection) => {
-        const entities = dtos.map((dto) => resolveEntity(dto, collection));
+      (initializedCollection) => {
+        const entities = dtos.map((dto) => resolveEntity(dto, initializedCollection));
         const selectedEntities = trait ? entities.filter((entity) => entity.hasTrait(trait)) : entities;
 
-        selectedEntities.forEach((entity) => entity.attach(collection));
+        selectedEntities.forEach((entity) => entity.attach(initializedCollection));
 
         return selectedEntities;
       },
     );
+
+    bindEntityClassResolver(collection, resolveClass);
+
+    return collection;
   };
 
   return {context, toDtoList, fromResponses};

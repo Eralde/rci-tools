@@ -1,4 +1,12 @@
-import {BridgeEntity, DEVICE_INTERFACE_TYPE, InterfaceEntity, Ipv4, Roles, VlanEntity} from '@rci-tools/interfaces';
+import {
+  BridgeEntity,
+  DEVICE_INTERFACE_TYPE,
+  InterfaceEntity,
+  Ipv4,
+  Roles,
+  VlanEntity,
+  replaceEntityClass,
+} from '@rci-tools/interfaces';
 import type {
   AssertNever,
   CoreEntityStatus,
@@ -11,6 +19,7 @@ import type {
   InterfaceCollection,
   InterfaceEntityType,
   KeyMismatches,
+  ModelPlugin,
 } from '@rci-tools/interfaces';
 
 class WireguardEntity extends InterfaceEntity {
@@ -182,6 +191,12 @@ collection.create(WireguardEntity);
 
 export const createReplacementVlan = (items: InterfaceCollection): VlanEntity => {
   return items.create(AppVlanEntity);
+};
+
+export const replacementPlugin: ModelPlugin = {
+  name: 'app',
+  entities: [wireguardResolver],
+  replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
 export type CoreRegistryKeyCheck = AssertNever<KeyMismatches<Exclude<InterfaceEntityType, AppBridgeEntity>>>;

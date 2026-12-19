@@ -40,6 +40,7 @@ import type {
   DslIspProfileModel,
   DslLink,
   DsliteEntity,
+  EntityClassReplacement,
   EntityCore,
   EntityDto,
   EntityModel,
@@ -221,6 +222,7 @@ export type PublicTypes = [
   DslLink,
   DsliteEntity,
   EntityCore,
+  EntityClassReplacement,
   EntityDto,
   EntityModel,
   EntityModelOptions,
@@ -367,6 +369,8 @@ expectTypeOf<EntityTypeInfo['parts']>().toEqualTypeOf<Array<EntityTypePart | (st
 expectTypeOf<EntityStatus>().toEqualTypeOf<CoreEntityStatus>();
 expectTypeOf<DeviceInterfaceType>().toEqualTypeOf<CoreInterfaceType>();
 expectTypeOf<InterfaceEntityType>().toEqualTypeOf<CoreEntityType>();
+expectTypeOf<ModelPlugin['replace']>().toEqualTypeOf<EntityClassReplacement[] | undefined>();
+expectTypeOf<ReturnType<typeof import('./index').replaceEntityClass>>().toEqualTypeOf<EntityClassReplacement>();
 expectTypeOf<InterfaceEntity['hasTrait']>().toEqualTypeOf<(trait: InterfaceTrait) => boolean>();
 expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string>();
 expectTypeOf<Mobile['cellularMode']>().toEqualTypeOf<EnumField<CELLULAR_MODE>>();
@@ -428,9 +432,26 @@ expectTypeOf<keyof ModelContext>().toEqualTypeOf<
 >();
 
 declare const api: typeof import('./index');
+declare const PppoeEntityConstructor: typeof import('./index').PppoeEntity;
+declare const PptpEntityConstructor: typeof import('./index').PptpEntity;
+declare const VlanEntityConstructor: typeof import('./index').VlanEntity;
 declare const port: PortEntity;
 declare const vlan: VlanEntity;
 declare const collection: InterfaceCollection;
+
+class AppVlanEntity extends VlanEntityConstructor {
+  public readonly appVlanOnly = true;
+}
+
+const appVlanReplacement = api.replaceEntityClass(VlanEntityConstructor, AppVlanEntity);
+
+void appVlanReplacement;
+
+// @ts-expect-error PppoeEntity does not have the same instance shape as PptpEntity
+api.replaceEntityClass(PptpEntityConstructor, PppoeEntityConstructor);
+
+// @ts-expect-error VlanEntity does not have the same instance shape as AppVlanEntity
+api.replaceEntityClass(AppVlanEntity, VlanEntityConstructor);
 
 api.portPhy.query(port);
 // @ts-expect-error portPhy only accepts a PortEntity, not a name-only target

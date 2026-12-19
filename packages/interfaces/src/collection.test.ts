@@ -4,6 +4,7 @@ import type {ModelContext} from './context';
 import {createEntityModel} from './entity-model';
 import type {EntityDto} from './entity-model.types';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
+import {replaceEntityClass} from './entity-replacement';
 
 class TwoArgumentVlan extends VlanEntity {
   constructor(dto: EntityDto, ctx: ModelContext) {
@@ -68,12 +69,7 @@ describe('InterfaceCollection plugin resolver', () => {
       runtime: () => runtime,
       plugins: [{
         name: 'two-argument-vlan',
-        entities: [{
-          id: 'test:two-argument-vlan',
-          priority: 1000,
-          match: (dto) => dto.show['type'] === 'Vlan',
-          ctor: TwoArgumentVlan,
-        }],
+        replace: [replaceEntityClass(VlanEntity, TwoArgumentVlan)],
       }],
     });
     const collection = model.fromResponses({

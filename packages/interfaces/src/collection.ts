@@ -1,7 +1,7 @@
 import type {ModelContext} from './context';
 import {
-  DEVICE_INTERFACE_TYPE,
   type CreatableEntityType,
+  DEVICE_INTERFACE_TYPE,
   type InterfaceEntityType,
   type IpoeListItem,
   type IpvcListItem,
@@ -10,6 +10,7 @@ import {getNextName} from './helpers';
 import {type Constructable} from './rci';
 import {markAsDraft} from './entity/draft-registry';
 import type {EntityCore} from './entity-core';
+import {resolveCollectionEntityClass} from './entity-replacement';
 
 export interface CreateEntityOptions {
   parent?: InterfaceEntityType | null;
@@ -98,7 +99,8 @@ export class InterfaceCollection implements Iterable<InterfaceEntityType> {
       throw new Error(`Can't create ${type} entity with used index = ${index}`);
     }
 
-    const entity = new EntityClass({sc: {}, show: {type, id}}, this.ctx, this);
+    const DraftEntityClass = resolveCollectionEntityClass(this, EntityClass);
+    const entity = new DraftEntityClass({sc: {}, show: {type, id}}, this.ctx, this);
 
     markAsDraft(entity);
     entity.attach(this);

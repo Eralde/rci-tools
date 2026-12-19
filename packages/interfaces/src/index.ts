@@ -18,6 +18,8 @@ export {InterfaceCollection} from './collection';
 export type {CreateEntityOptions, InterfaceCollectionOptions} from './collection';
 export type {ModelContext, ModelLogger, RuntimeInput} from './context';
 export type {EntityResolver, ModelPlugin} from './plugin.types';
+export {replaceEntityClass} from './entity-replacement';
+export type {EntityClassReplacement} from './entity-replacement';
 
 // Entity classes and the types used by the model and entity signatures.
 export {AccessPointEntity} from './entity/wifi/access-point.entity';

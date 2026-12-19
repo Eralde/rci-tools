@@ -102,6 +102,7 @@ const PUBLIC_VALUES = [
   'interfaceStat',
   'portPhy',
   'readBatch',
+  'replaceEntityClass',
   'snapshotQueries',
   'unavailable',
 ];
