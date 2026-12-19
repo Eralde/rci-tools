@@ -38,7 +38,10 @@ const JS_RULES = {
   'no-restricted-imports': [
     ERROR,
     {
-      paths: ['rxjs/Rx'],
+      paths: [
+        'rxjs/Rx',
+        {name: '@rci-tools/interfaces', message: 'Source files must use relative imports.'},
+      ],
       patterns: [
         {
           group: ['**/capabilities/**', '**/fields/**'],
@@ -147,7 +150,7 @@ const TS_RULES = {
 export default defineConfig(
   {ignores: ['dist/**']},
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'examples/**/*.ts'],
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
@@ -175,7 +178,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts'],
+    files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts', 'examples/**/*.ts'],
     rules: {
       '@typescript-eslint/parameter-properties': [ERROR, {prefer: 'class-property'}],
     },
@@ -183,7 +186,25 @@ export default defineConfig(
   {
     files: ['src/capabilities/**/*.ts', 'src/fields/**/*.ts'],
     rules: {
-      'no-restricted-imports': [ERROR, {paths: ['rxjs/Rx']}],
+      'no-restricted-imports': [ERROR, {
+        paths: [
+          'rxjs/Rx',
+          {name: '@rci-tools/interfaces', message: 'Source files must use relative imports.'},
+        ],
+      }],
+    },
+  },
+  // Keep this override after the main block: examples import the package through its public entrypoint.
+  {
+    files: ['examples/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [ERROR, {
+        paths: ['rxjs/Rx'],
+        patterns: [{
+          group: ['**/src', '**/src/**'],
+          message: "Import the package as '@rci-tools/interfaces'.",
+        }],
+      }],
     },
   },
   {

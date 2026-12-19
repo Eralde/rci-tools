@@ -38,13 +38,13 @@
   "scripts": {
     "clean": "rimraf dist",
     "build": "tsup",
-    "fmt": "dprint fmt 'src/**/*.ts' 'type-tests/**/*.{mts,cts}' eslint.config.mjs",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "fmt": "dprint fmt 'src/**/*.ts' 'examples/**/*.ts' 'type-tests/**/*.{mts,cts}' eslint.config.mjs",
+    "lint": "eslint src examples",
+    "lint:fix": "eslint src examples --fix",
     "dev": "tsc --watch",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.type-tests.src.json",
-    "test:types:dist": "tsup && tsc -p tsconfig.type-tests.json"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.type-tests.src.json && tsc -p examples/extension",
+    "test:types:dist": "tsup && tsc -p tsconfig.type-tests.json && tsc -p examples/extension/tsconfig.dist.json"
   },
   "peerDependencies": {
     "@rci-tools/core": "^0.7.0"
