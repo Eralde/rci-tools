@@ -5,6 +5,7 @@ import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {IpoeEntity} from './entity/ethernet/ipoe.entity';
 import {DslEntity} from './entity/dsl/dsl.entity';
 import {IpvcEntity} from './entity/dsl/ipvc.entity';
+import {CommonEntity} from './entity/common.entity';
 import {SegmentEntity} from './entity/segment/segment.entity';
 import {BridgeEntity} from './entity/bridge.entity';
 import {PortEntity} from './entity/port.entity';
@@ -29,9 +30,9 @@ const ALL_TYPE_CLASS_NAMES = [
   'BridgeEntity',
   'CdcEthernetEntity',
   'ClatEntity',
-  'CommonEntity',
   'DslEntity',
   'DsliteEntity',
+  'FastEthernetEntity',
   'GigabitEthernetEntity',
   'IpoeEntity',
   'IpvcEntity',
@@ -380,6 +381,16 @@ describe('EntityModel immutable replies', () => {
 
   it('resolves fixture entities with their plugin-facing capabilities', () => {
     expectPluginFacingCapabilities();
+  });
+
+  it('resolves unknown interface types to CommonEntity', () => {
+    const collection = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {SomeFuture0: {id: 'SomeFuture0', type: 'SomeFutureType'}},
+        sc: {},
+      });
+
+    expect(collection.get('SomeFuture0')).toBeInstanceOf(CommonEntity);
   });
 
   it('resolves every concrete entity class from the all-types fixture', () => {

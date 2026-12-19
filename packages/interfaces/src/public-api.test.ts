@@ -29,6 +29,7 @@ const PUBLIC_VALUES = [
   'ENTITY_STATUS',
   'EnumField',
   'ExtendedMobile',
+  'FastEthernetEntity',
   'GigabitEthernetEntity',
   'INTERLAYER_NAME',
   'Igmp',
