@@ -1,82 +1,100 @@
+**English** | [Русский](README.ru.md)
+
 # `@rci-tools/interfaces`
 
-TypeScript model for network interfaces returned by the Keenetic / Netcraze REST Core Interface. It turns device
-responses into typed entity objects with fields, status, and capability objects.
+A TypeScript library for working with network interfaces of Keenetic / Netcraze
+devices through the REST Core Interface. It turns device API replies into typed
+entities.
 
 ## Install
 
-Install the package with its core peer and RxJS for the core query API:
+Install the package together with its peer dependency `@rci-tools/core`
+and `rxjs` for API queries:
 
 ```sh
 npm install @rci-tools/interfaces @rci-tools/core rxjs
 ```
 
-`@rci-tools/interfaces` supports `@rci-tools/core` `^0.7.0` as a peer dependency.
+<a name="quick-start"></a>
 
 ## Quick start
 
-Pass a configured [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) and a
-`RuntimeInput` built as described in [Runtime input](#runtime-input):
+Pass a configured [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) and a `RuntimeInput` built as described
+in [Runtime input](#runtime-input):
 
 ```typescript
-import {firstValueFrom} from 'rxjs';
-import type {RciManager} from '@rci-tools/core';
+import { firstValueFrom } from "rxjs";
+import type { RciManager } from "@rci-tools/core";
 import {
-  createEntityModel,
-  fromResults,
-  snapshotQueries,
-  type RuntimeInput,
-} from '@rci-tools/interfaces';
+    createEntityModel,
+    fromResults,
+    snapshotQueries,
+    type RuntimeInput,
+} from "@rci-tools/interfaces";
 
-const readMac = async (rci: RciManager, runtime: RuntimeInput): Promise<string | undefined> => {
-  // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
-  // `runtime` comes from Runtime input.
-  const model = createEntityModel({runtime: () => runtime});
-  const queries = snapshotQueries(runtime);
-  const replies = await firstValueFrom(rci.queue(queries));
-  const results = Object.fromEntries(queries.map((query, index) => [query.key, replies[index]]));
-  const collection = model.fromResponses(fromResults(results));
+const readMac = async (
+    rci: RciManager,
+    runtime: RuntimeInput,
+): Promise<string | undefined> => {
+    // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
+    // `runtime` comes from Runtime input.
+    const model = createEntityModel({ runtime: () => runtime });
+    const queries = snapshotQueries(runtime);
+    const replies = await firstValueFrom(rci.queue(queries));
+    const results = Object.fromEntries(
+        queries.map((query, index) => [query.key, replies[index]]),
+    );
+    const collection = model.fromResponses(fromResults(results));
 
-  return collection.get('GigabitEthernet0')?.getCurrentMac();
+    return collection.get("GigabitEthernet0")?.getCurrentMac();
 };
 ```
 
 ## Public API
 
-Source paths in this README refer to the repository and are not included in the npm package.
+Source paths in this README refer to the repository and are not included
+in the npm package.
 
-The package root exports the explicit list in `src/index.ts`. It includes documented names, names imported by known
-consumers, and types used by those public signatures. Helpers and implementation details stay internal. The runtime
-export list and type surface are checked by `src/public-api.test.ts` and `src/public-api.test-d.ts`.
+The package root exports an explicit list of names from `src/index.ts`.
+It includes names described in the documentation, names used by known consumers,
+and names that appear in public type signatures. Helpers and implementation
+details stay internal. The runtime export list and the type API are checked
+by `src/public-api.test.ts` and `src/public-api.test-d.ts`.
 
-## Entity model
+## Interface model
 
-Each entity represents one interface. Common values such as `name`, `description`, `status`, and `collection` are
-properties of `InterfaceEntity` and its subclasses. Configuration fields remain directly on the entity when specific to
-that entity, such as `vlan.mac`.
+Each entity in a collection represents one network interface on the device.
+Properties common to all interfaces, such as `name`, `description`, `status`,
+and `collection`, live in `InterfaceEntity` and its subclasses. Settings
+specific to an entity stay on the entity itself, for example `vlan.mac`.
+
+<a name="runtime-input"></a>
 
 ### Runtime input
 
-`RuntimeInput` is the current device context supplied by the host. Pass it to `snapshotQueries(runtime)` and provide it
-to `createEntityModel({runtime: () => runtime})`; the model calls the provider when it needs runtime facts. It has three
-fields:
+`RuntimeInput` is data about the device that the application using the library
+passes to it. Pass `RuntimeInput` to `snapshotQueries(runtime)`
+and to `createEntityModel({runtime: () => runtime})`; the model asks for fresh
+data when it needs it. The object has three fields:
 
-- `mode`: device mode string; `isInRouterMode()` checks whether it is `'router'`.
-- `components`: component names mapped to booleans. Component lookups lowercase the requested name; `dsl` and
-  `usbdsl` select DSL behavior, and field requirements can check other component names.
-- `features`: feature names mapped to booleans. Feature lookups use the requested name, such as `wpa3`.
+- `mode`: the device's current operating mode; `isInRouterMode()` checks whether
+  it equals `'router'`
+- `components`: component names mapped to booleans. Lookups lowercase the name
+- `features`: names of the device's hardware features mapped to booleans.
+  Lookups use the name as given, for example `wpa3`
 
-The host builds this object from device data. The repository's `readRuntime()` and `toFlags()` are shown in the
-[Node.js demo](https://github.com/Eralde/rci-tools/blob/master/examples/simple-nodejs-demo/src/vlan.demo.ts). It reads
-the active mode from `show.system.mode` and comma-separated component and feature names from `show.version`
-(`ndw.components` and `ndw.features`), mapping each name to `true`. The package does not export a runtime-input
-builder. The model uses internal IDs `WifiMaster0` for the default 2.4 GHz Wi-Fi master and `Bridge0` for the home
-segment.
+The application builds this object from device data. Examples of `readRuntime()`
+and `toFlags()` are in the [Node.js demo](https://github.com/Eralde/rci-tools/blob/master/examples/simple-nodejs-demo/src/vlan.demo.ts). The demo reads the current mode
+from `show.system.mode` and the comma-separated lists of components and hardware
+features from `show.version` (`ndw.components` and `ndw.features`), and maps
+each name to `true`. The package does not export a function that builds
+`RuntimeInput`. The model uses the internal IDs `WifiMaster0` for the main 2.4
+GHz Wi-Fi radio and `Bridge0` for the home segment.
 
-Shared behavior is expressed through capabilities stored under their key:
+Shared behavior is provided by capabilities stored under their key:
 
 | Capability                | Entity property | Examples                                        |
-|---------------------------|-----------------|-------------------------------------------------|
+| ------------------------- | --------------- | ----------------------------------------------- |
 | `Ipv4`                    | `ip`            | `address`, `mtu`, `dns`, `gateway`              |
 | `Isp`                     | `isp`           | `global`, `getPriority()`, `isDefaultGateway()` |
 | `Igmp`                    | `igmp`          | `upstream`, `downstream`                        |
@@ -88,273 +106,598 @@ Shared behavior is expressed through capabilities stored under their key:
 | `Include`                 | `include`       | included entities and queries                   |
 | `Deletable` / `Creatable` | `lifecycle`     | creation and deletion queries                   |
 
-Not every entity has every capability. Use `has()` before accessing an optional capability.
+Not every entity has every capability. Use `has()` before accessing an optional
+capability.
 
 ### Traits
 
-`InterfaceTrait` is a tag reported in the `traits` array of each interface in the `show interface` reply. In
-`DeviceResponses`, it is at `show[<id>].traits` and stays on the entity as `dto.show.traits`. Tags describe what kinds
-of interface it is, for example `'Ethernet'`, `'Ip'`, or `'Bridge'`. Core entity classes are selected from `show.type`
-in `corePlugin`. Internally, `InterfaceEntity.getIp46Children()` and `getTypeInfo()` check `Ip46` and `Ip6`, while
-`Ipv4AddressField` checks `EthernetIp` to choose between Ethernet and tunnel address write shapes.
+`InterfaceTrait` is a trait from the `traits` array of each interface
+in the `show interface` reply. In `DeviceResponses` it is at `show[<id>].traits`,
+and it stays on the entity as `dto.show.traits`. Traits describe the kind
+of interface, for example `'Ethernet'`, `'Ip'`, or `'Bridge'`.
 
-An application can check a tag on an entity in a normal collection, or build a collection containing only entities
-with a tag:
+Traits do not affect which entity class is chosen: the class is chosen
+by `show.type` (see [Working with a collection](#snapshot-and-reads)). Traits are useful when you need
+to check a property of an interface regardless of its class: for example,
+interfaces of different classes can have the `Ip6` trait if IPv6 runs on them.
+
+An application can check a trait on an entity of a normal collection, or build
+a collection containing only entities that have a given trait:
 
 ```typescript
 import {
-  createEntityModel,
-  type DeviceResponses,
-  type RuntimeInput,
-} from '@rci-tools/interfaces';
+    createEntityModel,
+    type DeviceResponses,
+    type RuntimeInput,
+} from "@rci-tools/interfaces";
 
 declare const responses: DeviceResponses;
 declare const runtime: RuntimeInput;
 
-const model = createEntityModel({runtime: () => runtime});
+const model = createEntityModel({ runtime: () => runtime });
 const collection = model.fromResponses(responses);
-export const hasIpv6 = collection.get('GigabitEthernet0')?.hasTrait('Ip6') ?? false;
-export const wifiInterfaces = model.fromResponses(responses, {trait: 'Wifi'});
+
+export const hasIpv6 = collection.get("GigabitEthernet0")?.hasTrait("Ip6") ?? false;
+export const wifiInterfaces = model.fromResponses(responses, { trait: "Wifi" });
 ```
 
-`fromResponses(..., {trait})` keeps only matching entities. Each entity's `deviceEntities` comes from its collection, so
-relationship lookups can miss entities filtered out here, including `getIp46Children()`, role owners, `Include`, and
-`IpoeEntity` port lookups. Capabilities are attached by the resolved entity class through `this.use(...)`; applications
-check them with `has()`. Traits do not map to capability objects.
+`fromResponses(..., {trait})` keeps only matching entities. Each entity's
+`deviceEntities` comes from its collection, so relationship lookups can miss
+entities filtered out here. This applies to `getIp46Children()`, role owners,
+`Include`, and port lookups in `IpoeEntity`.
 
-### Cellular mode
+Traits are not related to capabilities: capabilities are set by the entity class,
+and you check them with `has()`.
 
-`Mobile.cellularMode` sets which cellular mode the modem may use through the RCI path `mobile.acq`. `CELLULAR_MODE`
-supports `auto` (let the modem choose), `gsm` (2G), `umts` (3G), `lte` (LTE only), and `nr5g` (5G). This setting is
-paired with `CELLULAR_STANDARD` and `Mobile.getCurrentStandard()`, which report the standard in use now, such as 2G
-GPRS, 3G HSPA, 4G+, or 5G.
+<a name="reading-from-a-device"></a>
 
-## Ports
+## Reading data from a device
 
-`PortEntity.link` maps current speed to Mbps, link toggles to booleans, and `last-change` to seconds; unavailable or
-unrecognized values are `null`. `medium` reports the active `'ethernet'` or `'sfp'` side, or `null` when a combo
-transceiver state is unknown. `sfp` describes combo status and an inserted module; DDMI values are numeric °C, V, mA,
-and dBm readings, with `null` for missing or unparseable readings. `InterfaceEntity.getCurrentMac()` returns the current
-`show.mac` or an empty string when absent.
+The [Quick start](#quick-start) shows how to build a collection from a device API reply.
+`snapshotQueries(runtime)` returns core-compatible queries; each has a result
+key (`key`) and a group (`group`). Send the queries as one batch, match
+the replies by `key`, and pass them to `fromResults()` and `model.fromResponses()`.
+If the application already reads these replies for another part of the UI, pass
+the same objects under the same keys:
 
-## Snapshot and reads
+| Key    | Group    | Reply                                  |
+| ------ | -------- | -------------------------------------- |
+| `show` | `live`   | `show.interface` with `details: "yes"` |
+| `sc`   | `config` | `show.sc.interface`                    |
+| `ipoe` | `config` | `show.sc.interface.ipoe`               |
+| `ipvc` | `config` | `show.sc.interface.ipvc` (DSL only)    |
 
-A collection is a snapshot: every entity comes from the replies used to build it, and nothing updates those entities
-afterwards. Build a new collection for fresher state. Values returned only by a per-interface command are separate
-reads and are never written into the collection. Each read is a pure object with `kind`, `query(target)`, and
-`parse(reply, target)`. `kind` is `measurement` for values that change by themselves, or `static` for values that stay
-the same until hardware or saved configuration changes.
+`details: "yes"` is needed so that status processors get per-layer details;
+an application that builds its own query list must send the same argument.
 
-| Read                               | Kind        | Target            |
-|------------------------------------|-------------|-------------------|
-| `interfaceStat`                    | measurement | `InterfaceTarget` |
-| `interfaceRrd(attribute, detail?)` | measurement | `InterfaceTarget` |
-| `portPhy`                          | static      | `PortEntity`      |
+The `live` group holds the current link and status state; it can be refreshed often.
+The `config` group holds the saved configuration; it can be cached until
+the device configuration changes next.
 
-`InterfaceTarget` accepts an entity or a name-only object such as `{name: 'GigabitEthernet0/3'}`. `portPhy` is limited
-to `PortEntity`. Parsers accept `unknown` replies without throwing on malformed input; `interfaceStat` accepts flat
-replies, a `{stat: ...}` wrapper, or a reply keyed by interface name. Counter values are numbers or `null` when missing
-or unparseable; it returns `null` when no counter fields are present. `interfaceRrd(attribute, detail)` queries
-`show.interface.rrd` and returns a raw record for the consumer's RRD parser. `portPhy` queries
-`show.interface.ethernet.capabilities` and returns the largest positive `mdi.phy[].speed` in Mbps, or `null` when no
-speed is usable. This package does not parse RRD ticks.
+The model only reads the replies passed to it and does not modify them. So
+the same reply objects can be passed to several models or used in other parts
+of the application; they can be frozen in advance (`Object.freeze`), including
+recursively.
 
-New reads are admitted only when all three conditions hold: a real consumer needs the value, a device reply is saved as
-a fixture or quoted in a test, and the subject is one interface. Commands about clients or hosts behind an interface,
-actions, transport, caching, and derived values stay outside this package.
+How `show.sc.*` differs from `show.rc.*` and from `GET rci/...` is described
+in the [Reading configuration via POST requests](https://github.com/Eralde/rci-tools/blob/master/docs/RCI_API.md#32-reading-configuration-via-post-requests) section of the RCI API documentation.
 
-`readBatch` builds one query per target name and parses aligned replies into a `Map` keyed by interface name. Duplicate
-names use the first target; missing or unusable replies remain visible as `problem` values. A `no-reply` means the
-reply array was short, `device-error` means a top-level status entry reported an error, and `unrecognized` means the
-parser could not use the reply. Failed results keep the raw reply; parsed values take precedence.
+<a name="snapshot-and-reads"></a>
+
+## Working with a collection
+
+A collection is a "snapshot" of the device's network interfaces: each entity
+is built from the replies passed when the collection was created. The model
+chooses the entity class by the `type` field of the `show.interface` reply:
+for example, `Vlan` gets `VlanEntity`, `PPPoE` gets `PppoeEntity`,
+and an unknown type gets `CommonEntity`. Interfaces configured through
+an interlayer (`ipoe`, `ipvc`) and segments (`iseg`) are recognized
+from the `show.sc.*` replies before the type is checked. How to add your own
+selection rules is described in [Plugins and extending `EntityModel`](#plugins).
+
+The value of building a complete interface collection is that relationships
+between different interfaces are fairly easy to find in it (and every element
+of the collection can be handled the same way). For example, an entity finds
+the interfaces related to it in its own collection:
 
 ```typescript
-import {firstValueFrom} from 'rxjs';
-import {interfaceStat, readBatch} from '@rci-tools/interfaces';
-
-const batch = readBatch(interfaceStat, collection.deviceEntities);
-const replies = await firstValueFrom(rci.queue(batch.queries));
-const stats = batch.parse(replies);
+import { IpoeEntity, PppoeEntity, SegmentEntity } from "@rci-tools/interfaces";
 
 for (const entity of collection.deviceEntities) {
-  const counters = stats.get(entity.name)?.value ?? null;
+    if (entity instanceof PppoeEntity) {
+        // The interface the PPPoE tunnel runs over.
+        const via = entity.getViaEntity();
+    }
+
+    if (entity instanceof IpoeEntity) {
+        // The port assigned to this internet connection.
+        const inetPort = entity.getInetPort();
+    }
+}
+
+const home = collection.get("Bridge0");
+
+if (home instanceof SegmentEntity) {
+    // Wi-Fi access points included in the home segment.
+    const accessPoints = home.getAccessPoints();
 }
 ```
 
-## Reading from a device
+The work cycle with a collection looks like this:
 
-The [Quick start](#quick-start) shows this read flow through collection creation. `snapshotQueries(runtime)` returns
-core-compatible queries annotated with stable result keys (`show`, `sc`, `ipoe`, and `ipvc`) and a read group.
-It always includes `show.interface` with `details: "yes"` in the `live` group, so status processors receive per-layer
-details (a host that builds its own query list must send the same argument), and `show.sc.interface` plus
-`show.sc.interface.ipoe` in the `config` group; it adds `show.sc.interface.ipvc` for DSL devices. Send the returned
-queries as a batch, key replies by each query's `key`, then pass them to `fromResults()` and `model.fromResponses()`.
+- read API data and build a collection
+- build queries that change settings, create or delete entities through entity
+  methods
+- send the queries to the device and save the configuration
+  (`system configuration save`)
+- read API data again and build an updated collection
 
-The `live` group contains current link and status data and can be refreshed often; the `config` group contains saved
-configuration and can be cached separately until the device's saved configuration changes. The host reads the groups
-apart so it can refresh the `live` group each tick without re-reading config replies, which change only on a save. A
-host can detect a save with `show last-change`; this package exposes no API for it.
+Without the save, changes do not reach the new collection: `fromResponses()`
+reads settings from `show sc interface`, and that data is updated only when
+the configuration is saved.
 
-If a host already reads these replies for other UI, reuse the same reply objects: `show.interface` → `show` (the
-reused `show.interface` reply must come from a query sent with `details: "yes"`),
-`show.sc.interface` → `sc`, `show.sc.interface.ipoe` → `ipoe`, and `show.sc.interface.ipvc` → `ipvc`. Pass them to
-`fromResults()`; on refresh, pass its returned model input to `model.fromResponses()` again to get a new collection.
-The model accepts deep-frozen replies and does not mutate them. See [Snapshot and reads](#snapshot-and-reads).
+## The `InterfaceCollection` object
 
-Use the standard write → save → re-read sequence: send entity write queries, send `system configuration save`, then
-read again and build a new collection. `fromResponses()` reads configuration from `show sc interface`, so an unsaved
-change is not visible there. The saved `show sc` values update at the save reply, so the re-read after that reply sees
-the change.
+`model.fromResponses()` returns an `InterfaceCollection`. It preserves the reply
+order and provides `get(name)`, `entities`, `deviceEntities`, `size`,
+and an iterator. `get()` returns a device entity or `null`; drafts (entities
+that do not exist on the device yet) are in `entities` and the iterator, but
+not in `get()` or `deviceEntities`. Every entity built from replies has the same
+collection in `entity.collection`. The collection holds the `ctx`, `ipoe`,
+and `ipvc` data shared by the entities, so it does not need to be copied
+into each entity's DTO.
 
-## Checking and using capabilities
+## Entity drafts
 
-`has()` narrows an entity to the capability-bearing type. `With<>` names that narrowed type. `get()` returns the
-capability or `undefined`; `instanceof` checks concrete entity and capability subclasses.
+`collection.create()` returns a draft of a new entity. Its `entity.isDraft`
+property is `true`; entities from `fromResponses()` are not drafts. Drafts stay
+in `collection.entities`; if needed, you can filter them by the `entity.isDraft`
+property. `collection.deviceEntities` contains only entities read from the device.
+Lookup methods (`get()`, `getEntityByName()`) and relationship lookups only look
+in this list, so they will not find a draft. At the same time,
+`collection.create()` picks the name of a new draft taking existing drafts
+into account, so two drafts never get the same name.
+
+Do not use a draft after sending the queries that create it: get fresh data
+from the device and build a new collection; a draft cannot be turned
+into a saved entity in the old collection instance. If the creation queries were
+not sent or the device rejected them, remove the draft and its child drafts
+with `collection.discard(draft)`. The `discard` method throws if passed
+an entity read from the device.
 
 ```typescript
-import {has, Ipv4, Mobile, SimMobile, type InterfaceEntity, type With} from '@rci-tools/interfaces';
-
-type Ipv4Entity = With<typeof Ipv4>;
-
-export const getIpv4Address = (entity: InterfaceEntity): string | undefined => {
-  if (!has(entity, Ipv4)) {
-    return undefined;
-  }
-
-  return entity.ip.address.readConfig().address;
-};
-
-export const getIpv4Entities = (entities: InterfaceEntity[]): Ipv4Entity[] => {
-  return entities.filter((entity) => has(entity, Ipv4));
-};
-
-export const getCapability = (entity: InterfaceEntity): Ipv4 | undefined => {
-  return entity.get(Ipv4);
-};
-
-export const isSimMobile = (entity: InterfaceEntity): boolean => {
-  return has(entity, Mobile) && entity.mobile instanceof SimMobile;
-};
+const draft = collection.create(VlanEntity, { parent, index });
+const queries = draft.lifecycle.makeCreationQueries();
+try {
+    await firstValueFrom(rci.execute(queries));
+} catch (error) {
+    collection.discard(draft);
+    throw error;
+}
 ```
 
-Use `instanceof` with an entity class when behavior depends on its concrete type, for example
-`entity instanceof VlanEntity`.
+### Creating and deleting entities
 
-## Creation and deletion
-
-Entities that support manual creation or deletion expose lifecycle queries through `lifecycle`:
+Entities that can be created or deleted manually provide lifecycle queries
+through `lifecycle`:
 
 ```typescript
 const createQueries = vlan.lifecycle.makeCreationQueries();
 const deleteQueries = vlan.lifecycle.makeDeletionQueries();
 ```
 
-Entities created through an interlayer expose a static `creation` helper. Its `makeQueries()` method accepts the
-configuration model for that interlayer:
+Entities configured through an interlayer (for example, `rci/interface/ipoe` <->
+`interface.ipoe`) provide a static `creation` property. Its `makeQueries()`
+method accepts the settings model of that interface:
 
 ```typescript
 const ipoeQueries = IpoeEntity.creation.makeQueries(ipoeConfig);
-const ipvcQueries = IpvcEntity.creation.makeQueries({config: ipvcConfig, parent: dslEntity});
+const ipvcQueries = IpvcEntity.creation.makeQueries({
+    config: ipvcConfig,
+    parent: dslEntity,
+});
 const segmentQueries = SegmentEntity.creation.makeQueries(segmentConfig);
 ```
 
-The entity's `lifecycle` capability is absent when that entity cannot be created or deleted through these operations.
+An entity has no `lifecycle` object if it cannot be created or deleted through
+these operations.
 
-## Interface collection
+### Checking and using capabilities
 
-`model.fromResponses()` returns an `InterfaceCollection`. It preserves response order and provides `get(name)`,
-`entities`, `deviceEntities`, `size`, and iteration. `get()` returns a device entity or `null`; drafts are visible in
-`entities` and iteration, but not through `get()` or `deviceEntities`. Every entity built from responses points to the
-same collection through `entity.collection`. The collection holds the `ctx`, `ipoe`, and `ipvc` data shared by those
-entities, so that data does not get copied into each entity's DTO.
-
-## Drafts
-
-`collection.create()` returns a draft. Its read-only `entity.isDraft` property is `true`; entities from
-`fromResponses()` are not drafts. Drafts remain in `collection.entities`, so consumers can include them in filters or
-exclude them with `!entity.isDraft`. `collection.deviceEntities` contains only entities read from the device. Collection
-lookups use that device-only set; name selection still counts drafts.
-
-Do not use a draft after sending its requests. Read current state again with `fromResponses()`; a draft cannot be
-converted to a saved entity in place. If requests were not sent or the device rejected them, remove the draft and its
-draft descendants with `collection.discard(draft)`. It throws if passed an entity read from the device.
+`has()` narrows the general "collection element" type (`InterfaceEntity`)
+to a type that implements the required capability. `With<>` names that type.
+`get()` returns the capability or `undefined`; `instanceof` checks a concrete
+entity or capability class.
 
 ```typescript
-const draft = collection.create(VlanEntity, {parent, index});
-const queries = draft.lifecycle.makeCreationQueries();
-try {
-  await firstValueFrom(rci.execute(queries));
-} catch (error) {
-  collection.discard(draft);
-  throw error;
+import {
+    has,
+    Ipv4,
+    Mobile,
+    SimMobile,
+    type InterfaceEntity,
+    type With,
+} from "@rci-tools/interfaces";
+
+type Ipv4Entity = With<typeof Ipv4>;
+
+export const getIpv4Address = (entity: InterfaceEntity): string | undefined => {
+    if (!has(entity, Ipv4)) {
+        return undefined;
+    }
+
+    return entity.ip.address.readConfig().address;
+};
+
+export const getIpv4Entities = (entities: InterfaceEntity[]): Ipv4Entity[] => {
+    return entities.filter((entity) => has(entity, Ipv4));
+};
+
+export const getCapability = (entity: InterfaceEntity): Ipv4 | undefined => {
+    return entity.get(Ipv4);
+};
+
+export const isSimMobile = (entity: InterfaceEntity): boolean => {
+    return has(entity, Mobile) && entity.mobile instanceof SimMobile;
+};
+```
+
+Use `instanceof` with an entity class when behavior depends on its concrete type,
+for example `entity instanceof VlanEntity`.
+
+### Field availability on an entity
+
+Fields can declare `requires` conditions through `feature()`, `component()`,
+`custom()`, or `unavailable()`. All listed requirements must pass.
+`field.isAvailable()` returns the current result. If a field is unavailable,
+`writeConfig()` and field helper functions return an empty `RciQuery[]` array.
+
+```typescript
+import { StringField, feature } from "@rci-tools/interfaces";
+
+const hostname = new StringField(entity, "hostname", {
+    requires: [feature("hostname")],
+});
+if (hostname.isAvailable()) {
+    hostname.writeConfig("router");
 }
 ```
 
-## Requirements and availability
+## Reading additional data
 
-Fields can declare `requires` conditions using `feature()`, `component()`, `custom()`, or `unavailable()`. All listed
-requirements must pass. `field.isAvailable()` reports the current result; `writeConfig()` and field helpers that build
-queries return no write queries when the field is unavailable. `isp.global.isAvailable()` can be used to check whether
-the global IP setting is available for an entity.
+The library also provides primitives for additional data related to network
+interfaces: reads (`InterfaceRead`). Their results are kept separate
+from the collection. Each read is an object with the `kind`, `query(target)`,
+and `parse(reply, target)` properties. `kind` is `measurement` for changing data
+and `static` for values that change only when hardware is replaced.
+
+| Read                               | Kind        | Target            |
+| ---------------------------------- | ----------- | ----------------- |
+| `interfaceStat`                    | measurement | `InterfaceTarget` |
+| `interfaceRrd(attribute, detail?)` | measurement | `InterfaceTarget` |
+| `portPhy`                          | static      | `PortEntity`      |
+
+`InterfaceTarget` accepts an entity or a name-only object, for example
+`{name: 'GigabitEthernet0/3'}`. `portPhy` accepts only `PortEntity`. Parsers
+accept `unknown` replies and do not throw on a malformed structure.
+`interfaceStat` accepts a flat reply, a `{stat: ...}` wrapper, or a reply keyed
+by interface name. Counters are numbers or `null` when a value is missing
+or cannot be parsed; if there are no counter fields, the result is `null` too.
+`interfaceRrd(attribute, detail)` queries `show.interface.rrd` and returns
+the raw record for the application's RRD parser. `portPhy` queries
+`show.interface.ethernet.capabilities` and returns the largest positive
+`mdi.phy[].speed` value in Mbit/s, or `null` if no speed is usable. The package
+does not parse RRD ticks.
+
+`readBatch` builds one query per target name and parses the replies into a `Map`
+keyed by interface name. Duplicate names use the first target; missing
+and unusable replies stay visible as `problem` values. `no-reply` means
+the reply array is shorter than the query list, `device-error` means a top-level
+status reports an error, and `unrecognized` means the parser could not use
+the reply. On failure the raw reply is kept; a parsed value takes precedence.
 
 ```typescript
-import {StringField, feature} from '@rci-tools/interfaces';
+import { firstValueFrom } from "rxjs";
+import { interfaceStat, readBatch } from "@rci-tools/interfaces";
 
-const hostname = new StringField(entity, 'hostname', {requires: [feature('hostname')]});
-if (hostname.isAvailable()) {
-  hostname.writeConfig('router');
+const batch = readBatch(interfaceStat, collection.deviceEntities);
+const replies = await firstValueFrom(rci.queue(batch.queries));
+const stats = batch.parse(replies);
+
+for (const entity of collection.deviceEntities) {
+    const counters = stats.get(entity.name)?.value ?? null;
 }
 ```
 
 ## Extending entities
 
-The initialization rules in this section apply to consumer subclasses too. The package uses
-`useDefineForClassFields: true`; a consumer's TypeScript configuration controls that setting for its own classes.
+The initialization rules in this section apply to application subclasses too.
+The package uses `useDefineForClassFields: true`; for application classes
+the application's TypeScript configuration sets this value.
 
-- Do not use parameter properties in entity constructors. Declare fields on the class and initialize them there.
-- `InterfaceEntity` assigns its own state in its constructor. Initialize subclass state in field initializers; keep
-  subclass constructors for registering status processors.
-- If a subclass declares a constructor, accept `collection: InterfaceCollection | null` and pass all three arguments to
-  `super(dto, ctx, collection)`. Interlayer-backed base classes read collection data during field initialization.
-- Field initializers run in declaration order. They can read initialized base fields and earlier initialized fields on
-  the same class.
-- A capability or field constructor must not read other entity fields implicitly. Pass dependencies in its arguments,
-  after those dependencies have been initialized; for example, construct `Isp` with `{ip: this.ip}`.
+- Do not use parameter properties in entity constructors. Declare class fields
+  and initialize them there.
+- `InterfaceEntity` sets its own state in its constructor. Set subclass state
+  in field initializers; use subclass constructors to register status processors.
+- If a subclass needs a constructor, accept
+  `collection: InterfaceCollection | null` and pass all three arguments
+  to `super(dto, ctx, collection)`. Classes for entities configured through
+  interlayers read collection data while initializing fields.
+- Field initializers run in declaration order. They can read base class fields
+  and earlier initialized fields of the same class.
+- A capability or field constructor must not implicitly read other entity fields.
+  Pass dependencies as arguments after they are initialized; for example, create
+  `Isp` with `{ip: this.ip}`.
 
-Use `KeyMismatches` and `AssertNever` to verify that each capability is stored under its declared key in your entity
-union:
+Use `KeyMismatches` and `AssertNever` to check that every capability
+of an entity is stored under its declared key. Also register replacement
+subclasses in `EntityRegistry`; otherwise the key check and lookup result types
+will not see their application-specific properties.
 
 ```typescript
-import type {AssertNever, InterfaceEntityType, KeyMismatches} from '@rci-tools/interfaces';
+import { VlanEntity } from "@rci-tools/interfaces";
+import type {
+    AssertNever,
+    InterfaceEntityType,
+    KeyMismatches,
+} from "@rci-tools/interfaces";
 
-type AppEntityType = InterfaceEntityType | AppVlanEntity;
-export type AppEntityKeysCheck = AssertNever<KeyMismatches<AppEntityType>>;
+class AppVlanEntity extends VlanEntity {
+    public readonly appVlan = true;
+}
+
+declare module "@rci-tools/interfaces" {
+    interface EntityRegistry {
+        AppVlanEntity: AppVlanEntity;
+    }
+}
+
+export type AppEntityKeysCheck = AssertNever<
+    KeyMismatches<InterfaceEntityType>
+>;
 ```
 
-The check reports a type error if a capability is placed under a different property name.
+The check reports a type error if a capability is stored under a different
+property name. The registry entry also lets the `'appVlan' in entity` check
+narrow the result of `get()` to `AppVlanEntity`.
 
-## Implementing `isIsp()` in an application
+<a name="plugins"></a>
 
-The package does not export `isIsp()`. An application can implement its own rule using capabilities, roles, and entity
-classes:
+## Plugins and extending `EntityModel`
+
+`createEntityModel({plugins})` accepts `ModelPlugin` objects. A plugin's
+`entities` field is an array of resolvers (`EntityResolver`): rules the model
+uses to choose the entity class for an interface from a device reply. A resolver
+has a `match(dto)` function that decides whether it fits the interface,
+and a `ctor` class the model creates in that case. This lets an application
+create its own entity classes, for example `WireguardEntity` for interfaces
+of type `Wireguard`. A plugin resolver's `id` must not match the ID
+of a built-in resolver.
+
+Plugin resolver priorities are 1 to 99; they are checked in descending order.
+Built-in resolvers use priority 100 and above, and the `CommonEntity` fallback
+uses 0. So a plugin resolver is checked only when no built-in resolver fits
+the reply. If two plugins give resolvers the same `id`, the later plugin's
+resolver replaces the earlier one.
+
+Use `replaceEntityClass(Base, Sub)` in `ModelPlugin.replace` to make the model
+create `Sub` wherever it would create exactly `Base`. `Sub` must extend `Base`;
+this is checked when `replaceEntityClass()` is called, not by the compiler. DSL
+has several built-in resolution paths, and each creates `DslEntity`, so one
+replacement is enough:
 
 ```typescript
-import {has, IpoeEntity, Isp, NETWORK_ROLE, type InterfaceEntity} from '@rci-tools/interfaces';
+import {
+    createEntityModel,
+    DslEntity,
+    replaceEntityClass,
+} from "@rci-tools/interfaces";
+import type { ModelPlugin, RuntimeInput } from "@rci-tools/interfaces";
 
-export const isIsp = (entity: InterfaceEntity): boolean => {
-  if (!has(entity, Isp)) {
-    return false;
-  }
+class AppDslEntity extends DslEntity {
+    public readonly appDsl = true;
+}
 
-  if (entity instanceof IpoeEntity) {
-    return true;
-  }
+const appPlugin: ModelPlugin = {
+    name: "app",
+    replace: [replaceEntityClass(DslEntity, AppDslEntity)],
+};
 
-  return entity.roles.hasRole(NETWORK_ROLE.INET) || entity.isp.global.isEnabled;
+declare const runtime: RuntimeInput;
+
+export const model = createEntityModel({
+    runtime: () => runtime,
+    plugins: [appPlugin],
+});
+```
+
+`createEntityModel()` throws if two plugins replace the same class, one plugin
+lists it twice, or no resolver and no other replacement creates that base class.
+
+A replacement applies only to resolvers whose constructor matches `Base`;
+it does not change other classes. For example, a VLAN that a built-in resolver
+recognized as an IPoE connection stays `IpoeEntity` after `VlanEntity` is replaced.
+If both classes need the same field behavior, create one capability and attach
+it with `use()` in both subclasses.
+
+The model applies replacements to drafts too: `collection.create(VlanEntity)`
+creates the replacement class. The result type stays `VlanEntity`; call
+`collection.create(AppVlanEntity)` if you intend to use the properties
+of `AppVlanEntity` specifically.
+
+An application can add entities, interface types, and statuses through
+declaration merging. Put one such block in the plugin file. If an entity
+declares `roles`, give it the `Roles` type; otherwise TypeScript can report
+a circular type inference error.
+
+```typescript
+import {
+    createEntityModel,
+    DslEntity,
+    InterfaceEntity,
+    Ipv4,
+    Roles,
+    VlanEntity,
+    replaceEntityClass,
+} from "@rci-tools/interfaces";
+import type {
+    AssertNever,
+    DeviceInterfaceType,
+    EntityResolver,
+    EntityStatus,
+    InterfaceEntityType,
+    KeyMismatches,
+    ModelPlugin,
+    RuntimeInput,
+} from "@rci-tools/interfaces";
+
+class WireguardEntity extends InterfaceEntity {
+    public readonly roles: Roles = this.use(new Roles(this));
+    public readonly ip: Ipv4 = this.use(new Ipv4(this));
+    public readonly wgOnly = true;
+}
+
+class AppDslEntity extends DslEntity {
+    public readonly appDsl = true;
+}
+
+class AppVlanEntity extends VlanEntity {
+    public readonly appVlan = true;
+}
+
+declare module "@rci-tools/interfaces" {
+    interface EntityRegistry {
+        WireguardEntity: WireguardEntity;
+        AppDslEntity: AppDslEntity;
+        AppVlanEntity: AppVlanEntity;
+    }
+
+    interface InterfaceTypeRegistry {
+        Wireguard: true;
+    }
+
+    interface EntityStatusRegistry {
+        WG_NO_HANDSHAKE: true;
+    }
+}
+
+const wireguardResolver: EntityResolver = {
+    id: "app:wireguard",
+    priority: 50,
+    match: (dto) => dto.show["type"] === "Wireguard",
+    ctor: WireguardEntity,
+};
+
+const appPlugin: ModelPlugin = {
+    name: "app",
+    entities: [wireguardResolver],
+    replace: [
+        replaceEntityClass(DslEntity, AppDslEntity),
+        replaceEntityClass(VlanEntity, AppVlanEntity),
+    ],
+};
+
+declare const runtime: RuntimeInput;
+
+export const model = createEntityModel({
+    runtime: () => runtime,
+    plugins: [appPlugin],
+});
+export const appType: DeviceInterfaceType = "Wireguard";
+export const appStatus: EntityStatus = "WG_NO_HANDSHAKE";
+export type AppEntityKeysCheck = AssertNever<
+    KeyMismatches<InterfaceEntityType>
+>;
+```
+
+Add every application entity and every replacement subclass to `EntityRegistry`.
+Without that entry the key check does not check the replacement subclass,
+and `get()` does not narrow the type to it; the compiler cannot require the entry.
+A missing entry does not always cause a type error in `ctor`: the registry
+is checked structurally, and a class with the shape of `CommonEntity` can fit
+without registration. Register it anyway, then add a resolver or a replacement
+so that the model creates the class. Declaration merging changes types
+at compile time, but it does not install a resolver or a status handler at run time.
+
+The registries extend types for the whole TypeScript program, not for a single
+model. If a program both imports the package and loads it with `require`,
+it sees separate registries for ESM and CommonJS. A status added
+by the application also needs text or another fallback wherever the application
+shows statuses.
+
+<a name="interface-type"></a>
+
+## Interface type
+
+`entity.type` is the interface type from the device reply (`show.type`),
+for example `'GigabitEthernet'`, `'Vlan'`, or `'PPPoE'`. The values known
+to the package are listed by the `DeviceInterfaceType` type; an application can
+add its own through `InterfaceTypeRegistry` (see
+[Plugins and extending `EntityModel`](#plugins)). The device can return a type the package
+does not know, so `entity.type` is declared as `DeviceInterfaceType | string`.
+
+One connection that the user sees as a single whole often consists of several
+interfaces running on top of each other on the device. For example, an internet
+connection over PPPoE is a `PPPoE` tunnel on top of a port with IP configured
+on it (the IPoE interlayer). If MAP-T, DS-Lite, or CLAT runs on top
+of the connection, one more level is added. `entity.type` describes only one level,
+so it does not tell how the whole connection is built.
+
+`getTypeInfo()` returns the chain of levels in the `parts` array: the parts go
+from the lowest level to the highest.
+
+| Connection                           | `parts`             |
+| ------------------------------------ | ------------------- |
+| IP directly on a port or VLAN (IPoE) | `['ipoe']`          |
+| PPPoE over a port                    | `['ipoe', 'PPPoE']` |
+| MAP-T over IPoE                      | `['ipoe', 'MapT']`  |
+| IPVC on a DSL line                   | `['ipvc']`          |
+
+The parts are returned as separate strings rather than a ready label so
+that the application decides how to show them: translate each part with its own
+dictionary, join them into a label such as "IPoE / PPPoE", or show only the top
+level.
+
+Lower levels are added to `parts` only for an internet connection. A tunnel
+without that role, for example a VPN client, returns only its own type:
+the interface below it is just transport. Switch ports and VLANs return `ipoe`,
+not `GigabitEthernet` or `Vlan`: for a connection, what matters is that IP
+is configured directly on Ethernet, not which port it is.
+
+Besides `DeviceInterfaceType` values, `parts` can contain interlayer names
+from `INTERLAYER_NAME` (`ipoe`, `ipvc`) and special types
+from `CUSTOM_INTERFACE_TYPE` for built-in modems. What different entities return:
+
+| Entity                                                        | `parts`                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
+| switch port, VLAN, IPoE                                       | `['ipoe']`                                             |
+| IPVC; DSL or a bridge whose IPVC is connected to the internet | `['ipvc']`                                             |
+| tunnel with the internet connection role                      | parts of the interface it runs over, then its own type |
+| built-in modem                                                | `['INTERNAL_QMI_MODEM']` or `['INTERNAL_LTE_MODEM']`   |
+| others                                                        | `[entity.type]`                                        |
+
+A string unknown to the package can appear at any position in `parts`. So check
+the key before looking up a label in a complete `Record<EntityTypePart, string>`:
+
+```typescript
+import type {
+    EntityTypePart,
+    InterfaceEntityType,
+} from "@rci-tools/interfaces";
+
+declare const labels: Record<EntityTypePart, string>;
+
+const getPartLabel = (part: string): string => {
+    return part in labels ? labels[part as EntityTypePart] : part;
+};
+
+export const getTypeLabel = (entity: InterfaceEntityType): string => {
+    return entity.getTypeInfo().parts.map(getPartLabel).join(" / ");
 };
 ```
 
 ## Tests
 
-Run `node_modules/.bin/vitest run` from `packages/interfaces`. Tests use focused inline replies or the typed loader in
-`src/__fixtures__/loader.ts`; `src/__fixtures__/README.md` lists each shared fixture's purpose.
+Run `node_modules/.bin/vitest run` from `packages/interfaces`. Tests use short
+replies inline in tests or the typed loader from `src/__fixtures__/loader.ts`;
+`src/__fixtures__/README.md` describes the shared fixtures.

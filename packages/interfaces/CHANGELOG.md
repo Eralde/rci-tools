@@ -1,9 +1,34 @@
+<a name="0.2.0"></a>
+# 0.2.0 (2026-12-19)
+
+### Breaking Changes
+
+- `entity.type` is now `DeviceInterfaceType | (string & {})`; `getTypeInfo().parts` and `getIp46TypeParts()` hold
+  `EntityTypePart | (string & {})`. Devices report unmodeled interface types (for example `Wireguard`), whose entities
+  are `CommonEntity`, so these values were never in the old closed union. Code that indexes a
+  `Record<DeviceInterfaceType, …>` with `entity.type` or switches over it exhaustively must guard first, for example
+  `type in LABELS ? LABELS[type as DeviceInterfaceType] : type`.
+- `createEntityModel()` throws for plugin resolver priorities outside 1–99 or not finite, or for a plugin resolver that
+  reuses a core resolver id. Use `replaceEntityClass()` to swap a built-in entity class.
+- `InterfaceEntityType` and `IndestructibleEntityType` include `FastEthernetEntity`.
+
+### Features
+
+- `replaceEntityClass(Base, Sub)` with `ModelPlugin.replace` builds `Sub` wherever a resolver builds exactly `Base`,
+  and when `collection.create(Base)` creates a draft. `replaceEntityClass()` throws if `Sub` does not extend `Base`;
+  `createEntityModel()` throws for duplicate replacements or when no resolver or other replacement builds the base.
+- `EntityRegistry`, `InterfaceTypeRegistry`, and `EntityStatusRegistry` let an application add entity classes,
+  interface types, and statuses with `declare module '@rci-tools/interfaces'`. `InterfaceEntityType`,
+  `DeviceInterfaceType`, `EntityTypePart`, and `EntityStatus` include those additions.
+- `CoreEntityType`, `CoreInterfaceType`, and `CoreEntityStatus` name the package's own lists.
+
 <a name="0.1.1"></a>
 # 0.1.1 (2026-12-19)
 
 ### Bug Fixes
 
-- `snapshotQueries()` now sends `show.interface` with `details: "yes"`; hosts that build their own query list must add it.
+- `snapshotQueries()` now sends `show.interface` with `details: "yes"`; hosts that build their own query list must
+  add it.
 - Recognize both `link down` and `link-down` as IPv4 link failures.
 - Map `sim-removed` to `SIM_NOT_INSERTED` for interfaces with the `Mobile` trait.
 
