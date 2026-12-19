@@ -50,15 +50,19 @@ export {XGigabitEthernetEntity} from './entity/ethernet/x-gigabit-ethernet.entit
 export {YotaEntity} from './entity/mobile/yota.entity';
 export type {EntityCore} from './entity-core';
 export type {
+  CoreEntityType,
+  CoreInterfaceType,
   CreatableEntityType,
   CustomInterfaceType,
   DeletableOnlyEntityType,
   DeviceInterfaceType,
   EntityDto,
+  EntityRegistry,
   EntityTypeInfo,
   EntityTypePart,
   IndestructibleEntityType,
   InterfaceEntityType,
+  InterfaceTypeRegistry,
   InterlayerEntityType,
   InterlayerName,
   IpoeListItem,
@@ -107,8 +111,8 @@ export {
   EnumField,
   feature,
   IpGlobalField,
-  IpRemoteField,
   IpoeField,
+  IpRemoteField,
   Ipv4AddressField,
   Ipv6AddressField,
   Ipv6NameServerField,
@@ -152,9 +156,11 @@ export type {
 // Entity status values and public status result types.
 export {ENTITY_STATUS, STATUS_TYPE} from './entity-status/status.types';
 export type {
+  CoreEntityStatus,
   EntityStatus,
   EntityStatusInfo,
   EntityStatusKind,
+  EntityStatusRegistry,
   LayerProcessor,
   LayerProcessorConf,
   ProcessLayerArgument,

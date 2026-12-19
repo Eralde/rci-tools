@@ -135,7 +135,13 @@ export const ENTITY_STATUS = {
   CONNECTED: 'CONNECTED', // IPv4 or IPv4 + IPv6
 } as const;
 
-export type EntityStatus = Values<typeof ENTITY_STATUS>;
+export type CoreEntityStatus = Values<typeof ENTITY_STATUS>;
+
+/** Statuses added by an application through `declare module '@rci-tools/interfaces'`; values are ignored. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- extended by declaration merging
+export interface EntityStatusRegistry {}
+
+export type EntityStatus = CoreEntityStatus | Extract<keyof EntityStatusRegistry, string>;
 
 export type EntityIpConflictInfo = IpConflictInfo | undefined;
 

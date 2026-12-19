@@ -1,9 +1,16 @@
 import type {CommonEntity} from './entity/common.entity';
+import type {EntityCore} from './entity-core';
 import type {PortEntity} from './entity/port.entity';
 import type {L2tpEntity, PppoeEntity, PptpEntity} from './entity/tunnel';
 import type {ClatEntity, DsliteEntity, MaptEntity} from './entity/ip46';
 import type {BridgeEntity} from './entity/bridge.entity';
-import type {GigabitEthernetEntity, IpoeEntity, VlanEntity, XGigabitEthernetEntity} from './entity/ethernet';
+import type {
+  FastEthernetEntity,
+  GigabitEthernetEntity,
+  IpoeEntity,
+  VlanEntity,
+  XGigabitEthernetEntity,
+} from './entity/ethernet';
 import type {DslEntity, IpvcEntity, PvcEntity} from './entity/dsl';
 import type {AccessPointEntity, WifiMasterEntity, WifiStationEntity} from './entity/wifi';
 import type {SegmentEntity} from './entity/segment';
@@ -54,7 +61,13 @@ export const DEVICE_INTERFACE_TYPE = {
   Clat: 'Clat',
 } as const;
 
-export type DeviceInterfaceType = Values<typeof DEVICE_INTERFACE_TYPE>;
+export type CoreInterfaceType = Values<typeof DEVICE_INTERFACE_TYPE>;
+
+/** Interface types added by an application through `declare module '@rci-tools/interfaces'`; values are ignored. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- extended by declaration merging
+export interface InterfaceTypeRegistry {}
+
+export type DeviceInterfaceType = CoreInterfaceType | Extract<keyof InterfaceTypeRegistry, string>;
 
 export const INTERLAYER_NAME = {
   IPOE: 'ipoe',
@@ -146,7 +159,7 @@ export const showData = (dto: EntityDto): EntityShowData | null | undefined => {
 export type EntityTypePart = InterlayerName | DeviceInterfaceType | CustomInterfaceType;
 
 export interface EntityTypeInfo {
-  parts: Array<EntityTypePart>;
+  parts: Array<EntityTypePart | (string & {})>;
   // If this flag is true, then any element in the `parts` array
   // will be treated as being "over IPsec" (e.g. L2TP/IPsec);
   // At this point we assume that in this scenario the `parts` array
@@ -187,14 +200,24 @@ export type IndestructibleEntityType =
   | WifiMasterEntity
   | AccessPointEntity
   | WifiStationEntity
+  | FastEthernetEntity
   | GigabitEthernetEntity
   | XGigabitEthernetEntity;
 
 // These entities can be removed, but cannot be created manually.
 export type DeletableOnlyEntityType = CommonEntity | DslEntity;
 
-export type InterfaceEntityType =
+export type CoreEntityType =
   | IndestructibleEntityType
   | DeletableOnlyEntityType
   | CreatableEntityType
   | InterlayerEntityType;
+
+/** Entity classes added by an application through `declare module '@rci-tools/interfaces'`. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- extended by declaration merging
+export interface EntityRegistry {}
+
+// Keep this guard non-cyclic: EntityCore.deviceEntities refers back to InterfaceEntityType.
+type EntityShape = Omit<EntityCore, 'deviceEntities'> & {readonly roles: unknown};
+
+export type InterfaceEntityType = CoreEntityType | Extract<EntityRegistry[keyof EntityRegistry], EntityShape>;

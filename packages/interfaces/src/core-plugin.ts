@@ -2,10 +2,10 @@ import * as _ from 'lodash-es';
 import type {Constructable} from './rci';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
 import {
+  type CoreEntityType,
+  type CoreInterfaceType,
   DEVICE_INTERFACE_TYPE,
-  type DeviceInterfaceType,
   type EntityDto,
-  type InterfaceEntityType,
   showData,
 } from './entity-model.types';
 import {CommonEntity} from './entity/common.entity';
@@ -34,7 +34,7 @@ const PRIORITY = {
   COMMON: 0,
 } as const;
 
-const TYPE_ENTITIES: Array<[DeviceInterfaceType, Constructable<InterfaceEntityType>]> = [
+const TYPE_ENTITIES: Array<[CoreInterfaceType, Constructable<CoreEntityType>]> = [
   [DEVICE_INTERFACE_TYPE.Dsl, DslEntity],
   [DEVICE_INTERFACE_TYPE.UsbDsl, DslEntity],
   [DEVICE_INTERFACE_TYPE.Pvc, PvcEntity],

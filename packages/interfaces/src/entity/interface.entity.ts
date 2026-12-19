@@ -1,13 +1,13 @@
 import * as _ from 'lodash-es';
 import {BooleanField, StringField} from '../fields';
 import type {ModelContext} from '../context';
-import {deviceEntitiesFor, findDeviceEntity, type InterfaceCollection} from '../collection';
+import {type InterfaceCollection, deviceEntitiesFor, findDeviceEntity} from '../collection';
 import {
   ConfLayerProcessor,
   ENTITY_STATUS,
-  MobileProcessor,
   type EntityStatusInfo,
   type LayerProcessor,
+  MobileProcessor,
   StatusProcessor,
 } from '../entity-status';
 import {
@@ -64,7 +64,7 @@ export abstract class InterfaceEntity implements EntityCore {
     this.ctx = ctx;
     this.#collection = collection;
     this.name = show?.id ?? '';
-    this.type = (show?.type ?? '') as EntityCore['type'];
+    this.type = show?.type ?? '';
     this.rename = (dto.sc['rename'] ?? '') as string;
     this.description = new StringField(this, 'description');
     this.up = new BooleanField(this, 'up');
@@ -154,13 +154,13 @@ export abstract class InterfaceEntity implements EntityCore {
     return connectedChild || null;
   }
 
-  public getIp46TypeParts(): EntityTypePart[] {
+  public getIp46TypeParts(): EntityTypeInfo['parts'] {
     return this.getIp46Children()[0]?.getTypeInfo().parts ?? [];
   }
 
   public getTypeInfo(): EntityTypeInfo {
     const constructor = this.constructor as typeof InterfaceEntity & {DEVICE_TYPE?: EntityTypePart};
-    const parts: EntityTypePart[] = [constructor.DEVICE_TYPE ?? this.type];
+    const parts: EntityTypeInfo['parts'] = [constructor.DEVICE_TYPE ?? this.type];
 
     if (!this.hasTrait('Ip6')) {
       return {parts};
