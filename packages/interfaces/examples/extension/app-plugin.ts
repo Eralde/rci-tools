@@ -6,13 +6,17 @@ import {
   type KeyMismatches,
   type ModelPlugin,
   Roles,
+  VlanEntity,
+  replaceEntityClass,
 } from '@rci-tools/interfaces';
 import {Wireguard} from './wireguard.capability';
 import {WireguardEntity} from './wireguard.entity';
+import {AppVlanEntity} from './app-vlan.entity';
 
 declare module '@rci-tools/interfaces' {
   interface EntityRegistry {
     WireguardEntity: WireguardEntity;
+    AppVlanEntity: AppVlanEntity;
   }
 
   interface InterfaceTypeRegistry {
@@ -30,6 +34,7 @@ export const wireguardResolver: EntityResolver = {
 export const appPlugin: ModelPlugin = {
   name: 'app',
   entities: [wireguardResolver],
+  replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
 export type AppEntityKeysCheck = AssertNever<KeyMismatches<InterfaceEntityType>>;
