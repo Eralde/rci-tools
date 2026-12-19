@@ -1,10 +1,5 @@
 import * as _ from 'lodash-es';
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Isp} from '../../capabilities/isp';
-import {Creatable} from '../../capabilities/lifecycle';
-import {Mobile} from '../../capabilities/mobile';
-import {Roles} from '../../capabilities/roles';
+import {Creatable, Igmp, Ipv4, Isp, Mobile, Roles} from '../../capabilities';
 import type {EntityDto} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';

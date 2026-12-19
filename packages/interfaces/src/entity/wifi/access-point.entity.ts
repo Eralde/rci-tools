@@ -1,12 +1,7 @@
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Roles} from '../../capabilities/roles';
-import {Wifi} from '../../capabilities/wifi';
+import {Igmp, Ipv4, Ipv6, Roles, Wifi} from '../../capabilities';
 import {KNOWN_FEATURE, type ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {BooleanField, MacAddressField, StringField} from '../../fields';
-import {feature} from '../../fields/requirements';
+import {BooleanField, feature, MacAddressField, StringField} from '../../fields';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, WifiProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';

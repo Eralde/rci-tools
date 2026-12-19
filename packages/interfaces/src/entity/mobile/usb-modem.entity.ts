@@ -1,8 +1,4 @@
-import {Ipv4} from '../../capabilities/ipv4';
-import {Isp} from '../../capabilities/isp';
-import {Creatable} from '../../capabilities/lifecycle';
-import {Mobile} from '../../capabilities/mobile';
-import {Roles} from '../../capabilities/roles';
+import {Creatable, Ipv4, Isp, Mobile, Roles} from '../../capabilities';
 import {AuthField, ConnectField, ObjectListField, StringField} from '../../fields';
 import {type EntityDto, type InterfaceEntityType, DEVICE_INTERFACE_TYPE} from '../../entity-model.types';
 import type {ModelContext} from '../../context';

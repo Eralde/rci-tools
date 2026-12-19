@@ -1,10 +1,5 @@
 import * as _ from 'lodash-es';
-import {Igmp} from '../../capabilities/igmp';
-import {Include} from '../../capabilities/include';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {InterlayerDeletable, segmentCreation} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {Igmp, Include, InterlayerDeletable, Ipv4, Ipv6, Roles, segmentCreation} from '../../capabilities';
 import {
   type EntityDto,
   type InterfaceEntityType,
@@ -12,9 +7,7 @@ import {
 } from '../../entity-model.types';
 import {KNOWN_COMPONENT, KNOWN_FEATURE, type ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {IsegField} from '../../fields/iseg';
-import {MacAddressField, StringField} from '../../fields';
-import {component, feature} from '../../fields/requirements';
+import {component, feature, IsegField, MacAddressField, StringField} from '../../fields';
 import {type AccessPointEntity, isAccessPointEntity} from '../wifi/access-point.entity';
 import {EthernetProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';

@@ -10,14 +10,11 @@ import {BridgeEntity} from './entity/bridge.entity';
 import {PortEntity} from './entity/port.entity';
 import {AccessPointEntity} from './entity/wifi/access-point.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
-import {Include} from './capabilities/include';
-import {Ipv4} from './capabilities/ipv4';
-import {Isp} from './capabilities/isp';
-import {Wifi} from './capabilities/wifi';
+import {Include, Ipv4, Isp, Wifi} from './capabilities';
 import {NO_COMMAND} from './rci';
 import {fromResults, type SnapshotResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
-import {BaseField} from './fields/_base.field';
+import {BaseField} from './fields';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
 import {UsbModemEntity} from './entity/mobile/usb-modem.entity';
 

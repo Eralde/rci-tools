@@ -1,7 +1,5 @@
 import * as _ from 'lodash-es';
-import {IpGlobalField} from '../fields/ip/ip.global.field';
-import {StandbyField} from '../fields/standby.field';
-import {custom} from '../fields/requirements';
+import {custom, IpGlobalField, StandbyField} from '../fields';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 import {showData} from '../entity-model.types';

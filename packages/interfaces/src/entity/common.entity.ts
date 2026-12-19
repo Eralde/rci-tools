@@ -1,7 +1,4 @@
-import {Igmp} from '../capabilities/igmp';
-import {Ipv4} from '../capabilities/ipv4';
-import {Deletable} from '../capabilities/lifecycle';
-import {Roles} from '../capabilities/roles';
+import {Deletable, Igmp, Ipv4, Roles} from '../capabilities';
 import type {EntityDto, InterfaceEntityType} from '../entity-model.types';
 import type {ModelContext} from '../context';
 import type {InterfaceCollection} from '../collection';

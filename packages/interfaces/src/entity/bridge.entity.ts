@@ -1,11 +1,5 @@
 import * as _ from 'lodash-es';
-import {Igmp} from '../capabilities/igmp';
-import {Include} from '../capabilities/include';
-import {Ipv4} from '../capabilities/ipv4';
-import {Ipv6} from '../capabilities/ipv6';
-import {Isp} from '../capabilities/isp';
-import {Creatable} from '../capabilities/lifecycle';
-import {Roles} from '../capabilities/roles';
+import {Creatable, Igmp, Include, Ipv4, Ipv6, Isp, Roles} from '../capabilities';
 import {
   type EntityDto,
   type EntityTypeInfo,

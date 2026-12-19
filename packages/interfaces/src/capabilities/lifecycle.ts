@@ -1,9 +1,14 @@
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries, makeInterlayerCreationQueries} from '../helpers/query.helper';
 import {NO_COMMAND} from '../rci';
-import {IpoeField, IpvcField, type IpvcModel, type MinimalIpoeModel} from '../fields';
-import {IsegField} from '../fields/iseg/iseg.field';
-import type {IsegModel} from '../fields/iseg/iseg.types';
+import {
+  IpoeField,
+  IpvcField,
+  type IpvcModel,
+  IsegField,
+  type IsegModel,
+  type MinimalIpoeModel,
+} from '../fields';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 

@@ -35,7 +35,18 @@ const JS_RULES = {
   'no-fallthrough': ERROR,
   'no-invalid-this': OFF,
   'no-new-wrappers': ERROR,
-  'no-restricted-imports': [ERROR, 'rxjs/Rx'],
+  'no-restricted-imports': [
+    ERROR,
+    {
+      paths: ['rxjs/Rx'],
+      patterns: [
+        {
+          group: ['**/capabilities/**', '**/fields/**'],
+          message: 'Import capabilities from the capabilities index and fields from the fields index.',
+        },
+      ],
+    },
+  ],
   'no-throw-literal': ERROR,
   'no-undef-init': ERROR,
   'no-underscore-dangle': OFF,
@@ -167,6 +178,12 @@ export default defineConfig(
     files: ['src/entity/**/*.ts', 'src/capabilities/**/*.ts'],
     rules: {
       '@typescript-eslint/parameter-properties': [ERROR, {prefer: 'class-property'}],
+    },
+  },
+  {
+    files: ['src/capabilities/**/*.ts', 'src/fields/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [ERROR, {paths: ['rxjs/Rx']}],
     },
   },
   {

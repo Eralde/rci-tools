@@ -71,62 +71,83 @@ export {PVC_SUFFIX, VLAN_SUFFIX} from './entity-model.constants';
 // Capabilities and capability type helpers.
 export {Capability, has} from './capability';
 export type {AssertNever, CapabilityClass, KeyMismatches, KeyOf, With} from './capability';
-export {Creatable, Deletable, InterlayerDeletable, IpvcDeletable} from './capabilities/lifecycle';
-export type {InterlayerCreation} from './capabilities/lifecycle';
-export {DslLink} from './capabilities/dsl-link';
-export {CELLULAR_MODE, ExtendedMobile, Mobile, SimMobile} from './capabilities/mobile';
-export type {MobileConnectionInfo} from './capabilities/mobile';
-export {Igmp} from './capabilities/igmp';
-export {Include} from './capabilities/include';
-export {Ipv4} from './capabilities/ipv4';
-export {Ipv6} from './capabilities/ipv6';
-export {Isp} from './capabilities/isp';
-export {Roles} from './capabilities/roles';
-export type {WepKey, WepKeys} from './capabilities/wifi';
-export {Wifi} from './capabilities/wifi';
+export {
+  CELLULAR_MODE,
+  Creatable,
+  Deletable,
+  DslLink,
+  ExtendedMobile,
+  Igmp,
+  Include,
+  InterlayerDeletable,
+  Ipv4,
+  Ipv6,
+  IpvcDeletable,
+  Isp,
+  Mobile,
+  Roles,
+  SimMobile,
+  Wifi,
+} from './capabilities';
+export type {InterlayerCreation, MobileConnectionInfo, WepKey, WepKeys} from './capabilities';
 
 // Fields reachable from entities and the field requirement API.
-export {BaseField} from './fields/_base.field';
-export type {FieldOptions} from './fields/_base.field';
-export type {ReadableField, WritableField} from './fields/_field.interface';
-export {AUTH_TYPE, AuthField} from './fields/auth.field';
-export type {AuthModel, AuthType} from './fields/auth.field';
-export {BooleanField} from './fields/basic/boolean.field';
-export {EnumField} from './fields/basic/enum.field';
-export {StringField} from './fields/basic/string.field';
-export {WrappedStringField} from './fields/basic/wrapped.string.field';
-export {ChannelField} from './fields/channel.field';
-export {DslIspProfileField} from './fields/dsl/dsl-isp-profile.field';
-export type {DslIspProfileModel} from './fields/dsl/dsl-isp-profile.field';
-export {IpvcField} from './fields/dsl/ipvc.field';
-export type {IpvcModel} from './fields/dsl/ipvc.types';
-export {IpvcRolesField} from './fields/dsl/ipvc-roles.field';
-export {OpmodeField} from './fields/dsl/opmode.field';
-export type {OpmodeModel} from './fields/dsl/opmode.field';
-export {component, custom, feature, unavailable} from './fields/requirements';
-export type {FieldRequirement} from './fields/requirements';
-export {AdjustMssField} from './fields/ip/adjust-mss.field';
-export {Ipv4AddressField} from './fields/ip/ip.address.field';
-export type {AddressConfigModel} from './fields/ip/ip.address.field';
-export {IpGlobalField} from './fields/ip/ip.global.field';
-export type {IpGlobalModel} from './fields/ip/ip.global.field';
-export {IpRemoteField} from './fields/ip/ip.remote.field';
-export {IpoeField} from './fields/ipoe/ipoe.field';
-export type {MinimalIpoeModel, NetworkIpoeModel, NetworkIpoeRole} from './fields/ipoe/ipoe.types';
-export {IsegField} from './fields/iseg/iseg.field';
-export type {IsegModel} from './fields/iseg/iseg.types';
-export {ObjectListField} from './fields/list/object.list.field';
-export type {RciListType} from './fields/list/list.types';
-export {MAC_ADDRESS_MODE, MacAddressField} from './fields/mac.address.field';
-export type {MacAddressConfiguration} from './fields/mac.address.field';
-export {ApnField} from './fields/mobile/apn.field';
-export type {ApnModel} from './fields/mobile/apn.field';
-export {ConnectField} from './fields/mobile/connect.field';
-export {Ipv6AddressField, Ipv6NameServerField, Ipv6PrefixField} from './fields/ipv6';
-export type {Ipv6NameServerItem} from './fields/ipv6';
-export {StandbyField} from './fields/standby.field';
-export type {StandbyConfiguration} from './fields/standby.field';
-export {ViaField} from './fields/via.field';
+export {
+  AdjustMssField,
+  ApnField,
+  AUTH_TYPE,
+  AuthField,
+  BaseField,
+  BooleanField,
+  ChannelField,
+  component,
+  ConnectField,
+  custom,
+  DslIspProfileField,
+  EnumField,
+  feature,
+  IpGlobalField,
+  IpRemoteField,
+  IpoeField,
+  Ipv4AddressField,
+  Ipv6AddressField,
+  Ipv6NameServerField,
+  Ipv6PrefixField,
+  IpvcField,
+  IpvcRolesField,
+  IsegField,
+  MAC_ADDRESS_MODE,
+  MacAddressField,
+  ObjectListField,
+  OpmodeField,
+  StandbyField,
+  StringField,
+  unavailable,
+  ViaField,
+  WrappedStringField,
+} from './fields';
+export type {
+  AddressConfigModel,
+  ApnModel,
+  AuthModel,
+  AuthType,
+  DslIspProfileModel,
+  FieldOptions,
+  FieldRequirement,
+  IpGlobalModel,
+  Ipv6NameServerItem,
+  IpvcModel,
+  IsegModel,
+  MacAddressConfiguration,
+  MinimalIpoeModel,
+  NetworkIpoeModel,
+  NetworkIpoeRole,
+  OpmodeModel,
+  RciListType,
+  ReadableField,
+  StandbyConfiguration,
+  WritableField,
+} from './fields';
 
 // Entity status values and public status result types.
 export {ENTITY_STATUS, STATUS_TYPE} from './entity-status/status.types';

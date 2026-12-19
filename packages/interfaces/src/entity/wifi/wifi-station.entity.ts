@@ -1,10 +1,5 @@
 import * as _ from 'lodash-es';
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {Roles} from '../../capabilities/roles';
-import {Wifi} from '../../capabilities/wifi';
+import {Igmp, Ipv4, Ipv6, Isp, Roles, Wifi} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {BooleanField, MacAddressField, StringField} from '../../fields';

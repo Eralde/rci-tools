@@ -1,11 +1,5 @@
 import type {RciQuery} from '@rci-tools/core';
-import {Igmp} from '../../capabilities/igmp';
-import {DslLink} from '../../capabilities/dsl-link';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {InterlayerDeletable, ipvcCreation} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {DslLink, Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Roles, ipvcCreation} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {IpvcField, type IpvcModel, MacAddressField} from '../../fields';

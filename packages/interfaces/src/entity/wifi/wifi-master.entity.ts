@@ -1,4 +1,4 @@
-import {Roles} from '../../capabilities/roles';
+import {Roles} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {ChannelField, StringField} from '../../fields';

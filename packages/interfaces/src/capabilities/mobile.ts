@@ -1,7 +1,6 @@
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../helpers/query.helper';
-import {ApnField, EnumField} from '../fields';
-import type {AuthField, AuthModel} from '../fields/auth.field';
+import {ApnField, AuthField, EnumField, type AuthModel} from '../fields';
 import {CELLULAR_STANDARD, type CellularStandard, SIM_CARD_STATE, type SimCardState} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';

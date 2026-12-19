@@ -1,12 +1,6 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
-import {Igmp} from '../../capabilities/igmp';
-import {DslLink} from '../../capabilities/dsl-link';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {IpvcDeletable} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {DslLink, Igmp, Ipv4, Ipv6, IpvcDeletable, Isp, Roles} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import {interlayerLists, type InterfaceCollection} from '../../collection';
 import {DslIspProfileField, IpvcField, MacAddressField, OpmodeField, StringField} from '../../fields';

@@ -22,7 +22,7 @@ import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '..
 import type {EntityCore} from '../entity-core';
 import {isMarkedAsDraft} from './draft-registry';
 import {Capability, type CapabilityClass} from '../capability';
-import type {Roles} from '../capabilities/roles';
+import type {Roles} from '../capabilities';
 
 export abstract class InterfaceEntity implements EntityCore {
   public readonly dto: EntityDto;

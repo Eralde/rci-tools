@@ -1,6 +1,5 @@
 import * as _ from 'lodash-es';
-import {Creatable} from '../../capabilities/lifecycle';
-import {Roles} from '../../capabilities/roles';
+import {Creatable, Roles} from '../../capabilities';
 import type {EntityDto} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';

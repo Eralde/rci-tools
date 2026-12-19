@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {type ModelContext, createModelContext} from './context';
 import {Capability, has} from './capability';
-import {InterlayerDeletable, Roles} from './capabilities';
+import {InterlayerDeletable, Mobile, Roles, SimMobile} from './capabilities';
 import {InterfaceEntity} from './entity/interface.entity';
 import type {EntityDto} from './entity-model.types';
 import {
@@ -11,7 +11,6 @@ import {
   type ProcessLayerArgument,
   STATUS_TYPE,
 } from './entity-status';
-import {Mobile, SimMobile} from './capabilities/mobile';
 
 class ValueCapability extends Capability<'value'> {
   public static readonly key = 'value';

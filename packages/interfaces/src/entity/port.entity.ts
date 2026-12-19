@@ -1,6 +1,8 @@
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../context';
 import {interlayerLists, type InterfaceCollection} from '../collection';
+// Avoid cycle: fields/iseg imports isPortEntity at runtime while capabilities barrel is evaluating.
+// eslint-disable-next-line no-restricted-imports
 import {Roles} from '../capabilities/roles';
 import {
   type EntityDto,

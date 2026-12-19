@@ -7,8 +7,8 @@ import {
   Ipv4AddressField,
   ObjectListField,
   StringField,
+  unavailable,
 } from '../fields';
-import {unavailable} from '../fields/requirements';
 import {Ipv4Helper} from '../rci';
 import {Ipv4LayerProcessor} from '../entity-status';
 import {Capability, type With, has} from '../capability';

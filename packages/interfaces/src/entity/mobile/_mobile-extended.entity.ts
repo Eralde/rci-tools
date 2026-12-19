@@ -1,10 +1,4 @@
-import {Igmp} from '../../capabilities/igmp';
-import {Ipv4} from '../../capabilities/ipv4';
-import {Ipv6} from '../../capabilities/ipv6';
-import {Isp} from '../../capabilities/isp';
-import {Creatable} from '../../capabilities/lifecycle';
-import {ExtendedMobile} from '../../capabilities/mobile';
-import {Roles} from '../../capabilities/roles';
+import {Creatable, ExtendedMobile, Igmp, Ipv4, Ipv6, Isp, Roles} from '../../capabilities';
 import type {EntityDto} from '../../entity-model.types';
 import {AuthField, BooleanField, EnumField, WrappedStringField} from '../../fields';
 import type {ModelContext} from '../../context';
