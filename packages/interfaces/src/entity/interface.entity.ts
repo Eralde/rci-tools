@@ -5,6 +5,7 @@ import {deviceEntitiesFor, findDeviceEntity, type InterfaceCollection} from '../
 import {
   ConfLayerProcessor,
   ENTITY_STATUS,
+  MobileProcessor,
   type EntityStatusInfo,
   type LayerProcessor,
   StatusProcessor,
@@ -75,6 +76,10 @@ export abstract class InterfaceEntity implements EntityCore {
     };
 
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
+
+    if (show?.traits?.includes('Mobile')) {
+      this.statusProcessor.plugProcessor(MobileProcessor);
+    }
   }
 
   public attach(collection: InterfaceCollection | null): void {

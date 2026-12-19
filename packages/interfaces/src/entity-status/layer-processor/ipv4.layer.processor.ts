@@ -36,6 +36,7 @@ export class Ipv4LayerProcessor implements LayerProcessor {
         }
 
         case 'link-down':
+        case 'link down':
           return {
             kind: layerStatus,
             status: ENTITY_STATUS.FAIL_LINK,

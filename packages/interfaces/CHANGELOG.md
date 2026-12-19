@@ -4,6 +4,8 @@
 ### Bug Fixes
 
 - `snapshotQueries()` now sends `show.interface` with `details: "yes"`; hosts that build their own query list must add it.
+- Recognize both `link down` and `link-down` as IPv4 link failures.
+- Map `sim-removed` to `SIM_NOT_INSERTED` for interfaces with the `Mobile` trait.
 
 <a name="0.1.0"></a>
 # 0.1.0 (2026-12-18)

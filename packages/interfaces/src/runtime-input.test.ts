@@ -98,6 +98,15 @@ const STATUS_CASES = [
     expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_LINK},
   },
   {
+    name: 'space-spelled link down during IPv4 setup',
+    id: 'GigabitEthernet0/Vlan10',
+    type: 'Vlan',
+    showData: {},
+    summaryLayer: {conf: 'running', link: 'running', ipv4: 'pending', ipv6: 'disabled'},
+    details: {'dhcp-client': {layer: 'ipv4', status: 'pending', reason: 'link down'}},
+    expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_LINK},
+  },
+  {
     name: 'unknown pending configuration',
     id: 'GigabitEthernet0/Vlan11',
     type: 'Vlan',
@@ -227,6 +236,12 @@ describe('device-captured status details', () => {
       status: ENTITY_STATUS.FAIL_LINK,
       type: 'WARNING',
     });
+  });
+
+  it('maps a captured mobile SIM removal reason', () => {
+    const mobile = loadStatusDetails().get('MwsMobile10');
+
+    expect(mobile?.getStatus().status).toBe(ENTITY_STATUS.SIM_NOT_INSERTED);
   });
 
   it('reports a disabled interface as disabled', () => {
