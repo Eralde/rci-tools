@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {VlanEntity, createEntityModel} from '@rci-tools/interfaces';
 import {appPlugin} from './app-plugin';
-import {routerRuntime, vlanReplies} from './replies';
 import {AppVlanEntity} from './app-vlan.entity';
+import {routerRuntime, vlanReplies} from './replies';
 
 interface VlanScReply {
   description: string;

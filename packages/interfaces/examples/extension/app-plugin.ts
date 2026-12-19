@@ -9,14 +9,18 @@ import {
   VlanEntity,
   replaceEntityClass,
 } from '@rci-tools/interfaces';
+import {AppVlanEntity} from './app-vlan.entity';
 import {Wireguard} from './wireguard.capability';
 import {WireguardEntity} from './wireguard.entity';
-import {AppVlanEntity} from './app-vlan.entity';
 
 declare module '@rci-tools/interfaces' {
   interface EntityRegistry {
     WireguardEntity: WireguardEntity;
     AppVlanEntity: AppVlanEntity;
+  }
+
+  interface EntityStatusRegistry {
+    WG_NO_HANDSHAKE: true;
   }
 
   interface InterfaceTypeRegistry {
