@@ -190,12 +190,6 @@ export abstract class InterfaceEntity implements EntityCore {
       this.ctx.logger.warning(logMsg);
     }
 
-    const statusInfo = this.statusProcessor.getStatus();
-
-    if (statusInfo.status === ENTITY_STATUS.CONNECTED_TO_IPV6 && this.getConnectedIp46Child()) {
-      statusInfo.status = ENTITY_STATUS.CONNECTED;
-    }
-
-    return statusInfo;
+    return this.statusProcessor.getStatus();
   }
 }

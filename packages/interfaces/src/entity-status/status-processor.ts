@@ -19,6 +19,10 @@ import {
   type LayerName,
 } from '../rci';
 
+// A reply may lack `summary` or its `layer`, so every level is optional here.
+type ReplySummary = {layer?: InterfaceLayerSummary} | null | undefined;
+type DetailsPerLayer = Partial<Record<LayerName, InterfaceStatusDetails>>;
+
 export class StatusProcessor {
   constructor(
     protected entity: EntityCore,
@@ -46,8 +50,7 @@ export class StatusProcessor {
   public getStatus(): EntityStatusInfo {
     const interfaceStatus = this.entity.dto.show;
     const details = interfaceStatus?.['details'] as GenericInterfaceStatus['details'];
-    const summary = (interfaceStatus as GenericObject | null | undefined)?.['summary'] as
-      {layer?: InterfaceLayerSummary} | null | undefined;
+    const summary = interfaceStatus['summary'] as ReplySummary;
     const statusPerLayer = summary?.layer;
 
     if (!statusPerLayer || !details) {
@@ -57,18 +60,17 @@ export class StatusProcessor {
     const existingLayers = _.keys(statusPerLayer) as LayerName[];
     const connectedStatusOrNull = this.checkIfConnected(interfaceStatus, existingLayers);
 
-    if (connectedStatusOrNull !== null && connectedStatusOrNull?.status !== ENTITY_STATUS.CONNECTED_TO_IPV6) {
+    if (connectedStatusOrNull !== null && connectedStatusOrNull.status !== ENTITY_STATUS.CONNECTED_TO_IPV6) {
       return connectedStatusOrNull;
     }
 
-    const detailsPerLayer = existingLayers.reduce(
-      (acc, layer) => {
-        acc[layer] = _.pickBy(details, (item) => item.layer === layer);
+    const connectedIpv6Status = this.getConnectedIpv6Status(connectedStatusOrNull);
 
-        return acc;
-      },
-      {} as Partial<Record<LayerName, InterfaceStatusDetails>>,
-    );
+    if (connectedIpv6Status?.status === ENTITY_STATUS.CONNECTED) {
+      return connectedIpv6Status;
+    }
+
+    const detailsPerLayer = this.getDetailsPerLayer(details, existingLayers);
 
     for (const layer of LAYER_CHECK_ORDER) {
       const layerProcessors = this.layerProcessors[layer];
@@ -108,9 +110,41 @@ export class StatusProcessor {
       }
     }
 
+    if (connectedIpv6Status !== null) {
+      return connectedIpv6Status;
+    }
+
     this.entity.ctx.logger.warning(`Unable to determine "${this.entity.name}" status!`, {statusPerLayer, details});
 
     return {kind: 'unknown', status: ENTITY_STATUS.UNKNOWN, type: STATUS_TYPE.INFO};
+  }
+
+  protected getConnectedIpv6Status(statusInfo: EntityStatusInfo | null): EntityStatusInfo | null {
+    if (statusInfo?.status !== ENTITY_STATUS.CONNECTED_TO_IPV6) {
+      return null;
+    }
+
+    const connectedIp46Child = this.entity.deviceEntities.find((child) => {
+      return child.name.startsWith(`${this.entity.name}/`)
+        && child.hasTrait('Ip46')
+        && child.getStatus().status === ENTITY_STATUS.CONNECTED;
+    });
+
+    return connectedIp46Child ? {...statusInfo, status: ENTITY_STATUS.CONNECTED} : statusInfo;
+  }
+
+  protected getDetailsPerLayer(
+    details: GenericInterfaceStatus['details'],
+    existingLayers: LayerName[],
+  ): DetailsPerLayer {
+    return existingLayers.reduce(
+      (acc, layer) => {
+        acc[layer] = _.pickBy(details, (item) => item.layer === layer);
+
+        return acc;
+      },
+      {} as DetailsPerLayer,
+    );
   }
 
   protected hasLayerSummary(layer: LayerName): boolean {

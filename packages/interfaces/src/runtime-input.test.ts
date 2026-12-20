@@ -1,3 +1,4 @@
+import * as _ from 'lodash-es';
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from './entity-model';
 import type {RuntimeInput} from './context';
@@ -7,6 +8,26 @@ import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
 import {WIFI_BAND} from './rci';
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 import {ENTITY_STATUS} from './entity-status';
+
+// A WAN connected only over IPv6, with DS-Lite on top (the owner's device reply, `age` dropped)
+const IPV6_ONLY_LAYER = {conf: 'running', link: 'running', ctrl: 'running', ipv4: 'pending', ipv6: 'running'};
+const IPV6_ONLY_DETAILS = {
+  'base': {layer: 'conf', status: 'running'},
+  'ethernet': {layer: 'link', status: 'running'},
+  'l3-base': {layer: 'ctrl', status: 'running'},
+  'ip': {layer: 'ipv4', status: 'pending'},
+  'ip6': {layer: 'ipv6', status: 'running'},
+  'dhcp-client': {layer: 'ipv4', status: 'pending', reason: 'deconfigured'},
+  'ping-check': {layer: 'ipv4', status: 'pending'},
+};
+const DSLITE_LAYER = {conf: 'running', link: 'running', ctrl: 'running', ipv4: 'running'};
+const DSLITE_DETAILS = {
+  'base': {layer: 'conf', status: 'running'},
+  'tunnel': {layer: 'link', status: 'running'},
+  'l3-base': {layer: 'ctrl', status: 'running'},
+  'ip': {layer: 'ipv4', status: 'running'},
+  'ping-check': {layer: 'ipv4', status: 'running'},
+};
 
 const STATUS_CASES = [
   {
@@ -132,6 +153,24 @@ const STATUS_CASES = [
     summaryLayer: {conf: 'running', link: 'pending', ipv4: 'running'},
     details: {ethernet: {layer: 'link', status: 'pending'}},
     expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_LINK},
+  },
+  {
+    name: 'IPv6 only, DHCPv4 still waiting',
+    id: 'GigabitEthernet1',
+    type: 'GigabitEthernet',
+    showData: {},
+    summaryLayer: IPV6_ONLY_LAYER,
+    details: IPV6_ONLY_DETAILS,
+    expected: {kind: 'pending', status: ENTITY_STATUS.FAIL_IPV4},
+  },
+  {
+    name: 'IPv6 only, no processor explains IPv4',
+    id: 'GigabitEthernet1',
+    type: 'GigabitEthernet',
+    showData: {address: '192.0.2.1'},
+    summaryLayer: IPV6_ONLY_LAYER,
+    details: _.omit(IPV6_ONLY_DETAILS, ['ip', 'dhcp-client', 'ping-check']),
+    expected: {kind: 'running', status: ENTITY_STATUS.CONNECTED_TO_IPV6, extraInfo: {address: '192.0.2.1'}},
   },
 ];
 
@@ -263,5 +302,38 @@ describe('device-captured status details', () => {
     });
 
     expect(collection.get('Bridge0')?.getStatus().status).toBe(ENTITY_STATUS.UNKNOWN);
+  });
+});
+
+describe('IPv6-only interface with an IPv4-over-IPv6 child', () => {
+  const getParentStatus = (childIpv4: string) => {
+    const collection = createEntityModel({runtime: () => DEFAULT_RUNTIME}).fromResponses({
+      show: {
+        'GigabitEthernet1': {
+          id: 'GigabitEthernet1',
+          type: 'GigabitEthernet',
+          summary: {layer: IPV6_ONLY_LAYER},
+          details: IPV6_ONLY_DETAILS,
+        },
+        'GigabitEthernet1/DsLite0': {
+          id: 'GigabitEthernet1/DsLite0',
+          type: 'DsLite',
+          traits: ['Ip46'],
+          summary: {layer: {...DSLITE_LAYER, ipv4: childIpv4}},
+          details: {...DSLITE_DETAILS, ip: {layer: 'ipv4', status: childIpv4}},
+        },
+      },
+      sc: {},
+    });
+
+    return collection.get('GigabitEthernet1')?.getStatus().status;
+  };
+
+  it('is CONNECTED when the DS-Lite child is connected', () => {
+    expect(getParentStatus('running')).toBe(ENTITY_STATUS.CONNECTED);
+  });
+
+  it('keeps the IPv4 failure when the DS-Lite child is not connected', () => {
+    expect(getParentStatus('pending')).toBe(ENTITY_STATUS.FAIL_IPV4);
   });
 });
