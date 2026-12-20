@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import {custom, IpGlobalField, StandbyField} from '../fields';
+import {IpGlobalField, StandbyField, custom} from '../fields';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 import {showData} from '../entity-model.types';
@@ -20,7 +20,10 @@ export class Isp extends Capability<'isp'> {
     this.global = new IpGlobalField(
       entity,
       {
-        requires: [custom(() => _.has(entity.dto, 'show.global'))],
+        requires: [
+          custom(() => _.has(entity.dto, 'show.global')),
+          custom(() => entity.ctx.isInRouterMode()),
+        ],
       },
     );
     this.standby = new StandbyField(entity);

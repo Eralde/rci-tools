@@ -364,6 +364,7 @@ export type PublicTypes = [
 export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{key: 'internal'}>];
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
+expectTypeOf<CommonEntity['isp']>().toEqualTypeOf<Isp | undefined>();
 expectTypeOf<EntityCore['type']>().toEqualTypeOf<DeviceInterfaceType | (string & {})>();
 expectTypeOf<EntityTypeInfo['parts']>().toEqualTypeOf<Array<EntityTypePart | (string & {})>>();
 expectTypeOf<EntityStatus>().toEqualTypeOf<CoreEntityStatus>();

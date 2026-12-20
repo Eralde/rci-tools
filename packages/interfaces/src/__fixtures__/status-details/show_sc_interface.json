@@ -1,0 +1,4 @@
+{
+  "GigabitEthernet1": {"ip": {"global": {"order": 1, "priority": 700}}},
+  "MwsMobile10": {"ip": {"global": {"order": 2, "priority": 350}}}
+}

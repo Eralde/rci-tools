@@ -13,7 +13,7 @@ import {AccessPointEntity} from './entity/wifi/access-point.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
 import {Include, Ipv4, Isp, Wifi} from './capabilities';
 import {NO_COMMAND} from './rci';
-import {fromResults, type SnapshotResults} from './snapshot-recipe';
+import {type SnapshotResults, fromResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
 import {BaseField} from './fields';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
@@ -292,11 +292,13 @@ const expectAllTypesInterlayerAndTraits = (): void => {
   expect(ipoe.ipoe.readConfig().inet.ports).toEqual(['0']);
   expect(collection.get('Bridge0')).toBeInstanceOf(SegmentEntity);
 
-  for (const id of [
-    'GigabitEthernet0/MapT0',
-    'GigabitEthernet0/DsLite0',
-    'GigabitEthernet0/Clat0',
-  ]) {
+  for (
+    const id of [
+      'GigabitEthernet0/MapT0',
+      'GigabitEthernet0/DsLite0',
+      'GigabitEthernet0/Clat0',
+    ]
+  ) {
     expect(collection.get(id)?.hasTrait('Ip46')).toBe(true);
   }
 };
@@ -383,16 +385,6 @@ describe('EntityModel immutable replies', () => {
     expectPluginFacingCapabilities();
   });
 
-  it('resolves unknown interface types to CommonEntity', () => {
-    const collection = createEntityModel({runtime: () => runtime})
-      .fromResponses({
-        show: {SomeFuture0: {id: 'SomeFuture0', type: 'SomeFutureType'}},
-        sc: {},
-      });
-
-    expect(collection.get('SomeFuture0')).toBeInstanceOf(CommonEntity);
-  });
-
   it('resolves every concrete entity class from the all-types fixture', () => {
     const {fixture, collection} = createAllTypesCollection();
     const classNames = [...new Set(collection.entities.map((entity) => entity.constructor.name))].sort();
@@ -410,5 +402,100 @@ describe('EntityModel immutable replies', () => {
   it('reads the retained DSL, IPoE, segment and IP46 data in all-types', () => {
     expectAllTypesDslConfiguration();
     expectAllTypesInterlayerAndTraits();
+  });
+});
+
+describe('CommonEntity Isp capability', () => {
+  it('adds Isp only when the reply has the Ip trait', () => {
+    const collection = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {
+          SomeFuture0: {id: 'SomeFuture0', type: 'SomeFutureType'},
+          SomeFutureIp0: {id: 'SomeFutureIp0', type: 'SomeFutureType', traits: ['Ip']},
+        },
+        sc: {},
+      });
+    const nonIp = collection.get('SomeFuture0');
+    const ip = collection.get('SomeFutureIp0');
+
+    if (!(nonIp instanceof CommonEntity) || !(ip instanceof CommonEntity)) {
+      throw new Error('Inline fixture is missing CommonEntity instances');
+    }
+
+    expect(has(nonIp, Isp)).toBe(false);
+    expect(nonIp.isp).toBeUndefined();
+    expect(has(ip, Isp)).toBe(true);
+  });
+
+  it('reads ip global of an unmodelled WAN', () => {
+    const fixture = loadScenario('status-details');
+    const entity = scenarioModel('status-details', fixture.runtime)
+      .fromResponses(fixture.responses)
+      .get('MwsMobile10');
+
+    if (!entity || !has(entity, Isp)) {
+      throw new Error('Status-details fixture is missing Isp on MwsMobile10');
+    }
+
+    expect(entity.isp.global.readConfig()).toEqual({isEnabled: true, order: 2});
+    expect(entity.isp.getPriority()).toBe(350);
+    expect(entity.isp.isDefaultGateway()).toBe(false);
+  });
+
+  it('enables ip global on an unmodelled interface', () => {
+    const fixture = loadScenario('status-details');
+    const entity = scenarioModel('status-details', fixture.runtime)
+      .fromResponses(fixture.responses)
+      .get('Wireguard0');
+
+    if (!entity || !has(entity, Isp)) {
+      throw new Error('Status-details fixture is missing Isp on Wireguard0');
+    }
+
+    expect(entity.isp.global.writeConfig({isEnabled: true})).toEqual([{
+      path: 'interface',
+      data: {ip: {global: {auto: true}}, name: 'Wireguard0'},
+      extractData: false,
+    }]);
+  });
+});
+
+describe('CommonEntity Isp requirements', () => {
+  it('requires router mode for ip global', () => {
+    const fixture = loadScenario('status-details');
+    const testRuntime: RuntimeInput = {...fixture.runtime};
+    const entity = scenarioModel('status-details', testRuntime)
+      .fromResponses(fixture.responses)
+      .get('MwsMobile10');
+
+    if (!entity || !has(entity, Isp)) {
+      throw new Error('Status-details fixture is missing Isp on MwsMobile10');
+    }
+
+    expect(entity.isp.global.isAvailable()).toBe(true);
+
+    testRuntime.mode = 'client';
+
+    expect(entity.isp.global.isAvailable()).toBe(false);
+    expect(entity.isp.global.writeConfig({isEnabled: true})).toEqual([]);
+  });
+
+  it('keeps standby available only in router mode', () => {
+    const fixture = loadScenario('status-details');
+    const testRuntime: RuntimeInput = {...fixture.runtime};
+    const entity = scenarioModel('status-details', testRuntime)
+      .fromResponses(fixture.responses)
+      .get('MwsMobile10');
+
+    if (!entity || !has(entity, Isp)) {
+      throw new Error('Status-details fixture is missing Isp on MwsMobile10');
+    }
+
+    expect(entity.isp.standby.isAvailable()).toBe(true);
+
+    testRuntime.mode = 'client';
+
+    expect(entity.isp.standby.isAvailable()).toBe(false);
+    expect(entity.isp.standby.writeConfig({isEnabled: true, timeout: 600})).toEqual([]);
   });
 });

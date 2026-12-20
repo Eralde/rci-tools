@@ -124,6 +124,29 @@ describe('field requirements', () => {
   });
 });
 
+describe('isp.global requirements', () => {
+  it('needs router mode on modelled interfaces', () => {
+    const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+    const vlan = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {Vlan0: {id: 'Vlan0', type: 'Vlan', global: true}},
+        sc: {},
+      })
+      .get('Vlan0');
+
+    if (!(vlan instanceof VlanEntity)) {
+      throw new Error('Inline fixture is missing VlanEntity Vlan0');
+    }
+
+    expect(vlan.isp.global.isAvailable()).toBe(true);
+
+    runtime.mode = 'client';
+
+    expect(vlan.isp.global.isAvailable()).toBe(false);
+    expect(vlan.isp.global.writeConfig({isEnabled: true})).toEqual([]);
+  });
+});
+
 describe('requirements on entity fields', () => {
   it('segment RADIUS fields need the wpa-eap component', () => {
     const {runtime, interfaces} = makeWireless();

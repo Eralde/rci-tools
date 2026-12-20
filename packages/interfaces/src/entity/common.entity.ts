@@ -1,15 +1,16 @@
-import {Deletable, Igmp, Ipv4, Roles} from '../capabilities';
+import {Deletable, Igmp, Ipv4, Isp, Roles} from '../capabilities';
 import type {EntityDto, InterfaceEntityType} from '../entity-model.types';
 import type {ModelContext} from '../context';
 import type {InterfaceCollection} from '../collection';
 import {InterfaceEntity} from './interface.entity';
 
 /**
- * This class represents any interface that does not have an entity class defined for itself.
+ * Unknown interface types get `ip`; they get `isp` only when the reply has the `Ip` trait.
  */
 export class CommonEntity extends InterfaceEntity {
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly ip = this.use(new Ipv4(this, {unavailable: ['mtu']}));
+  public readonly isp: Isp | undefined = this.hasTrait('Ip') ? this.use(new Isp(this, {ip: this.ip})) : undefined;
   public readonly igmp = this.use(new Igmp(this));
   public readonly lifecycle = this.use(new Deletable(this));
 

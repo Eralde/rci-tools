@@ -1,5 +1,12 @@
 import {describe, expect, it} from 'vitest';
-import {CommonEntity, type DeviceInterfaceType, type RuntimeInput, createEntityModel, has} from '@rci-tools/interfaces';
+import {
+  CommonEntity,
+  type DeviceInterfaceType,
+  Isp,
+  type RuntimeInput,
+  createEntityModel,
+  has,
+} from '@rci-tools/interfaces';
 import {appPlugin} from './app-plugin';
 import {routerRuntime, vlanReplies, wireguardReplies} from './replies';
 import {Wireguard} from './wireguard.capability';
@@ -14,6 +21,7 @@ describe('WireGuard extension example', () => {
     expect(entity).toBeInstanceOf(WireguardEntity);
     expect(entity).not.toBeInstanceOf(CommonEntity);
     expect(entity?.type).toBe<DeviceInterfaceType>('Wireguard');
+    expect(entity && has(entity, Isp)).toBe(true);
   });
 
   it('has() finds the app capability; a core entity has none', () => {

@@ -109,6 +109,11 @@ Shared behavior is provided by capabilities stored under their key:
 Not every entity has every capability. Use `has()` before accessing an optional
 capability.
 
+`Isp` requires `Ipv4`. On `CommonEntity` (unmodelled types such as `MwsMobile`
+and `Wireguard`), `isp` exists only when the device reports the `Ip` trait for
+the interface; check it with `has()`. `isp` does not mean that the interface is
+an internet connection: `isp.global.isEnabled` says that.
+
 ### Traits
 
 `InterfaceTrait` is a trait from the `traits` array of each interface
@@ -190,7 +195,8 @@ A collection is a "snapshot" of the device's network interfaces: each entity
 is built from the replies passed when the collection was created. The model
 chooses the entity class by the `type` field of the `show.interface` reply:
 for example, `Vlan` gets `VlanEntity`, `PPPoE` gets `PppoeEntity`,
-and an unknown type gets `CommonEntity`. Interfaces configured through
+and an unknown type gets `CommonEntity` (with `ip`, and with `isp` when the
+reply has the `Ip` trait). Interfaces configured through
 an interlayer (`ipoe`, `ipvc`) and segments (`iseg`) are recognized
 from the `show.sc.*` replies before the type is checked. How to add your own
 selection rules is described in [Plugins and extending `EntityModel`](#plugins).
@@ -544,6 +550,9 @@ Built-in resolvers use priority 100 and above, and the `CommonEntity` fallback
 uses 0. So a plugin resolver is checked only when no built-in resolver fits
 the reply. If two plugins give resolvers the same `id`, the later plugin's
 resolver replaces the earlier one.
+
+An application class that takes over an unmodelled type from `CommonEntity`
+should keep `isp` when the device reports the `Ip` trait.
 
 Use `replaceEntityClass(Base, Sub)` in `ModelPlugin.replace` to make the model
 create `Sub` wherever it would create exactly `Base`. `Sub` must extend `Base`;
