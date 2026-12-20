@@ -1,6 +1,6 @@
 {
   "name": "@rci-tools/interfaces",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Network interface entity model over REST Core Interface on Keenetic/Netcraze devices",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

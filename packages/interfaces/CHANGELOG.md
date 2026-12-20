@@ -1,3 +1,18 @@
+<a name="0.2.2"></a>
+# 0.2.2 (2026-12-20)
+
+### Features
+
+- `CommonEntity` has `isp: Isp | undefined` when the device reports the `Ip` trait. Unmodelled IP interfaces such as
+  `MwsMobile` and `Wireguard` can read and write `ip.global` and use `getPriority()` / `isDefaultGateway()`; check
+  capability presence with `has(entity, Isp)`. `isp.global` also needs the device's `global` key, and both `isp.global`
+  and `isp.standby` need router mode.
+
+### Behaviour Changes
+
+- `isp.global` is now unavailable outside router mode on every entity class. Previously, a device reply with `global`
+  made it available in any runtime mode.
+
 <a name="0.2.1"></a>
 # 0.2.1 (2026-12-20)
 
