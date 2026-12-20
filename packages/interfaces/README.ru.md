@@ -364,6 +364,47 @@ if (hostname.isAvailable()) {
 }
 ```
 
+<a name="interface-status"></a>
+
+## Статус интерфейса
+
+`entity.getStatus()` возвращает статус интерфейса (на момент создания коллекции)
+&mdash; `EntityStatusInfo`:
+
+- `status`: ключ из `ENTITY_STATUS` (например, `CONNECTED`, `DISABLED`,
+  `FAIL_LINK`, `FAIL_IPV4`) или статус приложения из `EntityStatusRegistry`.
+  Пакет возвращает ключи, текст выбирает приложение.
+- `type`: как показывать статус: `SUCCESS`, `WARNING`, `INFO` или `SPECIAL`.
+- `kind`: статус слоя, который определил результат (`running`, `pending`,
+  `disabled`, …).
+- `details`, `extraInfo` (необязательные): элемент `details`, из которого
+  получен статус, и дополнительные данные, например адрес интерфейса.
+
+Статус вычисляется только по ответу `show.interface`: по `summary.layer` (по
+одному статусу на слой: `conf`, `link`, `ctrl`, `ipv4`, `ipv6`) и по `details`
+(элементы, из которых сложился статус каждого слоя). Без
+[`details: "yes"`](#reading-from-a-device) статус будет `UNKNOWN`.
+
+1. Если работают `conf`, `link`, `ctrl` и IPv4 (или у интерфейса нет IP-слоёв,
+   как у точки доступа в мосте), результат `CONNECTED`. Интерфейс, подключённый
+   только по IPv6, получает `CONNECTED`, когда подключён его дочерний
+   интерфейс DS-Lite, MAP-T или CLAT; иначе проверка переходит к шагу 2, и
+   если там никто не ответил, статус остаётся `CONNECTED_TO_IPV6`.
+2. Иначе слои проверяются по порядку `conf`, `link`, `ctrl`, `ipv4`, `ipv6`,
+   работающие слои пропускаются. Неработающий слой пытаются объяснить
+   обработчики статуса сущности: например, `DISABLED` для отключённого слоя
+   `conf` или `FAIL_LINK`, когда кабель не подключён. Результат — первый ответ.
+3. Если ни один обработчик не ответил, результат `UNKNOWN`, а логгер модели
+   пишет предупреждение.
+
+Метод `getStatus()` принимает один булевый аргумент: `inheritUnderlyingFailures`
+со значением `false` по умолчанию. Если аргументу передано значение `true`,
+то при наличии блока `pending` в статусе интерфейса, который описывает сущность,
+метод вернет результат обработки этого блока. Блок `pending` содержит данные об
+интерфейсе, текущее состояние которого блокирует работы того интерфейса,
+для которого мы определяем статус. Пример: порт, у которого нет линка, блокирует
+работу IPoE-подключения через этот порт.
+
 ## Чтение дополнительных данных
 
 Библиотека также предоставляет примитивы для работы с дополнительными данными,
@@ -464,6 +505,29 @@ export type AppEntityKeysCheck = AssertNever<
 Запись в реестре также позволяет проверке `'appVlan' in entity` сузить тип
 результата `get()` до `AppVlanEntity`.
 
+Обработчики статуса:
+
+- Реализуйте `LayerProcessor` (`tag`, `layer`, `processedDetails`,
+  `processLayer`) и регистрируйте его в конструкторе подкласса через
+  `this.plugProcessor()`. Обработчик с `tag`, который уже зарегистрирован в том
+  же слое, не добавляется: остаётся первый (один и тот же обработчик может
+  зарегистрировать и базовый класс, и подкласс).
+- Обработчики вызываются только на шаге 2 из раздела
+  [Статус интерфейса](#interface-status).
+- Обработчик вызывается, только если статус одного из его `processedDetails`
+  совпадает со сводным статусом слоя. Для этого нужен
+  [`details: "yes"`](#reading-from-a-device).
+- Первый результат, отличный от `null`, завершает поиск; при `null` обработка
+  продолжается. Встроенный обработчик `conf` преобразует отключённый слой `conf`
+  в `DISABLED`. Слой `conf` проверяется раньше `link`, поэтому этот результат
+  завершает поиск до вызова обработчика приложения для `link`.
+- Добавляйте статусы приложения в `EntityStatusRegistry`. Например, у
+  включённого интерфейса WireGuard могут быть `link: "pending"` и
+  `details.wireguard.status: "pending"`, а у его пира `online: false`;
+  обработчик из
+  [`wireguard.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/wireguard.processor.ts)
+  вернёт `WG_NO_HANDSHAKE`.
+
 <a name="plugins"></a>
 
 ## Плагины и расширение `EntityModel`
@@ -531,47 +595,25 @@ export const model = createEntityModel({
 Приложение может добавить сущности, типы интерфейсов и статусы через объединение
 объявлений. Разместите один такой блок в файле плагина. Если сущность объявляет
 `roles`, задайте ему тип `Roles`; иначе TypeScript может сообщить об ошибке
-циклического вывода типа.
+циклического вывода типа. В
+[примере расширения](https://github.com/Eralde/rci-tools/tree/master/packages/interfaces/examples/extension)
+есть `WireguardEntity`, `AppVlanEntity`, capability `Wireguard` и тесты на
+сохранённых ответах реального устройства. Обработчик статуса находится в
+`wireguard.processor.ts`.
 
 ```typescript
-import {
-    createEntityModel,
-    DslEntity,
-    InterfaceEntity,
-    Ipv4,
-    Roles,
-    VlanEntity,
-    replaceEntityClass,
-} from "@rci-tools/interfaces";
+import { replaceEntityClass, VlanEntity } from "@rci-tools/interfaces";
 import type {
-    AssertNever,
-    DeviceInterfaceType,
     EntityResolver,
     EntityStatus,
-    InterfaceEntityType,
-    KeyMismatches,
     ModelPlugin,
-    RuntimeInput,
 } from "@rci-tools/interfaces";
-
-class WireguardEntity extends InterfaceEntity {
-    public readonly roles: Roles = this.use(new Roles(this));
-    public readonly ip: Ipv4 = this.use(new Ipv4(this));
-    public readonly wgOnly = true;
-}
-
-class AppDslEntity extends DslEntity {
-    public readonly appDsl = true;
-}
-
-class AppVlanEntity extends VlanEntity {
-    public readonly appVlan = true;
-}
+import { AppVlanEntity } from "./app-vlan.entity";
+import { WireguardEntity } from "./wireguard.entity";
 
 declare module "@rci-tools/interfaces" {
     interface EntityRegistry {
         WireguardEntity: WireguardEntity;
-        AppDslEntity: AppDslEntity;
         AppVlanEntity: AppVlanEntity;
     }
 
@@ -584,33 +626,20 @@ declare module "@rci-tools/interfaces" {
     }
 }
 
-const wireguardResolver: EntityResolver = {
+export const wireguardResolver: EntityResolver = {
     id: "app:wireguard",
     priority: 50,
     match: (dto) => dto.show["type"] === "Wireguard",
     ctor: WireguardEntity,
 };
 
-const appPlugin: ModelPlugin = {
+export const appPlugin: ModelPlugin = {
     name: "app",
     entities: [wireguardResolver],
-    replace: [
-        replaceEntityClass(DslEntity, AppDslEntity),
-        replaceEntityClass(VlanEntity, AppVlanEntity),
-    ],
+    replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
-declare const runtime: RuntimeInput;
-
-export const model = createEntityModel({
-    runtime: () => runtime,
-    plugins: [appPlugin],
-});
-export const appType: DeviceInterfaceType = "Wireguard";
 export const appStatus: EntityStatus = "WG_NO_HANDSHAKE";
-export type AppEntityKeysCheck = AssertNever<
-    KeyMismatches<InterfaceEntityType>
->;
 ```
 
 Добавляйте в `EntityRegistry` каждую сущность приложения и каждый подкласс-замену.

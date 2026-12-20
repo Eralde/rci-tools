@@ -363,6 +363,48 @@ if (hostname.isAvailable()) {
 }
 ```
 
+<a name="interface-status"></a>
+
+## Interface status
+
+`entity.getStatus()` returns the interface status as of the moment the
+collection was built, an `EntityStatusInfo`:
+
+- `status`: a key from `ENTITY_STATUS` (for example `CONNECTED`, `DISABLED`,
+  `FAIL_LINK`, `FAIL_IPV4`) or an application status from
+  `EntityStatusRegistry`. The package returns keys; the text is up to the
+  application.
+- `type`: how to show the status: `SUCCESS`, `WARNING`, `INFO` or `SPECIAL`.
+- `kind`: the status of the layer that decided the result (`running`,
+  `pending`, `disabled`, …).
+- `details`, `extraInfo` (optional): the `details` item behind the status and
+  extra data such as the interface address.
+
+The status is computed from the `show.interface` reply only: its
+`summary.layer` (one status per layer: `conf`, `link`, `ctrl`, `ipv4`,
+`ipv6`) and its `details` (the items behind each layer status). Without
+[`details: "yes"`](#reading-from-a-device) the status is `UNKNOWN`.
+
+1. If `conf`, `link` and `ctrl` run and IPv4 runs (or the interface has no IP
+   layers, like an access point in a bridge), the result is `CONNECTED`. An
+   interface connected only over IPv6 is `CONNECTED` when its DS-Lite, MAP-T
+   or CLAT child is connected; otherwise it goes on to step 2 and, if nothing
+   answers there, stays `CONNECTED_TO_IPV6`.
+2. Otherwise the layers are checked in the order `conf`, `link`, `ctrl`,
+   `ipv4`, `ipv6`, and running layers are skipped. For a layer that does not
+   run, the entity's status processors try to explain it, for example
+   `DISABLED` for a disabled `conf` layer or `FAIL_LINK` when the cable is out.
+   The first answer is the result.
+3. If no processor answers, the result is `UNKNOWN` and the model logger gets
+   a warning.
+
+`getStatus()` takes one boolean argument, `inheritUnderlyingFailures`, `false`
+by default. With `true`, if the status of the interface the entity describes
+has a `pending` block, the method returns the result of processing that block.
+The `pending` block names the interface whose current state blocks the
+interface whose status is being determined. Example: a port with no link
+blocks an IPoE connection through that port.
+
 ## Reading additional data
 
 The library also provides primitives for additional data related to network
@@ -461,6 +503,28 @@ The check reports a type error if a capability is stored under a different
 property name. The registry entry also lets the `'appVlan' in entity` check
 narrow the result of `get()` to `AppVlanEntity`.
 
+Status processors:
+
+- Implement `LayerProcessor` (`tag`, `layer`, `processedDetails`,
+  `processLayer`) and register the processor in the subclass constructor with
+  `this.plugProcessor()`. A processor whose `tag` is already registered for the
+  same layer is not added: the first one stays (the base class and a subclass
+  can register the same processor).
+- Processors are called only in step 2 of
+  [Interface status](#interface-status).
+- A processor runs only when one of its `processedDetails` has the same status
+  as the layer. This requires [`details: "yes"`](#reading-from-a-device).
+- The first non-null result wins; return `null` to pass. The built-in `conf`
+  processor maps a disabled `conf` layer to `DISABLED`. Since `conf` comes
+  before `link`, that result stops the search before an app `link` processor
+  runs.
+- Register application statuses in `EntityStatusRegistry`. For example, an
+  enabled WireGuard interface can have `link: "pending"` and
+  `details.wireguard.status: "pending"` while its peer has `online: false`;
+  the example's
+  [`wireguard.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/wireguard.processor.ts)
+  returns `WG_NO_HANDSHAKE`.
+
 <a name="plugins"></a>
 
 ## Plugins and extending `EntityModel`
@@ -528,47 +592,25 @@ of `AppVlanEntity` specifically.
 An application can add entities, interface types, and statuses through
 declaration merging. Put one such block in the plugin file. If an entity
 declares `roles`, give it the `Roles` type; otherwise TypeScript can report
-a circular type inference error.
+a circular type inference error. The
+[extension example](https://github.com/Eralde/rci-tools/tree/master/packages/interfaces/examples/extension)
+contains `WireguardEntity`, `AppVlanEntity`, the `Wireguard` capability, and
+tests against saved replies from a real device. Its status processor is in
+`wireguard.processor.ts`.
 
 ```typescript
-import {
-    createEntityModel,
-    DslEntity,
-    InterfaceEntity,
-    Ipv4,
-    Roles,
-    VlanEntity,
-    replaceEntityClass,
-} from "@rci-tools/interfaces";
+import { replaceEntityClass, VlanEntity } from "@rci-tools/interfaces";
 import type {
-    AssertNever,
-    DeviceInterfaceType,
     EntityResolver,
     EntityStatus,
-    InterfaceEntityType,
-    KeyMismatches,
     ModelPlugin,
-    RuntimeInput,
 } from "@rci-tools/interfaces";
-
-class WireguardEntity extends InterfaceEntity {
-    public readonly roles: Roles = this.use(new Roles(this));
-    public readonly ip: Ipv4 = this.use(new Ipv4(this));
-    public readonly wgOnly = true;
-}
-
-class AppDslEntity extends DslEntity {
-    public readonly appDsl = true;
-}
-
-class AppVlanEntity extends VlanEntity {
-    public readonly appVlan = true;
-}
+import { AppVlanEntity } from "./app-vlan.entity";
+import { WireguardEntity } from "./wireguard.entity";
 
 declare module "@rci-tools/interfaces" {
     interface EntityRegistry {
         WireguardEntity: WireguardEntity;
-        AppDslEntity: AppDslEntity;
         AppVlanEntity: AppVlanEntity;
     }
 
@@ -581,33 +623,20 @@ declare module "@rci-tools/interfaces" {
     }
 }
 
-const wireguardResolver: EntityResolver = {
+export const wireguardResolver: EntityResolver = {
     id: "app:wireguard",
     priority: 50,
     match: (dto) => dto.show["type"] === "Wireguard",
     ctor: WireguardEntity,
 };
 
-const appPlugin: ModelPlugin = {
+export const appPlugin: ModelPlugin = {
     name: "app",
     entities: [wireguardResolver],
-    replace: [
-        replaceEntityClass(DslEntity, AppDslEntity),
-        replaceEntityClass(VlanEntity, AppVlanEntity),
-    ],
+    replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
-declare const runtime: RuntimeInput;
-
-export const model = createEntityModel({
-    runtime: () => runtime,
-    plugins: [appPlugin],
-});
-export const appType: DeviceInterfaceType = "Wireguard";
 export const appStatus: EntityStatus = "WG_NO_HANDSHAKE";
-export type AppEntityKeysCheck = AssertNever<
-    KeyMismatches<InterfaceEntityType>
->;
 ```
 
 Add every application entity and every replacement subclass to `EntityRegistry`.
