@@ -425,6 +425,7 @@ accept `unknown` replies and do not throw on a malformed structure.
 `interfaceStat` accepts a flat reply, a `{stat: ...}` wrapper, or a reply keyed
 by interface name. Counters are numbers or `null` when a value is missing
 or cannot be parsed; if there are no counter fields, the result is `null` too.
+`rxSpeed` and `txSpeed` are the current speeds in bits per second.
 `interfaceRrd(attribute, detail)` queries `show.interface.rrd` and returns
 the raw record for the application's RRD parser. `portPhy` queries
 `show.interface.ethernet.capabilities` and returns the largest positive

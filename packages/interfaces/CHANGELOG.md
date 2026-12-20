@@ -1,3 +1,24 @@
+<a name="0.2.1"></a>
+# 0.2.1 (2026-12-20)
+
+### Bug Fixes
+
+- `getStatus()` of an interface connected only over IPv6 is `CONNECTED` when its DS-Lite, MAP-T or CLAT child is
+  connected. Before, that rule never ran, and such an interface showed the failure of its IPv4 layer (for example
+  `FAIL_IPV4`). Without a connected child, and when no status processor answers, the status is now
+  `CONNECTED_TO_IPV6` instead of `UNKNOWN`.
+
+### Features
+
+- `InterfaceStat` has `rxSpeed` and `txSpeed`: the current speeds in bits per second from `show interface stat`, or
+  `null`. Both are required members, so code that builds an `InterfaceStat` object itself must add them.
+
+### Documentation
+
+- README: a section on interface status (`getStatus()`: what it returns, which reply data it reads, how it decides),
+  a list on status processors, and a link to the extension example (`examples/extension`: a WireGuard entity with a
+  capability and a status processor, a replaced VLAN class, tests on real device replies).
+
 <a name="0.2.0"></a>
 # 0.2.0 (2026-12-19)
 

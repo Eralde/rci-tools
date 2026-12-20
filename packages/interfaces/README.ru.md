@@ -426,6 +426,7 @@ if (hostname.isAvailable()) {
 `interfaceStat` принимает плоский ответ, обёртку `{stat: ...}` или ответ,
 сгруппированный по имени интерфейса. Счётчики &mdash; числа или `null`, если значение
 отсутствует или не разбирается; если полей счётчиков нет, результат тоже `null`.
+`rxSpeed` и `txSpeed` &mdash; текущие скорости в бит/с.
 `interfaceRrd(attribute, detail)` запрашивает `show.interface.rrd` и возвращает
 исходную запись для RRD-парсера приложения. `portPhy` запрашивает
 `show.interface.ethernet.capabilities` и возвращает максимальное положительное
