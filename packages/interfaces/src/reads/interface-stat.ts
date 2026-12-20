@@ -12,6 +12,13 @@ const COUNTER_KEYS = {
   txDropped: 'txdropped',
 } as const;
 
+const SPEED_KEYS = {
+  rxSpeed: 'rxspeed',
+  txSpeed: 'txspeed',
+} as const;
+
+const STAT_KEYS = [...Object.values(COUNTER_KEYS), ...Object.values(SPEED_KEYS)];
+
 export interface InterfaceStat {
   readonly timestampSeconds: number | null;
   readonly rxBytes: number | null;
@@ -22,6 +29,10 @@ export interface InterfaceStat {
   readonly txErrors: number | null;
   readonly rxDropped: number | null;
   readonly txDropped: number | null;
+  /** Current receive speed in bits per second, as reported by the device. */
+  readonly rxSpeed: number | null;
+  /** Current transmit speed in bits per second, as reported by the device. */
+  readonly txSpeed: number | null;
 }
 
 const unwrap = (reply: Record<string, unknown>, name: string): Record<string, unknown> => {
@@ -50,11 +61,11 @@ const unwrap = (reply: Record<string, unknown>, name: string): Record<string, un
   return current;
 };
 
-const hasCounters = (source: Record<string, unknown>): boolean => {
-  return source['timestamp'] !== undefined || Object.values(COUNTER_KEYS).some((key) => source[key] !== undefined);
+const hasStatData = (source: Record<string, unknown>): boolean => {
+  return source['timestamp'] !== undefined || STAT_KEYS.some((key) => source[key] !== undefined);
 };
 
-/** Reads counters from `show interface stat` for any interface. */
+/** Reads counters and current speeds from `show interface stat` for any interface. */
 export const interfaceStat: InterfaceRead<InterfaceTarget, InterfaceStat, 'show.interface.stat'> = {
   kind: 'measurement',
   query: (target) => ({path: 'show.interface.stat', data: {name: target.name}}),
@@ -65,7 +76,7 @@ export const interfaceStat: InterfaceRead<InterfaceTarget, InterfaceStat, 'show.
 
     const source = unwrap(reply, target.name);
 
-    if (!hasCounters(source)) {
+    if (!hasStatData(source)) {
       return null;
     }
 
@@ -79,6 +90,8 @@ export const interfaceStat: InterfaceRead<InterfaceTarget, InterfaceStat, 'show.
       txErrors: toNumber(source[COUNTER_KEYS.txErrors]),
       rxDropped: toNumber(source[COUNTER_KEYS.rxDropped]),
       txDropped: toNumber(source[COUNTER_KEYS.txDropped]),
+      rxSpeed: toNumber(source[SPEED_KEYS.rxSpeed]),
+      txSpeed: toNumber(source[SPEED_KEYS.txSpeed]),
     };
   },
 };

@@ -1,7 +1,8 @@
 import {expect, it} from 'vitest';
-import {interfaceStat, type InterfaceStat} from './interface-stat';
+import {type InterfaceStat, interfaceStat} from './interface-stat';
 
 const NAME = 'GigabitEthernet0/3';
+const CONNECTED_NAME = 'WifiMaster0/WifiStation0';
 const flatReply = {
   timestamp: '8387.675819',
   rxbytes: '1844674407',
@@ -23,6 +24,12 @@ const expected: InterfaceStat = {
   txErrors: 3,
   rxDropped: 1,
   txDropped: 0,
+  rxSpeed: null,
+  txSpeed: null,
+};
+const connectedSpeedReply = {
+  rxspeed: 410,
+  txspeed: 421,
 };
 
 it('builds a core-compatible query for one interface', () => {
@@ -50,6 +57,22 @@ it('returns null parts for missing or unparseable counters', () => {
     txErrors: null,
     rxDropped: null,
     txDropped: null,
+    rxSpeed: null,
+    txSpeed: null,
+  });
+});
+
+it('parses current speeds from a real connected interface stat reply', () => {
+  expect(interfaceStat.parse(connectedSpeedReply, {name: CONNECTED_NAME})).toMatchObject({
+    rxSpeed: 410,
+    txSpeed: 421,
+  });
+});
+
+it('returns null speeds when speed fields are absent', () => {
+  expect(interfaceStat.parse({rxbytes: '1'}, {name: NAME})).toMatchObject({
+    rxSpeed: null,
+    txSpeed: null,
   });
 });
 
