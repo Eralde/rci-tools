@@ -1,5 +1,3 @@
-import * as _ from 'lodash-es';
-
 export class StringHelper {
   public static stringToNumberArray(
     str: string = '',
@@ -16,14 +14,12 @@ export class StringHelper {
    * is not suitable for splitting ports list
    */
   public static stringToPortsArray(
-    str: string = '',
+    str: unknown = '',
     separator: string = ',',
   ): string[] {
-    return _
-      .chain(str)
-      .split(separator)
-      .filter()
-      .uniq()
-      .value();
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Port values can arrive with non-string runtime types.
+    const value = String(str ?? '');
+
+    return [...new Set(value.split(separator).filter(Boolean))];
   }
 }

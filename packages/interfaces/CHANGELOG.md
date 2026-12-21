@@ -1,3 +1,10 @@
+## Unreleased
+
+### Bug Fixes
+
+- Port lists (`stringToPortsArray`, used by the ipoe and iseg fields) and IPVC roles no longer throw
+  "split is not a function" after bundling: they no longer use lodash `chain`, whose methods a bundler can drop.
+
 <a name="0.2.2"></a>
 # 0.2.2 (2026-12-20)
 

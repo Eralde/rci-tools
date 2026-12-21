@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import type {EntityCore} from '../../entity-core';
 import {type NetworkRole} from '../../rci';
 
@@ -9,13 +8,14 @@ export class IpvcRolesField {
   }
 
   public readConfig(): NetworkRole[] {
-    return _
-      .chain(this.entity)
-      .get('dto.sc.ipvc.role', '')
+    const ipvc: unknown = this.entity.dto.sc?.['ipvc'];
+    const role = typeof ipvc === 'object' && ipvc !== null && 'role' in ipvc ? ipvc.role : undefined;
+
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Runtime replies may contain non-string role values.
+    return String(role ?? '')
       .split(',')
-      .map((item) => item as NetworkRole)
-      .filter()
-      .value();
+      .filter(Boolean)
+      .map((item) => item as NetworkRole);
   }
 
   public hasAnyRole(): boolean {
