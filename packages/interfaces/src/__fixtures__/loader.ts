@@ -1,8 +1,8 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createEntityModel, type DeviceResponses, type EntityModel} from '../entity-model';
-import type {RuntimeInput} from '../context';
+import {type DeviceResponses, type EntityModel, createEntityModel} from '../entity-model';
+import type {DeviceProfile} from '../context';
 import type {GenericObject} from '../rci';
 
 export const FIXTURE_SCENARIOS = ['wireless', 'ethernet', 'all-types', 'status-details'] as const;
@@ -11,12 +11,12 @@ export type ScenarioName = typeof FIXTURE_SCENARIOS[number];
 
 export interface FixtureScenario {
   responses: DeviceResponses;
-  runtime: RuntimeInput;
+  runtime: DeviceProfile;
 }
 
 const FIXTURES_DIR = dirname(fileURLToPath(import.meta.url));
 
-const DEFAULT_RUNTIME: RuntimeInput = {mode: 'router', components: {}, features: {}};
+const DEFAULT_RUNTIME: DeviceProfile = {mode: 'router', components: {}, features: {}};
 
 function readJson<T>(filePath: string): T | undefined {
   if (!existsSync(filePath)) {
@@ -33,11 +33,11 @@ export function loadScenario(name: ScenarioName): FixtureScenario {
   const ipoe = readJson<GenericObject>(join(scenarioDir, 'show_sc_interface_ipoe.json')) ?? {};
   const ipvc = readJson<GenericObject>(join(scenarioDir, 'show_sc_interface_ipvc.json'));
   const responses: DeviceResponses = ipvc === undefined ? {show, sc, ipoe} : {show, sc, ipoe, ipvc};
-  const runtime = {...DEFAULT_RUNTIME, ...readJson<Partial<RuntimeInput>>(join(scenarioDir, 'runtime.json'))};
+  const runtime = {...DEFAULT_RUNTIME, ...readJson<Partial<DeviceProfile>>(join(scenarioDir, 'runtime.json'))};
 
   return {responses, runtime};
 }
 
-export function scenarioModel(name: ScenarioName, runtime?: RuntimeInput): EntityModel {
+export function scenarioModel(name: ScenarioName, runtime?: DeviceProfile): EntityModel {
   return createEntityModel({runtime: () => runtime ?? loadScenario(name).runtime});
 }

@@ -19,8 +19,8 @@ npm install @rci-tools/interfaces @rci-tools/core rxjs
 
 ## Quick start
 
-Pass a configured [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) and a `RuntimeInput` built as described
-in [Runtime input](#runtime-input):
+Pass a configured [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) and a `DeviceProfile` built as described
+in [Device profile](#device-profile):
 
 ```typescript
 import { firstValueFrom } from "rxjs";
@@ -29,15 +29,15 @@ import {
     createEntityModel,
     fromResults,
     snapshotQueries,
-    type RuntimeInput,
+    type DeviceProfile,
 } from "@rci-tools/interfaces";
 
 const readMac = async (
     rci: RciManager,
-    runtime: RuntimeInput,
+    runtime: DeviceProfile,
 ): Promise<string | undefined> => {
     // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
-    // `runtime` comes from Runtime input.
+    // `runtime` comes from the device profile.
     const model = createEntityModel({ runtime: () => runtime });
     const queries = snapshotQueries(runtime);
     const replies = await firstValueFrom(rci.queue(queries));
@@ -68,12 +68,12 @@ Properties common to all interfaces, such as `name`, `description`, `status`,
 and `collection`, live in `InterfaceEntity` and its subclasses. Settings
 specific to an entity stay on the entity itself, for example `vlan.mac`.
 
-<a name="runtime-input"></a>
+<a name="device-profile"></a>
 
-### Runtime input
+### Device profile
 
-`RuntimeInput` is data about the device that the application using the library
-passes to it. Pass `RuntimeInput` to `snapshotQueries(runtime)`
+`DeviceProfile` is data about the device that the application using the library
+passes to it. Pass a `DeviceProfile` to `snapshotQueries(runtime)`
 and to `createEntityModel({runtime: () => runtime})`; the model asks for fresh
 data when it needs it. The object has three fields:
 
@@ -87,8 +87,8 @@ The application builds this object from device data. Examples of `readRuntime()`
 and `toFlags()` are in the [Node.js demo](https://github.com/Eralde/rci-tools/blob/master/examples/simple-nodejs-demo/src/vlan.demo.ts). The demo reads the current mode
 from `show.system.mode` and the comma-separated lists of components and hardware
 features from `show.version` (`ndw.components` and `ndw.features`), and maps
-each name to `true`. The package does not export a function that builds
-`RuntimeInput`. The model uses the internal IDs `WifiMaster0` for the main 2.4
+each name to `true`. The package does not export a function that builds a
+`DeviceProfile`. The model uses the internal IDs `WifiMaster0` for the main 2.4
 GHz Wi-Fi radio and `Bridge0` for the home segment.
 
 Shared behavior is provided by capabilities stored under their key:
@@ -133,11 +133,11 @@ a collection containing only entities that have a given trait:
 import {
     createEntityModel,
     type DeviceResponses,
-    type RuntimeInput,
+    type DeviceProfile,
 } from "@rci-tools/interfaces";
 
 declare const responses: DeviceResponses;
-declare const runtime: RuntimeInput;
+declare const runtime: DeviceProfile;
 
 const model = createEntityModel({ runtime: () => runtime });
 const collection = model.fromResponses(responses);
@@ -186,6 +186,17 @@ recursively.
 
 How `show.sc.*` differs from `show.rc.*` and from `GET rci/...` is described
 in the [Reading configuration via POST requests](https://github.com/Eralde/rci-tools/blob/master/docs/RCI_API.md#32-reading-configuration-via-post-requests) section of the RCI API documentation.
+
+## The `InterfaceCollection` object
+
+`model.fromResponses()` returns an `InterfaceCollection`. It preserves the reply
+order and provides `get(name)`, `entities`, `deviceEntities`, `size`,
+and an iterator. `get()` returns a device entity or `null`; drafts (entities
+that do not exist on the device yet) are in `entities` and the iterator, but
+not in `get()` or `deviceEntities`. Every entity built from replies has the same
+collection in `entity.collection`. The collection holds the `ctx`, `ipoe`,
+and `ipvc` data shared by the entities, so it does not need to be copied
+into each entity's DTO.
 
 <a name="snapshot-and-reads"></a>
 
@@ -241,17 +252,6 @@ The work cycle with a collection looks like this:
 Without the save, changes do not reach the new collection: `fromResponses()`
 reads settings from `show sc interface`, and that data is updated only when
 the configuration is saved.
-
-## The `InterfaceCollection` object
-
-`model.fromResponses()` returns an `InterfaceCollection`. It preserves the reply
-order and provides `get(name)`, `entities`, `deviceEntities`, `size`,
-and an iterator. `get()` returns a device entity or `null`; drafts (entities
-that do not exist on the device yet) are in `entities` and the iterator, but
-not in `get()` or `deviceEntities`. Every entity built from replies has the same
-collection in `entity.collection`. The collection holds the `ctx`, `ipoe`,
-and `ipvc` data shared by the entities, so it does not need to be copied
-into each entity's DTO.
 
 ## Entity drafts
 
@@ -566,7 +566,7 @@ import {
     DslEntity,
     replaceEntityClass,
 } from "@rci-tools/interfaces";
-import type { ModelPlugin, RuntimeInput } from "@rci-tools/interfaces";
+import type { ModelPlugin, DeviceProfile } from "@rci-tools/interfaces";
 
 class AppDslEntity extends DslEntity {
     public readonly appDsl = true;
@@ -577,7 +577,7 @@ const appPlugin: ModelPlugin = {
     replace: [replaceEntityClass(DslEntity, AppDslEntity)],
 };
 
-declare const runtime: RuntimeInput;
+declare const runtime: DeviceProfile;
 
 export const model = createEntityModel({
     runtime: () => runtime,

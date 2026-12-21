@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import {type ModelContext, type ModelLogger, type RuntimeInput, createModelContext} from './context';
+import {type DeviceProfile, type ModelContext, type ModelLogger, createModelContext} from './context';
 import {InterfaceCollection} from './collection';
 import {corePlugin} from './core-plugin';
 import type {EntityResolver, ModelPlugin} from './plugin.types';
@@ -22,7 +22,7 @@ const NO_OP_LOGGER: ModelLogger = {
 
 export interface EntityModelOptions {
   plugins?: ModelPlugin[];
-  runtime: () => RuntimeInput;
+  runtime: () => DeviceProfile;
   logger?: ModelLogger; // no-op by default
 }
 

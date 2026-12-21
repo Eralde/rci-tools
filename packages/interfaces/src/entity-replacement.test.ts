@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import type {RuntimeInput} from './context';
+import type {DeviceProfile} from './context';
 import {corePlugin} from './core-plugin';
 import {createEntityModel} from './entity-model';
 import {BridgeEntity} from './entity/bridge.entity';
@@ -10,7 +10,7 @@ import {VlanEntity} from './entity/ethernet/vlan.entity';
 import type {ModelPlugin} from './plugin.types';
 import {replaceEntityClass} from './entity-replacement';
 
-const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+const runtime: DeviceProfile = {mode: 'router', components: {}, features: {}};
 
 const modelFor = (plugins: ModelPlugin[] = []) => {
   return createEntityModel({runtime: () => runtime, plugins});

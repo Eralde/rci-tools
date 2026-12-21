@@ -16,7 +16,7 @@ export {KNOWN_COMPONENT, KNOWN_FEATURE} from './context';
 export type {DeviceResponses, EntityModel, EntityModelOptions} from './entity-model';
 export {InterfaceCollection} from './collection';
 export type {CreateEntityOptions, InterfaceCollectionOptions} from './collection';
-export type {ModelContext, ModelLogger, RuntimeInput} from './context';
+export type {DeviceProfile, ModelContext, ModelLogger} from './context';
 export type {EntityResolver, ModelPlugin} from './plugin.types';
 export {replaceEntityClass} from './entity-replacement';
 export type {EntityClassReplacement} from './entity-replacement';

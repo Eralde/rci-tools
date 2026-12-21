@@ -19,8 +19,8 @@ npm install @rci-tools/interfaces @rci-tools/core rxjs
 
 ## Быстрый старт
 
-Передайте настроенный [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) и `RuntimeInput`, собранный по описанию
-в разделе [Контекст выполнения](#runtime-input):
+Передайте настроенный [`RciManager`](https://github.com/Eralde/rci-tools/tree/master/packages/core#readme) и `DeviceProfile`, собранный по описанию
+в разделе [Профиль устройства](#device-profile):
 
 ```typescript
 import { firstValueFrom } from "rxjs";
@@ -29,15 +29,15 @@ import {
     createEntityModel,
     fromResults,
     snapshotQueries,
-    type RuntimeInput,
+    type DeviceProfile,
 } from "@rci-tools/interfaces";
 
 const readMac = async (
     rci: RciManager,
-    runtime: RuntimeInput,
+    runtime: DeviceProfile,
 ): Promise<string | undefined> => {
     // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
-    // `runtime` comes from Runtime input.
+    // `runtime` comes from the device profile.
     const model = createEntityModel({ runtime: () => runtime });
     const queries = snapshotQueries(runtime);
     const replies = await firstValueFrom(rci.queue(queries));
@@ -67,12 +67,12 @@ const readMac = async (
 и `collection`, находятся в `InterfaceEntity` и её подклассах. Специфичные
 настройки остаются свойствами самой сущности, например `vlan.mac`.
 
-<a name="runtime-input"></a>
+<a name="device-profile"></a>
 
-### Контекст выполнения
+### Профиль устройства
 
-`RuntimeInput` &mdash; данные об устройстве, которые библиотеке передаёт приложение,
-использующее её. Передайте `RuntimeInput` в `snapshotQueries(runtime)`
+`DeviceProfile` &mdash; данные об устройстве, которые библиотеке передаёт приложение,
+использующее её. Передайте `DeviceProfile` в `snapshotQueries(runtime)`
 и в `createEntityModel({runtime: () => runtime})`; модель запрашивает актуальные
 данные, когда они ей нужны. В объекте три поля:
 
@@ -88,7 +88,7 @@ const readMac = async (
 из `show.system.mode`, а списки компонентов и аппаратных возможностей
 через запятую &mdash; из `show.version` (`ndw.components` и `ndw.features`),
 и присваивает каждому имени `true`. Пакет не экспортирует функцию для сборки
-`RuntimeInput`. Модель использует внутренние ID `WifiMaster0` для основного
+`DeviceProfile`. Модель использует внутренние ID `WifiMaster0` для основного
 радиомодуля Wi-Fi 2,4 ГГц и `Bridge0` для домашнего сегмента.
 
 Общее поведение задают capabilities, сохранённые под соответствующим ключом:
@@ -133,11 +133,11 @@ capability используйте `has()`.
 import {
     createEntityModel,
     type DeviceResponses,
-    type RuntimeInput,
+    type DeviceProfile,
 } from "@rci-tools/interfaces";
 
 declare const responses: DeviceResponses;
-declare const runtime: RuntimeInput;
+declare const runtime: DeviceProfile;
 
 const model = createEntityModel({ runtime: () => runtime });
 const collection = model.fromResponses(responses);
@@ -568,7 +568,7 @@ import {
     DslEntity,
     replaceEntityClass,
 } from "@rci-tools/interfaces";
-import type { ModelPlugin, RuntimeInput } from "@rci-tools/interfaces";
+import type { ModelPlugin, DeviceProfile } from "@rci-tools/interfaces";
 
 class AppDslEntity extends DslEntity {
     public readonly appDsl = true;
@@ -579,7 +579,7 @@ const appPlugin: ModelPlugin = {
     replace: [replaceEntityClass(DslEntity, AppDslEntity)],
 };
 
-declare const runtime: RuntimeInput;
+declare const runtime: DeviceProfile;
 
 export const model = createEntityModel({
     runtime: () => runtime,

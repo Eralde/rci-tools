@@ -2,12 +2,12 @@ import inquirer from 'inquirer';
 import {firstValueFrom} from 'rxjs';
 import type {RciQuery} from '@rci-tools/core';
 import {
+  type DeviceProfile,
   type EntityModel,
-  type InterfaceEntityType,
   type InterfaceCollection,
-  type SnapshotQueryKey,
+  type InterfaceEntityType,
   type ModelLogger,
-  type RuntimeInput,
+  type SnapshotQueryKey,
   VlanEntity,
   createEntityModel,
   fromResults,
@@ -98,7 +98,7 @@ const logCommandErrors = (label: string, response: unknown): Error | undefined =
   return errors.length > 0 ? new Error(`${label} returned ${errors.length} RCI command error(s)`) : undefined;
 };
 
-const readRuntime = async (rciService: RciService): Promise<RuntimeInput> => {
+const readRuntime = async (rciService: RciService): Promise<DeviceProfile> => {
   const [systemMode, version] = await firstValueFrom(
     rciService.executeStrict([
       {path: 'show.system.mode'},
@@ -118,7 +118,7 @@ const readRuntime = async (rciService: RciService): Promise<RuntimeInput> => {
 const readCollection = async (
   rciService: RciService,
   model: EntityModel,
-  runtime: RuntimeInput,
+  runtime: DeviceProfile,
 ): Promise<InterfaceCollection> => {
   const queries = snapshotQueries(runtime);
   const replies = await firstValueFrom(rciService.executeStrict(queries)) as unknown[];
@@ -158,7 +158,7 @@ const confirmCreation = async (): Promise<boolean> => {
 const deleteVlan = async (
   rciService: RciService,
   model: EntityModel,
-  runtime: RuntimeInput,
+  runtime: DeviceProfile,
   name: string,
 ): Promise<void> => {
   const saved = findVlan(await readCollection(rciService, model, runtime), name);

@@ -2,8 +2,8 @@ import {describe, expect, it} from 'vitest';
 import {
   CommonEntity,
   type DeviceInterfaceType,
+  type DeviceProfile,
   Isp,
-  type RuntimeInput,
   createEntityModel,
   has,
 } from '@rci-tools/interfaces';
@@ -59,7 +59,7 @@ describe('WireGuard extension example', () => {
   });
 
   it('listenPort needs the wireguard component', () => {
-    const unavailableRuntime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+    const unavailableRuntime: DeviceProfile = {mode: 'router', components: {}, features: {}};
     const availableEntity = createEntityModel({plugins: [appPlugin], runtime: () => routerRuntime})
       .fromResponses(wireguardReplies)
       .get('Wireguard0');

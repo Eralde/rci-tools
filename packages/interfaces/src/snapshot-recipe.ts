@@ -1,5 +1,5 @@
 import type {RciQuery} from '@rci-tools/core';
-import {createModelContext, type ModelLogger, type RuntimeInput} from './context';
+import {type DeviceProfile, type ModelLogger, createModelContext} from './context';
 import type {DeviceResponses} from './entity-model';
 
 const NO_OP_LOGGER: ModelLogger = {
@@ -24,7 +24,7 @@ export type SnapshotQuery =
 export type SnapshotResults = Readonly<Partial<Record<SnapshotQueryKey, Record<string, unknown>>>>;
 
 /** Queries for the `live` status and saved interface configuration groups on this device. */
-export const snapshotQueries = (runtime: RuntimeInput): SnapshotQuery[] => {
+export const snapshotQueries = (runtime: DeviceProfile): SnapshotQuery[] => {
   const context = createModelContext(() => runtime, NO_OP_LOGGER);
   const queries: SnapshotQuery[] = [
     {key: 'show', group: 'live', path: 'show.interface', data: {details: 'yes'}},

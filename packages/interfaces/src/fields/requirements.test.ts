@@ -1,5 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
-import type {RuntimeInput} from '../context';
+import type {DeviceProfile} from '../context';
 import {createEntityModel} from '../entity-model';
 import {AccessPointEntity} from '../entity/wifi/access-point.entity';
 import {SegmentEntity} from '../entity/segment/segment.entity';
@@ -13,7 +13,7 @@ import {loadScenario, scenarioModel} from '../__fixtures__/loader';
 
 const makeEthernet = () => {
   const scenario = loadScenario('ethernet');
-  const runtime: RuntimeInput = {
+  const runtime: DeviceProfile = {
     ...scenario.runtime,
     features: {...scenario.runtime.features},
     components: {...scenario.runtime.components},
@@ -31,7 +31,7 @@ const makeEthernet = () => {
 
 const makeWireless = () => {
   const scenario = loadScenario('wireless');
-  const runtime: RuntimeInput = {
+  const runtime: DeviceProfile = {
     ...scenario.runtime,
     features: {...scenario.runtime.features},
     components: {...scenario.runtime.components, 'wpa-eap': true},
@@ -42,7 +42,7 @@ const makeWireless = () => {
 };
 
 const makeMobile = () => {
-  const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+  const runtime: DeviceProfile = {mode: 'router', components: {}, features: {}};
   const collection = createEntityModel({runtime: () => runtime}).fromResponses({
     show: {CdcEthernet0: {id: 'CdcEthernet0', type: 'CdcEthernet'}},
     sc: {},
@@ -126,7 +126,7 @@ describe('field requirements', () => {
 
 describe('isp.global requirements', () => {
   it('needs router mode on modelled interfaces', () => {
-    const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+    const runtime: DeviceProfile = {mode: 'router', components: {}, features: {}};
     const vlan = createEntityModel({runtime: () => runtime})
       .fromResponses({
         show: {Vlan0: {id: 'Vlan0', type: 'Vlan', global: true}},

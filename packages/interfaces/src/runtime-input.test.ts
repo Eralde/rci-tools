@@ -1,7 +1,7 @@
 import * as _ from 'lodash-es';
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from './entity-model';
-import type {RuntimeInput} from './context';
+import type {DeviceProfile} from './context';
 import {SegmentEntity} from './entity/segment/segment.entity';
 import {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
@@ -174,7 +174,7 @@ const STATUS_CASES = [
   },
 ];
 
-const DEFAULT_RUNTIME: RuntimeInput = {mode: 'router', components: {}, features: {}};
+const DEFAULT_RUNTIME: DeviceProfile = {mode: 'router', components: {}, features: {}};
 
 describe('runtime input', () => {
   it('reports status and builds write queries from current runtime input', () => {
@@ -187,7 +187,7 @@ describe('runtime input', () => {
 
       expect(fixtureRuntime).not.toHaveProperty('constants');
 
-      const runtime: RuntimeInput = {
+      const runtime: DeviceProfile = {
         mode: fixtureRuntime.mode,
         components: fixtureRuntime.components,
         features: fixtureRuntime.features,
@@ -246,7 +246,7 @@ describe('runtime input', () => {
     ];
 
     for (const {components, expected} of cases) {
-      const runtime: RuntimeInput = {mode: 'router', components, features: {}};
+      const runtime: DeviceProfile = {mode: 'router', components, features: {}};
       const model = createEntityModel({runtime: () => runtime});
 
       expect(model.context.isDslDevice()).toBe(expected);

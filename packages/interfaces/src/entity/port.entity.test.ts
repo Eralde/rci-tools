@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from '../entity-model';
-import type {RuntimeInput} from '../context';
+import type {DeviceProfile} from '../context';
 import {PortEntity, type PortLink, type PortMedium, type PortSfp} from './port.entity';
 
-const runtime: RuntimeInput = {mode: 'router', components: {}, features: {}};
+const runtime: DeviceProfile = {mode: 'router', components: {}, features: {}};
 
 const loadPortFixture = (name: string): Record<string, unknown> => {
   return JSON.parse(readFileSync(new URL(`../__fixtures__/ports/${name}`, import.meta.url), 'utf8')) as Record<

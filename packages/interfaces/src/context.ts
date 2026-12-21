@@ -6,8 +6,8 @@ export interface ModelLogger {
   error(message: string, ...data: unknown[]): void;
 }
 
-// Device mode and capabilities supplied by the device.
-export interface RuntimeInput {
+// Device mode and capabilities supplied to the model.
+export interface DeviceProfile {
   mode: string;
   components: Record<string, boolean>;
   features: Record<string, boolean>;
@@ -39,7 +39,7 @@ const ROUTER_MODE = 'router';
 const COMPONENT_DSL = 'dsl';
 const COMPONENT_USBDSL = 'usbdsl';
 
-export const createModelContext = (runtime: () => RuntimeInput, logger: ModelLogger): ModelContext => {
+export const createModelContext = (runtime: () => DeviceProfile, logger: ModelLogger): ModelContext => {
   const isComponentInstalled = (name: string): boolean => {
     return Boolean(_.get(runtime().components, name.toLowerCase()));
   };

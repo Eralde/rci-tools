@@ -33,6 +33,7 @@ import type {
   Deletable,
   DeletableOnlyEntityType,
   DeviceInterfaceType,
+  DeviceProfile,
   DeviceResponses,
   DnsServerRecord,
   DslEntity,
@@ -149,7 +150,6 @@ import type {
   RciQuery,
   ReadableField,
   Roles,
-  RuntimeInput,
   SegmentEntity,
   SfpDdmi,
   SfpModule,
@@ -329,7 +329,7 @@ export type PublicTypes = [
   RciListType<unknown>,
   RciQuery,
   Roles,
-  RuntimeInput,
+  DeviceProfile,
   SfpDdmi,
   SfpModule,
   SegmentEntity,
@@ -417,10 +417,10 @@ expectTypeOf<Parameters<typeof import('./index').interfaceRrd>>().toEqualTypeOf<
 expectTypeOf<ReturnType<typeof import('./index').interfaceRrd>>().toEqualTypeOf<
   InterfaceRead<InterfaceTarget, Readonly<Record<string, unknown>>, 'show.interface.rrd'>
 >();
-expectTypeOf<Parameters<typeof import('./index').snapshotQueries>>().toEqualTypeOf<[RuntimeInput]>();
+expectTypeOf<Parameters<typeof import('./index').snapshotQueries>>().toEqualTypeOf<[DeviceProfile]>();
 expectTypeOf<ReturnType<typeof import('./index').snapshotQueries>>().toEqualTypeOf<SnapshotQuery[]>();
 expectTypeOf<ReturnType<typeof import('./index').fromResults>>().toEqualTypeOf<DeviceResponses>();
-expectTypeOf<RuntimeInput>().toEqualTypeOf<{
+expectTypeOf<DeviceProfile>().toEqualTypeOf<{
   mode: string;
   components: Record<string, boolean>;
   features: Record<string, boolean>;
@@ -467,7 +467,7 @@ const ports = collection.deviceEntities.filter((entity) => entity instanceof api
 api.readBatch(api.portPhy, ports);
 
 declare const traitResponses: DeviceResponses;
-declare const traitRuntime: RuntimeInput;
+declare const traitRuntime: DeviceProfile;
 
 const traitModel = api.createEntityModel({runtime: () => traitRuntime});
 const fullTraitCollection = traitModel.fromResponses(traitResponses);

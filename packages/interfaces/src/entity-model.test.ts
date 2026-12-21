@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from './entity-model';
-import type {RuntimeInput} from './context';
+import type {DeviceProfile} from './context';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {IpoeEntity} from './entity/ethernet/ipoe.entity';
 import {DslEntity} from './entity/dsl/dsl.entity';
@@ -19,7 +19,7 @@ import {BaseField} from './fields';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
 import {UsbModemEntity} from './entity/mobile/usb-modem.entity';
 
-const runtime: RuntimeInput = {
+const runtime: DeviceProfile = {
   mode: 'router',
   components: {},
   features: {},
@@ -131,7 +131,7 @@ const readAndWriteEveryField = (entity: object): void => {
   Object.values(entity).forEach(visit);
 };
 
-const expectBridgeResolutionAndStatus = (fixtureRuntime: RuntimeInput): void => {
+const expectBridgeResolutionAndStatus = (fixtureRuntime: DeviceProfile): void => {
   const disconnectedBridge = createEntityModel({runtime: () => fixtureRuntime})
     .fromResponses({
       show: {Bridge1: {id: 'Bridge1', type: 'Bridge', connected: 'no'}},
@@ -463,7 +463,7 @@ describe('CommonEntity Isp capability', () => {
 describe('CommonEntity Isp requirements', () => {
   it('requires router mode for ip global', () => {
     const fixture = loadScenario('status-details');
-    const testRuntime: RuntimeInput = {...fixture.runtime};
+    const testRuntime: DeviceProfile = {...fixture.runtime};
     const entity = scenarioModel('status-details', testRuntime)
       .fromResponses(fixture.responses)
       .get('MwsMobile10');
@@ -482,7 +482,7 @@ describe('CommonEntity Isp requirements', () => {
 
   it('keeps standby available only in router mode', () => {
     const fixture = loadScenario('status-details');
-    const testRuntime: RuntimeInput = {...fixture.runtime};
+    const testRuntime: DeviceProfile = {...fixture.runtime};
     const entity = scenarioModel('status-details', testRuntime)
       .fromResponses(fixture.responses)
       .get('MwsMobile10');

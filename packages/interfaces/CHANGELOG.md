@@ -1,3 +1,9 @@
+## Unreleased
+
+### Breaking Changes
+
+- The exported type `RuntimeInput` is renamed `DeviceProfile`; the old name is gone.
+
 <a name="0.2.3"></a>
 # 0.2.3 (2026-12-21)
 

@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import type {RuntimeInput} from './context';
+import type {DeviceProfile} from './context';
 import {createEntityModel} from './entity-model';
-import {fromResults, snapshotQueries, type SnapshotQueryKey} from './snapshot-recipe';
+import {type SnapshotQueryKey, fromResults, snapshotQueries} from './snapshot-recipe';
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 
 const NON_DSL_QUERIES = [
@@ -16,7 +16,7 @@ describe('interface read recipe', () => {
     {name: 'DSL', components: {dsl: true}},
     {name: 'USB DSL', components: {usbdsl: true}},
   ])('returns stable core queries for $name devices', ({components}) => {
-    const runtime: RuntimeInput = {mode: 'router', components, features: {}};
+    const runtime: DeviceProfile = {mode: 'router', components, features: {}};
     const queries = snapshotQueries(runtime);
 
     if (['dsl', 'usbdsl'].some((component) => runtime.components[component])) {

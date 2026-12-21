@@ -1,4 +1,4 @@
-import type {DeviceResponses, RuntimeInput} from '@rci-tools/interfaces';
+import type {DeviceProfile, DeviceResponses} from '@rci-tools/interfaces';
 
 // KN-3811, firmware 6.00. WireGuard show/sc replies; keys are redacted in the saved capture.
 // Trimmed to the fields this example reads.
@@ -124,4 +124,4 @@ export const vlanReplies: DeviceResponses = {
   },
 };
 
-export const routerRuntime: RuntimeInput = {mode: 'router', components: {wireguard: true}, features: {}};
+export const routerRuntime: DeviceProfile = {mode: 'router', components: {wireguard: true}, features: {}};
