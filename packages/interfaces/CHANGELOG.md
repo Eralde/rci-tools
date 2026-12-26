@@ -1,8 +1,13 @@
-## Unreleased
+<a name="0.2.4"></a>
+# 0.2.4 (2026-12-26)
 
 ### Breaking Changes
 
 - The exported type `RuntimeInput` is renamed `DeviceProfile`; the old name is gone.
+
+### Bug Fixes
+
+- Port role detection handles partial IPoE and IPVC entries and matches comma-separated port labels exactly.
 
 <a name="0.2.3"></a>
 # 0.2.3 (2026-12-21)
