@@ -93,6 +93,14 @@ const readString = (value: unknown): string | null => {
   return typeof value === 'string' ? value : null;
 };
 
+const portListIncludes = (value: unknown, label: string): boolean => {
+  if (typeof value !== 'string' || label.length === 0) {
+    return false;
+  }
+
+  return value.split(',').some((port) => port.trim() === label);
+};
+
 const readSfpModule = (sfp: RawSfpData): SfpModule | null => {
   const vendorData: unknown = sfp.vendor;
   const vendor = _.isPlainObject(vendorData) ? (vendorData as RawSfpVendor) : null;
@@ -138,7 +146,7 @@ class PortRoles extends Roles {
       return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NetworkRole);
     }
 
-    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => portListIncludes(ipvc.port, this.label));
 
     if (ipvcOwner) {
       return [ipvcOwner.role];
@@ -156,7 +164,7 @@ class PortRoles extends Roles {
       return this.entity.getEntityByName(ifor);
     }
 
-    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => ipvc.port.includes(this.label));
+    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => portListIncludes(ipvc.port, this.label));
 
     if (ipvcOwner) {
       return this.entity.getEntityByName(ipvcOwner.id);
@@ -175,9 +183,9 @@ class PortRoles extends Roles {
     return _.find(
       interlayerLists(this.entity).ipoe,
       (ipoe) => {
-        return ipoe['inet-port'] === this.label
-          || ipoe['iptv-port'].includes(this.label)
-          || ipoe['voip-port'].includes(this.label);
+        return portListIncludes(ipoe['inet-port'], this.label)
+          || portListIncludes(ipoe['iptv-port'], this.label)
+          || portListIncludes(ipoe['voip-port'], this.label);
       },
     ) ?? null;
   }

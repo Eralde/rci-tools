@@ -17,10 +17,21 @@ const comboSfpActive = loadPortFixture('show-interface-combo-sfp-active.json');
 const comboRj45Active = loadPortFixture('show-interface-combo-rj45-active.json');
 const separateSfpNoModule = loadPortFixture('show-interface-separate-sfp-no-module.json');
 
-const makePort = (show: Record<string, unknown>): PortEntity => {
+interface PortModelOptions {
+  ipoe?: Record<string, unknown>;
+  ipvc?: Record<string, unknown>;
+  additionalShow?: Record<string, Record<string, unknown>>;
+}
+
+const makePort = (show: Record<string, unknown>, options: PortModelOptions = {}): PortEntity => {
   const id = typeof show['id'] === 'string' ? show['id'] : 'GigabitEthernet0/4';
   const model = createEntityModel({runtime: () => runtime});
-  const collection = model.fromResponses({show: {[id]: show}, sc: {}});
+  const collection = model.fromResponses({
+    show: {...(options.additionalShow ?? {}), [id]: show},
+    sc: {},
+    ipoe: options.ipoe ?? {},
+    ipvc: options.ipvc ?? {},
+  });
   const entity = collection.get(id);
 
   if (!(entity instanceof PortEntity)) {
@@ -205,6 +216,60 @@ describe('PortEntity SFP and medium', () => {
       txPowerDbm: -5.2,
       rxPowerDbm: -9.87,
     });
+  });
+});
+
+describe('PortEntity IPoE port roles', () => {
+  it('treats missing port lists as empty', () => {
+    const port = makePort(
+      {...makeEnvelope(), label: '1'},
+      {ipoe: {GigabitEthernet1: {'inet-port': '0'}}},
+    );
+
+    expect(() => port.isWanPort()).not.toThrow();
+    expect(port.isWanPort()).toBe(false);
+  });
+
+  it('matches a port number exactly', () => {
+    const ipoe = {GigabitEthernet1: {'iptv-port': '10'}};
+
+    expect(makePort({...makeEnvelope(), label: '1'}, {ipoe}).isWanPort()).toBe(false);
+    expect(makePort({...makeEnvelope(), label: '10'}, {ipoe}).isWanPort()).toBe(true);
+  });
+
+  it.each(['inet-port', 'iptv-port', 'voip-port'] as const)(
+    'trims whitespace around comma-separated port numbers in %s',
+    (key) => {
+      const ipoe = {GigabitEthernet1: {[key]: '1, 2'}};
+
+      expect(makePort({...makeEnvelope(), label: '1'}, {ipoe}).isWanPort()).toBe(true);
+      expect(makePort({...makeEnvelope(), label: '2'}, {ipoe}).isWanPort()).toBe(true);
+    },
+  );
+});
+
+describe('PortEntity IPVC port roles', () => {
+  it('treats a missing port list as empty for roles and owner', () => {
+    const port = makePort({...makeEnvelope(), label: '1'}, {ipvc: {Ipvc0: {role: 'inet'}}});
+
+    expect(() => port.isWanPort()).not.toThrow();
+    expect(() => port.roles.getRoleOwner()).not.toThrow();
+    expect(port.isWanPort()).toBe(false);
+    expect(port.roles.getRoleOwner()).toBeNull();
+  });
+
+  it('matches an IPVC port number exactly for roles and owner', () => {
+    const options: PortModelOptions = {
+      ipvc: {Ipvc0: {role: 'inet', port: '10'}},
+      additionalShow: {Ipvc0: {id: 'Ipvc0', type: 'Unknown'}},
+    };
+    const port1 = makePort({...makeEnvelope(), label: '1'}, options);
+    const port10 = makePort({...makeEnvelope(), label: '10'}, options);
+
+    expect(port1.isWanPort()).toBe(false);
+    expect(port1.roles.getRoleOwner()).toBeNull();
+    expect(port10.isWanPort()).toBe(true);
+    expect(port10.roles.getRoleOwner()?.name).toBe('Ipvc0');
   });
 });
 
