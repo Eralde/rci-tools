@@ -25,12 +25,14 @@ import {ClatEntity, DsliteEntity, MaptEntity} from './entity/ip46';
 import {SegmentEntity} from './entity/segment';
 import {CdcEthernetEntity, UsbLteEntity, UsbModemEntity, UsbQmiEntity, YotaEntity} from './entity/mobile';
 
-const PRIORITY = {
+export const CORE_RESOLVER_PRIORITY = {
   IPOE: 400,
   IPVC_DSL_ROOT: 310,
   IPVC: 300,
   SEGMENT: 200,
   TYPE: 100,
+  // Future built-in types must stay below plugins so plugin classes keep working after package updates.
+  NEW_TYPE: 0.5,
   COMMON: 0,
 } as const;
 
@@ -76,7 +78,8 @@ const entityType = (dto: EntityDto): string | undefined => {
 
 const typeResolvers: EntityResolver[] = TYPE_ENTITIES.map(([type, ctor]) => ({
   id: `core:type:${type}`,
-  priority: PRIORITY.TYPE,
+  // Keep current types at TYPE; add new built-in types with NEW_TYPE priority.
+  priority: CORE_RESOLVER_PRIORITY.TYPE,
   match: (dto) => entityType(dto) === type,
   ctor,
 }));
@@ -87,14 +90,14 @@ export const corePlugin: ModelPlugin = {
     {
       // Ethernet connection
       id: 'core:ipoe',
-      priority: PRIORITY.IPOE,
+      priority: CORE_RESOLVER_PRIORITY.IPOE,
       match: (dto, _ctx, collection) => collection.ipoe.some((item) => item.id === entityId(dto)),
       ctor: IpoeEntity,
     },
     {
       // VDSL w/o inet VLAN -> 'Dsl0' is the 'inet ipvc'
       id: 'core:ipvc-dsl-root',
-      priority: PRIORITY.IPVC_DSL_ROOT,
+      priority: CORE_RESOLVER_PRIORITY.IPVC_DSL_ROOT,
       match: (dto, ctx, collection) => {
         const id = entityId(dto);
 
@@ -105,21 +108,21 @@ export const corePlugin: ModelPlugin = {
     {
       // A part of a DSL connection
       id: 'core:ipvc',
-      priority: PRIORITY.IPVC,
+      priority: CORE_RESOLVER_PRIORITY.IPVC,
       match: (dto, _ctx, collection) => collection.ipvc.some((item) => item.id === entityId(dto)),
       ctor: IpvcEntity,
     },
     {
       // Network segment
       id: 'core:segment',
-      priority: PRIORITY.SEGMENT,
+      priority: CORE_RESOLVER_PRIORITY.SEGMENT,
       match: (dto) => _.has(dto, 'sc.iseg'),
       ctor: SegmentEntity,
     },
     ...typeResolvers,
     {
       id: 'core:common',
-      priority: PRIORITY.COMMON,
+      priority: CORE_RESOLVER_PRIORITY.COMMON,
       match: () => true,
       ctor: CommonEntity,
     },

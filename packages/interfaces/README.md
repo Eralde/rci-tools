@@ -68,6 +68,11 @@ Properties common to all interfaces, such as `name`, `description`, `status`,
 and `collection`, live in `InterfaceEntity` and its subclasses. Settings
 specific to an entity stay on the entity itself, for example `vlan.mac`.
 
+Resolver priority decides which class is built. Current built-in types have
+priority 100 or higher, so use `replaceEntityClass()` to customize them. Built-in
+types added later use a priority between 0 and 1: a matching plugin rule wins,
+and without one the package class is used.
+
 <a name="device-profile"></a>
 
 ### Device profile

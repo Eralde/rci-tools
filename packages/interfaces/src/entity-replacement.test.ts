@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {DeviceProfile} from './context';
-import {corePlugin} from './core-plugin';
+import {CORE_RESOLVER_PRIORITY, corePlugin} from './core-plugin';
 import {createEntityModel} from './entity-model';
 import {BridgeEntity} from './entity/bridge.entity';
 import {CommonEntity} from './entity/common.entity';
@@ -29,6 +29,8 @@ class UnbuiltVlanEntity extends VlanEntity {}
 class ReplacementUnbuiltVlanEntity extends UnbuiltVlanEntity {}
 
 class PluginEntity extends CommonEntity {}
+
+class BuiltInFutureEntity extends CommonEntity {}
 
 class FirstPluginEntity extends CommonEntity {}
 
@@ -213,14 +215,101 @@ describe('plugin resolver validation', () => {
 });
 
 describe('core plugin priorities', () => {
-  it('keeps core resolvers at 100 and above and the fallback at 0', () => {
+  it('keeps current core types above plugins and future types below plugin rules', () => {
+    const todayTypes = [
+      'Dsl',
+      'UsbDsl',
+      'Pvc',
+      'CdcEthernet',
+      'Yota',
+      'UsbModem',
+      'UsbLte',
+      'UsbQmi',
+      'XGigabitEthernet',
+      'GigabitEthernet',
+      'FastEthernet',
+      'Port',
+      'WifiMaster',
+      'AccessPoint',
+      'WifiStation',
+      'PPPoE',
+      'PPTP',
+      'L2TP',
+      'Bridge',
+      'Vlan',
+      'MapT',
+      'DsLite',
+      'Clat',
+    ];
+    const todayTypeResolverIds = new Set(todayTypes.map((type) => `core:type:${type}`));
+    // These existing cross-reply rules also keep their current precedence.
+    const existingContextResolverIds = new Set([
+      'core:ipoe',
+      'core:ipvc-dsl-root',
+      'core:ipvc',
+      'core:segment',
+    ]);
+    const currentResolverIds = new Set([...todayTypeResolverIds, ...existingContextResolverIds]);
     const resolvers = corePlugin.entities ?? [];
     const fallback = resolvers.find((resolver) => resolver.id === 'core:common');
-    const coreSpecificResolvers = resolvers.filter((resolver) => resolver.id !== 'core:common');
+    const todayTypeResolvers = resolvers.filter((resolver) => todayTypeResolverIds.has(resolver.id));
+    const existingContextResolvers = resolvers.filter(
+      (resolver) => existingContextResolverIds.has(resolver.id),
+    );
+    const futureResolvers = resolvers.filter(
+      (resolver) => resolver.id !== 'core:common' && !currentResolverIds.has(resolver.id),
+    );
 
     expect(fallback?.priority).toBe(0);
-    expect(coreSpecificResolvers.length).toBeGreaterThan(0);
-    expect(coreSpecificResolvers.every((resolver) => resolver.priority >= 100)).toBe(true);
+    expect(todayTypeResolvers.map((resolver) => resolver.id).sort()).toEqual([...todayTypeResolverIds].sort());
+    expect(todayTypeResolvers.every((resolver) => resolver.priority === 100)).toBe(true);
+    expect(existingContextResolvers.map((resolver) => resolver.id).sort()).toEqual(
+      [...existingContextResolverIds].sort(),
+    );
+    expect(existingContextResolvers.every((resolver) => resolver.priority >= 100)).toBe(true);
+    expect(futureResolvers.every((resolver) => resolver.priority > 0 && resolver.priority < 1)).toBe(true);
+    expect(CORE_RESOLVER_PRIORITY.NEW_TYPE).toBeGreaterThan(0);
+    expect(CORE_RESOLVER_PRIORITY.NEW_TYPE).toBeLessThan(1);
+  });
+});
+
+describe('plugin resolver ordering', () => {
+  it('uses the plugin class for a future built-in type when a plugin has a matching rule', () => {
+    const previousResolvers = corePlugin.entities;
+    const addedResolver: NonNullable<ModelPlugin['entities']>[number] = {
+      id: 'core:type:FuturePluginType',
+      priority: CORE_RESOLVER_PRIORITY.NEW_TYPE,
+      match: (dto) => dto.show['type'] === 'FuturePluginType',
+      ctor: BuiltInFutureEntity,
+    };
+    const responses = {
+      show: {future: {id: 'FuturePlugin0', type: 'FuturePluginType'}},
+      sc: {},
+    };
+
+    corePlugin.entities = [...(previousResolvers ?? []), addedResolver];
+
+    try {
+      const withPlugin = modelFor([{
+        name: 'future-type',
+        entities: [{
+          id: 'app:future-plugin-type',
+          priority: 99,
+          match: (dto) => dto.show['type'] === 'FuturePluginType',
+          ctor: PluginEntity,
+        }],
+      }]).fromResponses(responses);
+      const withoutPlugin = modelFor().fromResponses(responses);
+
+      expect(withPlugin.get('FuturePlugin0')).toBeInstanceOf(PluginEntity);
+      expect(withoutPlugin.get('FuturePlugin0')).toBeInstanceOf(BuiltInFutureEntity);
+    } finally {
+      if (previousResolvers === undefined) {
+        delete corePlugin.entities;
+      } else {
+        corePlugin.entities = previousResolvers;
+      }
+    }
   });
 });
 

@@ -6,7 +6,9 @@ import type {EntityClassReplacement} from './entity-replacement';
 
 export interface EntityResolver {
   id: string; // a plugin resolver with the same `id` as an earlier plugin's replaces it; core ids are reserved
-  priority: number; // plugins use 1–99; core uses 100 and above, fallback 0; checked in descending order
+  // Plugins use 1–99; current core rules 100+; future core types (0, 1); fallback 0.
+  // Higher-priority resolvers are checked first.
+  priority: number;
   match(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection): boolean;
   ctor: Constructable<InterfaceEntityType>;
 }
