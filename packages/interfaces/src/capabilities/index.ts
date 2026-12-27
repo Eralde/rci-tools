@@ -8,3 +8,4 @@ export * from './dsl-link';
 export * from './mobile';
 export * from './wifi';
 export * from './include';
+export * from './wireguard';

@@ -6,3 +6,4 @@ export * from './mobile.processor';
 export * from './ppp.processor';
 export * from './usb.processor';
 export * from './wifi.processor';
+export * from './wireguard.processor';

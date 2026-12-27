@@ -111,6 +111,7 @@ const readMac = async (
 | `DslLink`                 | `dsl`             | операции связанных DSL / IPVC                   |
 | `Include`                 | `include`         | включённые сущности и запросы                   |
 | `Deletable` / `Creatable` | `lifecycle`       | запросы создания и удаления                     |
+| `Wireguard`               | `wireguard`       | `publicKey`, `listenPort`, `peers`              |
 
 Не у каждой сущности есть все capabilities. Перед доступом к необязательной
 capability используйте `has()`.
@@ -119,6 +120,34 @@ capability используйте `has()`.
 устройство возвращает трейт `Ip` для конкретного интерфейса; проверяйте его
 с помощью `has()`. Наличие `isp` не означает автоматически, что интерфейс
 используется для подключения к интернету: это показывает `isp.global.isEnabled`.
+
+Для интерфейса с `type: 'Wireguard'` модель создаёт `WireguardEntity`. Он
+сохраняет `roles`, `ip`, `isp`, `igmp` и `lifecycle` из `CommonEntity` и
+добавляет `ipv6`, записываемый `ip.mtu` и capability `wireguard`.
+`wireguard.publicKey` читает открытый ключ. `wireguard.listenPort` — поле для
+сохранённого порта; `wireguard.getCurrentListenPort()` возвращает текущий порт.
+`wireguard.peers` объединяет живой список пиров из `show interface` с
+сохранёнными настройками пиров из `show sc interface` по ключу. У пира есть
+`publicKey`, `name` (живое описание, потом сохранённый комментарий; `null`,
+если пусто), `endpoint` (настроенный `host:port` из настроек), `online`,
+`enabled`, `rxBytes`, `txBytes`, `keepalive` (секунды, из настроек),
+`allowedAddresses` (маска для IPv4 в точечной записи, для IPv6 — длина
+префикса), `via` и `hasSharedKey`. Если пир есть только в одном ответе, поля
+другой стороны равны `null`. `hasSharedKey` — только признак; capability не
+возвращает сам ключ (он остаётся в `entity.dto.sc`). `isp` сохраняет тип
+`Isp | undefined` и появляется только при трейте `Ip`.
+
+```typescript
+import { WireguardEntity } from "@rci-tools/interfaces";
+
+const vpn = collection.get("Wireguard0");
+
+if (vpn instanceof WireguardEntity) {
+    for (const peer of vpn.wireguard.peers) {
+        console.log(peer.name, peer.online, peer.rxBytes, peer.txBytes);
+    }
+}
+```
 
 ### Трейты
 
@@ -200,7 +229,8 @@ export const wifiInterfaces = model.fromResponses(responses, { trait: "Wifi" });
 Коллекция &mdash; это "снимок" сетевых интерфейсов устройства: каждая сущность
 построена из ответов, переданных при её создании. Класс сущности модель выбирает
 по полю `type` из ответа `show.interface`: например, для `Vlan` создаётся
-`VlanEntity`, для `PPPoE` &mdash; `PppoeEntity`, а для неизвестного типа &mdash;
+`VlanEntity`, для `PPPoE` &mdash; `PppoeEntity`, для `Wireguard` &mdash;
+`WireguardEntity`, а для неизвестного типа &mdash;
 `CommonEntity` (с `ip`, а также с `isp`, если ответ содержит трейт `Ip`).
 Интерфейсы, настроенные через прослойку (`ipoe`, `ipvc`), и сегменты (`iseg`)
 модель распознаёт по ответам `show.sc.*` раньше, чем по типу. Как добавить свои
@@ -388,8 +418,8 @@ if (hostname.isAvailable()) {
 &mdash; `EntityStatusInfo`:
 
 - `status`: ключ из `ENTITY_STATUS` (например, `CONNECTED`, `DISABLED`,
-  `FAIL_LINK`, `FAIL_IPV4`) или статус приложения из `EntityStatusRegistry`.
-  Пакет возвращает ключи, текст выбирает приложение.
+  `FAIL_LINK`, `FAIL_IPV4`, `NO_HANDSHAKE`) или статус приложения из
+  `EntityStatusRegistry`. Пакет возвращает ключи, текст выбирает приложение.
 - `type`: как показывать статус: `SUCCESS`, `WARNING`, `INFO` или `SPECIAL`.
 - `kind`: статус слоя, который определил результат (`running`, `pending`,
   `disabled`, …).
@@ -538,12 +568,11 @@ export type AppEntityKeysCheck = AssertNever<
   продолжается. Встроенный обработчик `conf` преобразует отключённый слой `conf`
   в `DISABLED`. Слой `conf` проверяется раньше `link`, поэтому этот результат
   завершает поиск до вызова обработчика приложения для `link`.
-- Добавляйте статусы приложения в `EntityStatusRegistry`. Например, у
-  включённого интерфейса WireGuard могут быть `link: "pending"` и
-  `details.wireguard.status: "pending"`, а у его пира `online: false`;
+- Добавляйте статусы приложения в `EntityStatusRegistry`. Например,
   обработчик из
-  [`wireguard.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/wireguard.processor.ts)
-  вернёт `WG_NO_HANDSHAKE`.
+  [`mws.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/mws.processor.ts)
+  возвращает `MWS_NO_LINK`, когда слой `link` находится в состоянии `pending` и
+  у него есть деталь `ethernet` в состоянии `pending`.
 
 <a name="plugins"></a>
 
@@ -554,13 +583,14 @@ export type AppEntityKeysCheck = AssertNever<
 модель выбирает класс сущности для интерфейса из ответа устройства. У резолвера
 есть функция `match(dto)`, которая решает, подходит ли он к интерфейсу, и класс
 `ctor`, который модель создаст в этом случае. Так приложение может создавать
-свои классы сущностей, например `WireguardEntity` для интерфейсов типа `Wireguard`.
+свои классы сущностей, например `MwsMobileEntity` для интерфейсов типа `MwsMobile`.
 `id` резолвера плагина не должен совпадать с ID встроенного резолвера.
 
 Приоритеты резолверов плагинов &mdash; от 1 до 99; они проверяются по убыванию.
-Встроенные резолверы используют приоритет 100 и выше, а резервный
-`CommonEntity` &mdash; 0. Поэтому резолвер плагина проверяется, только если ни один
-встроенный резолвер не подходит к ответу. Если два плагина задают резолверам
+Текущие встроенные типы используют приоритет 100 и выше, резервный
+`CommonEntity` &mdash; 0. Новые встроенные типы получают приоритет между 0 и 1,
+поэтому резолвер плагина побеждает для них; для текущих встроенных типов
+используйте `replaceEntityClass()`. Если два плагина задают резолверам
 одинаковый `id`, резолвер более позднего плагина заменяет предыдущий.
 
 Класс приложения, заменяющий неизвестный тип из `CommonEntity`, должен сохранить
@@ -617,9 +647,9 @@ export const model = createEntityModel({
 `roles`, задайте ему тип `Roles`; иначе TypeScript может сообщить об ошибке
 циклического вывода типа. В
 [примере расширения](https://github.com/Eralde/rci-tools/tree/master/packages/interfaces/examples/extension)
-есть `WireguardEntity`, `AppVlanEntity`, capability `Wireguard` и тесты на
-сохранённых ответах реального устройства. Обработчик статуса находится в
-`wireguard.processor.ts`.
+есть `MwsMobileEntity`, `AppVlanEntity` со своим полем, capability `Mws` и
+статус `MWS_NO_LINK`; тесты используют образцы ответов. Обработчик статуса
+находится в `mws.processor.ts`.
 
 ```typescript
 import { replaceEntityClass, VlanEntity } from "@rci-tools/interfaces";
@@ -629,37 +659,37 @@ import type {
     ModelPlugin,
 } from "@rci-tools/interfaces";
 import { AppVlanEntity } from "./app-vlan.entity";
-import { WireguardEntity } from "./wireguard.entity";
+import { MwsMobileEntity } from "./mws-mobile.entity";
 
 declare module "@rci-tools/interfaces" {
     interface EntityRegistry {
-        WireguardEntity: WireguardEntity;
+        MwsMobileEntity: MwsMobileEntity;
         AppVlanEntity: AppVlanEntity;
     }
 
     interface InterfaceTypeRegistry {
-        Wireguard: true;
+        MwsMobile: true;
     }
 
     interface EntityStatusRegistry {
-        WG_NO_HANDSHAKE: true;
+        MWS_NO_LINK: true;
     }
 }
 
-export const wireguardResolver: EntityResolver = {
-    id: "app:wireguard",
+export const mwsMobileResolver: EntityResolver = {
+    id: "app:mws-mobile",
     priority: 50,
-    match: (dto) => dto.show["type"] === "Wireguard",
-    ctor: WireguardEntity,
+    match: (dto) => dto.show["type"] === "MwsMobile",
+    ctor: MwsMobileEntity,
 };
 
 export const appPlugin: ModelPlugin = {
     name: "app",
-    entities: [wireguardResolver],
+    entities: [mwsMobileResolver],
     replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
-export const appStatus: EntityStatus = "WG_NO_HANDSHAKE";
+export const appStatus: EntityStatus = "MWS_NO_LINK";
 ```
 
 Добавляйте в `EntityRegistry` каждую сущность приложения и каждый подкласс-замену.

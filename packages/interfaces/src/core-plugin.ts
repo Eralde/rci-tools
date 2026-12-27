@@ -24,6 +24,7 @@ import {BridgeEntity} from './entity/bridge.entity';
 import {ClatEntity, DsliteEntity, MaptEntity} from './entity/ip46';
 import {SegmentEntity} from './entity/segment';
 import {CdcEthernetEntity, UsbLteEntity, UsbModemEntity, UsbQmiEntity, YotaEntity} from './entity/mobile';
+import {WireguardEntity} from './entity/wireguard.entity';
 
 export const CORE_RESOLVER_PRIORITY = {
   IPOE: 400,
@@ -120,6 +121,13 @@ export const corePlugin: ModelPlugin = {
       ctor: SegmentEntity,
     },
     ...typeResolvers,
+    {
+      // New built-in type: below plugin priorities, so a plugin class still wins.
+      id: 'core:type:Wireguard',
+      priority: CORE_RESOLVER_PRIORITY.NEW_TYPE,
+      match: (dto) => entityType(dto) === DEVICE_INTERFACE_TYPE.Wireguard,
+      ctor: WireguardEntity,
+    },
     {
       id: 'core:common',
       priority: CORE_RESOLVER_PRIORITY.COMMON,

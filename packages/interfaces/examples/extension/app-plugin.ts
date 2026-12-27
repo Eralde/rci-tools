@@ -10,34 +10,34 @@ import {
   replaceEntityClass,
 } from '@rci-tools/interfaces';
 import {AppVlanEntity} from './app-vlan.entity';
-import {Wireguard} from './wireguard.capability';
-import {WireguardEntity} from './wireguard.entity';
+import {Mws} from './mws.capability';
+import {MwsMobileEntity} from './mws-mobile.entity';
 
 declare module '@rci-tools/interfaces' {
   interface EntityRegistry {
-    WireguardEntity: WireguardEntity;
+    MwsMobileEntity: MwsMobileEntity;
     AppVlanEntity: AppVlanEntity;
   }
 
   interface EntityStatusRegistry {
-    WG_NO_HANDSHAKE: true;
+    MWS_NO_LINK: true;
   }
 
   interface InterfaceTypeRegistry {
-    Wireguard: true;
+    MwsMobile: true;
   }
 }
 
-export const wireguardResolver: EntityResolver = {
-  id: 'app:wireguard',
+export const mwsMobileResolver: EntityResolver = {
+  id: 'app:mws-mobile',
   priority: 50,
-  match: (dto) => dto.show['type'] === 'Wireguard',
-  ctor: WireguardEntity,
+  match: (dto) => dto.show['type'] === 'MwsMobile',
+  ctor: MwsMobileEntity,
 };
 
 export const appPlugin: ModelPlugin = {
   name: 'app',
-  entities: [wireguardResolver],
+  entities: [mwsMobileResolver],
   replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
@@ -45,7 +45,7 @@ export type AppEntityKeysCheck = AssertNever<KeyMismatches<InterfaceEntityType>>
 
 class MisplacedEntity extends InterfaceEntity {
   public readonly roles: Roles = this.use(new Roles(this));
-  public readonly wg: Wireguard = this.use(new Wireguard(this));
+  public readonly wrong: Mws = this.use(new Mws(this));
 }
 
 // @ts-expect-error a capability stored under another key fails the check

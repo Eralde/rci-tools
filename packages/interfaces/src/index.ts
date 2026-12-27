@@ -48,6 +48,7 @@ export {UsbQmiEntity} from './entity/mobile/usb-qmi.entity';
 export {VlanEntity} from './entity/ethernet/vlan.entity';
 export {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
 export {WifiStationEntity} from './entity/wifi/wifi-station.entity';
+export {WireguardEntity} from './entity/wireguard.entity';
 export {XGigabitEthernetEntity} from './entity/ethernet/x-gigabit-ethernet.entity';
 export {YotaEntity} from './entity/mobile/yota.entity';
 export type {EntityCore} from './entity-core';
@@ -95,8 +96,16 @@ export {
   Roles,
   SimMobile,
   Wifi,
+  Wireguard,
 } from './capabilities';
-export type {InterlayerCreation, MobileConnectionInfo, WepKey, WepKeys} from './capabilities';
+export type {
+  InterlayerCreation,
+  MobileConnectionInfo,
+  WepKey,
+  WepKeys,
+  WireguardAllowedAddress,
+  WireguardPeer,
+} from './capabilities';
 
 // Fields reachable from entities and the field requirement API.
 export {
@@ -123,6 +132,7 @@ export {
   IpvcField,
   IpvcRolesField,
   IsegField,
+  ListenPortField,
   MAC_ADDRESS_MODE,
   MacAddressField,
   ObjectListField,

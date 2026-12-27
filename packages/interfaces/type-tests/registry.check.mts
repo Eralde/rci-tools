@@ -72,7 +72,7 @@ declare module '@rci-tools/interfaces' {
   }
 
   interface InterfaceTypeRegistry {
-    Wireguard: true;
+    MwsMobile: true;
   }
 
   interface EntityStatusRegistry {
@@ -120,6 +120,7 @@ declare const coreInterfaceLabels: Record<CoreInterfaceType, string>;
 export const interfaceLabels: Record<DeviceInterfaceType, string> = coreInterfaceLabels;
 
 export const wireguardPart: EntityTypePart = 'Wireguard';
+export const mwsMobilePart: EntityTypePart = 'MwsMobile';
 
 export const savedTraits: InterfaceTrait[] = ['MwsMobile', 'XGigabitEthernet', 'XGigabitEthernetPort'];
 
@@ -187,7 +188,7 @@ declare const LABELS: Record<DeviceInterfaceType, string>;
 export const getTypeLabel = (entity: InterfaceEntityType): string => {
   const type = entity.type;
 
-  if (type === 'Wireguard' || type === DEVICE_INTERFACE_TYPE.Vlan) {
+  if (type === 'MwsMobile' || type === DEVICE_INTERFACE_TYPE.Wireguard) {
     return type;
   }
 

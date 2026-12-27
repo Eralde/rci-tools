@@ -49,6 +49,7 @@ const ALL_TYPE_CLASS_NAMES = [
   'VlanEntity',
   'WifiMasterEntity',
   'WifiStationEntity',
+  'WireguardEntity',
   'XGigabitEthernetEntity',
   'YotaEntity',
 ];
@@ -446,15 +447,15 @@ describe('CommonEntity Isp capability', () => {
     const fixture = loadScenario('status-details');
     const entity = scenarioModel('status-details', fixture.runtime)
       .fromResponses(fixture.responses)
-      .get('Wireguard0');
+      .get('MwsMobile10');
 
     if (!entity || !has(entity, Isp)) {
-      throw new Error('Status-details fixture is missing Isp on Wireguard0');
+      throw new Error('Status-details fixture is missing Isp on MwsMobile10');
     }
 
     expect(entity.isp.global.writeConfig({isEnabled: true})).toEqual([{
       path: 'interface',
-      data: {ip: {global: {auto: true}}, name: 'Wireguard0'},
+      data: {ip: {global: {auto: true}}, name: 'MwsMobile10'},
       extractData: false,
     }]);
   });

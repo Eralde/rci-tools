@@ -110,14 +110,43 @@ Shared behavior is provided by capabilities stored under their key:
 | `DslLink`                 | `dsl`           | related DSL / IPVC operations                   |
 | `Include`                 | `include`       | included entities and queries                   |
 | `Deletable` / `Creatable` | `lifecycle`     | creation and deletion queries                   |
+| `Wireguard`               | `wireguard`     | `publicKey`, `listenPort`, `peers`              |
 
 Not every entity has every capability. Use `has()` before accessing an optional
 capability.
 
-`Isp` requires `Ipv4`. On `CommonEntity` (unmodelled types such as `MwsMobile`
-and `Wireguard`), `isp` exists only when the device reports the `Ip` trait for
-the interface; check it with `has()`. `isp` does not mean that the interface is
-an internet connection: `isp.global.isEnabled` says that.
+`Isp` requires `Ipv4`. On `CommonEntity` (unmodelled types such as `MwsMobile`),
+`isp` exists only when the device reports the `Ip` trait for the interface;
+check it with `has()`. `isp` does not mean that the interface is an internet
+connection: `isp.global.isEnabled` says that.
+
+For `type: 'Wireguard'`, the model builds `WireguardEntity`. It keeps `roles`,
+`ip`, `isp`, `igmp` and `lifecycle` from `CommonEntity` and adds `ipv6`, a
+writable `ip.mtu` and the `wireguard` capability. `wireguard.publicKey` reads
+the public key. `wireguard.listenPort` is a field for the saved port;
+`wireguard.getCurrentListenPort()` returns the live port. `wireguard.peers`
+joins the live peer list from `show interface` with the saved peer settings
+from `show sc interface` by key. Each peer has `publicKey`, `name` (live
+description, then saved comment; `null` when empty), `endpoint` (configured
+`host:port` from settings), `online`, `enabled`, `rxBytes`, `txBytes`,
+`keepalive` (seconds, from settings), `allowedAddresses` (mask is dotted for
+IPv4 and a prefix length for IPv6), `via` and `hasSharedKey`. A peer present in
+only one reply has `null` for fields from the missing side. `hasSharedKey` is
+only a boolean; the capability does not return the key (the saved reply still
+holds it in `entity.dto.sc`). `isp` keeps the type `Isp | undefined` and is
+present only with the `Ip` trait.
+
+```typescript
+import { WireguardEntity } from "@rci-tools/interfaces";
+
+const vpn = collection.get("Wireguard0");
+
+if (vpn instanceof WireguardEntity) {
+    for (const peer of vpn.wireguard.peers) {
+        console.log(peer.name, peer.online, peer.rxBytes, peer.txBytes);
+    }
+}
+```
 
 ### Traits
 
@@ -211,7 +240,8 @@ A collection is a "snapshot" of the device's network interfaces: each entity
 is built from the replies passed when the collection was created. The model
 chooses the entity class by the `type` field of the `show.interface` reply:
 for example, `Vlan` gets `VlanEntity`, `PPPoE` gets `PppoeEntity`,
-and an unknown type gets `CommonEntity` (with `ip`, and with `isp` when the
+`Wireguard` gets `WireguardEntity`, and an unknown type gets `CommonEntity`
+(with `ip`, and with `isp` when the
 reply has the `Ip` trait). Interfaces configured through
 an interlayer (`ipoe`, `ipvc`) and segments (`iseg`) are recognized
 from the `show.sc.*` replies before the type is checked. How to add your own
@@ -386,7 +416,7 @@ if (hostname.isAvailable()) {
 collection was built, an `EntityStatusInfo`:
 
 - `status`: a key from `ENTITY_STATUS` (for example `CONNECTED`, `DISABLED`,
-  `FAIL_LINK`, `FAIL_IPV4`) or an application status from
+  `FAIL_LINK`, `FAIL_IPV4`, `NO_HANDSHAKE`) or an application status from
   `EntityStatusRegistry`. The package returns keys; the text is up to the
   application.
 - `type`: how to show the status: `SUCCESS`, `WARNING`, `INFO` or `SPECIAL`.
@@ -534,12 +564,11 @@ Status processors:
   processor maps a disabled `conf` layer to `DISABLED`. Since `conf` comes
   before `link`, that result stops the search before an app `link` processor
   runs.
-- Register application statuses in `EntityStatusRegistry`. For example, an
-  enabled WireGuard interface can have `link: "pending"` and
-  `details.wireguard.status: "pending"` while its peer has `online: false`;
-  the example's
-  [`wireguard.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/wireguard.processor.ts)
-  returns `WG_NO_HANDSHAKE`.
+- Register application statuses in `EntityStatusRegistry`. For example, the
+  extension example's
+  [`mws.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/mws.processor.ts)
+  returns `MWS_NO_LINK` when the link layer is pending and has a pending
+  Ethernet detail.
 
 <a name="plugins"></a>
 
@@ -550,15 +579,16 @@ Status processors:
 uses to choose the entity class for an interface from a device reply. A resolver
 has a `match(dto)` function that decides whether it fits the interface,
 and a `ctor` class the model creates in that case. This lets an application
-create its own entity classes, for example `WireguardEntity` for interfaces
-of type `Wireguard`. A plugin resolver's `id` must not match the ID
+create its own entity classes, for example `MwsMobileEntity` for interfaces
+of type `MwsMobile`. A plugin resolver's `id` must not match the ID
 of a built-in resolver.
 
 Plugin resolver priorities are 1 to 99; they are checked in descending order.
-Built-in resolvers use priority 100 and above, and the `CommonEntity` fallback
-uses 0. So a plugin resolver is checked only when no built-in resolver fits
-the reply. If two plugins give resolvers the same `id`, the later plugin's
-resolver replaces the earlier one.
+Current built-in types use priority 100 and above, and the `CommonEntity`
+fallback uses 0. Types added later to the package use a priority between 0 and
+1, so a plugin resolver wins over those; for current types use
+`replaceEntityClass()`. If two plugins give resolvers the same `id`, the later
+plugin's resolver replaces the earlier one.
 
 An application class that takes over an unmodelled type from `CommonEntity`
 should keep `isp` when the device reports the `Ip` trait.
@@ -613,9 +643,9 @@ declaration merging. Put one such block in the plugin file. If an entity
 declares `roles`, give it the `Roles` type; otherwise TypeScript can report
 a circular type inference error. The
 [extension example](https://github.com/Eralde/rci-tools/tree/master/packages/interfaces/examples/extension)
-contains `WireguardEntity`, `AppVlanEntity`, the `Wireguard` capability, and
-tests against saved replies from a real device. Its status processor is in
-`wireguard.processor.ts`.
+contains `MwsMobileEntity`, `AppVlanEntity` with its own field, the `Mws`
+capability, and the `MWS_NO_LINK` status; its tests use sample replies. The
+status processor is in `mws.processor.ts`.
 
 ```typescript
 import { replaceEntityClass, VlanEntity } from "@rci-tools/interfaces";
@@ -625,37 +655,37 @@ import type {
     ModelPlugin,
 } from "@rci-tools/interfaces";
 import { AppVlanEntity } from "./app-vlan.entity";
-import { WireguardEntity } from "./wireguard.entity";
+import { MwsMobileEntity } from "./mws-mobile.entity";
 
 declare module "@rci-tools/interfaces" {
     interface EntityRegistry {
-        WireguardEntity: WireguardEntity;
+        MwsMobileEntity: MwsMobileEntity;
         AppVlanEntity: AppVlanEntity;
     }
 
     interface InterfaceTypeRegistry {
-        Wireguard: true;
+        MwsMobile: true;
     }
 
     interface EntityStatusRegistry {
-        WG_NO_HANDSHAKE: true;
+        MWS_NO_LINK: true;
     }
 }
 
-export const wireguardResolver: EntityResolver = {
-    id: "app:wireguard",
+export const mwsMobileResolver: EntityResolver = {
+    id: "app:mws-mobile",
     priority: 50,
-    match: (dto) => dto.show["type"] === "Wireguard",
-    ctor: WireguardEntity,
+    match: (dto) => dto.show["type"] === "MwsMobile",
+    ctor: MwsMobileEntity,
 };
 
 export const appPlugin: ModelPlugin = {
     name: "app",
-    entities: [wireguardResolver],
+    entities: [mwsMobileResolver],
     replace: [replaceEntityClass(VlanEntity, AppVlanEntity)],
 };
 
-export const appStatus: EntityStatus = "WG_NO_HANDSHAKE";
+export const appStatus: EntityStatus = "MWS_NO_LINK";
 ```
 
 Add every application entity and every replacement subclass to `EntityRegistry`.

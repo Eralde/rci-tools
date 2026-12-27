@@ -1,21 +1,51 @@
 import type {DeviceProfile, DeviceResponses} from '@rci-tools/interfaces';
 
-// KN-3811, firmware 6.00. WireGuard show/sc replies; keys are redacted in the saved capture.
-// Trimmed to the fields this example reads.
-export const wireguardReplies: DeviceResponses = {
+export const mwsMobileReplies: DeviceResponses = {
   show: {
-    Wireguard0: {
-      id: 'Wireguard0',
-      type: 'Wireguard',
-      description: 'Wireguard VPN Server',
-      traits: ['Ip', 'Ip6', 'Wireguard'],
+    MwsMobile10: {
+      id: 'MwsMobile10',
+      type: 'MwsMobile',
+      description: 'Extender modem',
+      traits: ['Mobile', 'Mac', 'Ethernet', 'Ip', 'Ip6', 'Supplicant', 'EthernetIp', 'Bridge', 'MwsMobile'],
+      link: 'up',
+      connected: 'no',
+      state: 'up',
+      mtu: 1500,
+      ipv6: {},
+      mws: {
+        cid: '00000000-0000-0000-0000-000000000000',
+        interface: 'UsbLte0',
+      },
+      summary: {
+        layer: {
+          conf: 'running',
+          link: 'pending',
+          ipv4: 'disabled',
+          ipv6: 'disabled',
+          ctrl: 'running',
+        },
+      },
+      details: {
+        'base': {layer: 'conf', status: 'running', age: 10},
+        'ethernet': {layer: 'link', status: 'pending', age: 10},
+        'l3-base': {layer: 'ctrl', status: 'running', age: 10},
+        'ip': {layer: 'ipv4', status: 'disabled', age: 10},
+        'ip6': {layer: 'ipv6', status: 'disabled', age: 10},
+      },
+    },
+    MwsMobile11: {
+      id: 'MwsMobile11',
+      type: 'MwsMobile',
+      description: 'Extender modem 2',
+      traits: ['Mobile', 'Mac', 'Ethernet', 'Ip', 'Ip6', 'Supplicant', 'EthernetIp', 'Bridge', 'MwsMobile'],
       link: 'down',
       connected: 'no',
       state: 'down',
-      wireguard: {
-        'public-key': '<redacted>',
-        'listen-port': 41495,
-        'status': 'down',
+      mtu: 1500,
+      ipv6: {},
+      mws: {
+        cid: '00000000-0000-0000-0000-000000000001',
+        interface: 'UsbLte1',
       },
       summary: {
         layer: {
@@ -27,67 +57,30 @@ export const wireguardReplies: DeviceResponses = {
         },
       },
       details: {
-        'base': {layer: 'conf', status: 'disabled', age: 1737},
-        'l3-base': {layer: 'ctrl', status: 'running', age: 1737},
-        'ip': {layer: 'ipv4', status: 'running', age: 1737},
-        'ip6': {layer: 'ipv6', status: 'disabled', age: 1737},
-        'wireguard': {layer: 'link', status: 'running', age: 1737},
-      },
-    },
-    // Wireguard1: enabled, one peer that never answers (KN-3811, captured 2026-12-19).
-    Wireguard1: {
-      id: 'Wireguard1',
-      type: 'Wireguard',
-      description: '_test',
-      traits: ['Ip', 'Ip6', 'Wireguard'],
-      link: 'down',
-      connected: 'no',
-      state: 'up',
-      wireguard: {
-        'public-key': '<redacted>',
-        'listen-port': 43347,
-        'status': 'up',
-        'peer': [{
-          'public-key': '<redacted>',
-          'last-handshake': 2147483647,
-          'online': false,
-        }],
-      },
-      summary: {
-        layer: {
-          conf: 'running',
-          link: 'pending',
-          ipv4: 'pending',
-          ipv6: 'pending',
-          ctrl: 'pending',
-        },
-      },
-      details: {
-        'base': {layer: 'conf', status: 'running', age: 272},
-        'l3-base': {layer: 'ctrl', status: 'running', age: 274},
-        'ip': {layer: 'ipv4', status: 'running', age: 274},
-        'ip6': {layer: 'ipv6', status: 'running', age: 271},
-        'wireguard': {layer: 'link', status: 'pending', age: 274},
+        base: {layer: 'conf', status: 'disabled', age: 10},
       },
     },
   },
   sc: {
-    Wireguard0: {
-      description: 'Wireguard VPN Server',
+    MwsMobile10: {
+      description: 'Extender modem',
       ip: {
-        'address': {address: '172.16.6.1', mask: '255.255.255.0'},
-        'mtu': '1324',
+        'address': {address: '192.0.2.20', mask: '255.255.255.0'},
+        'mtu': '1500',
         'name-servers': true,
       },
-      wireguard: {
-        'listen-port': {port: 41495},
+    },
+    MwsMobile11: {
+      description: 'Extender modem 2',
+      ip: {
+        'address': {address: '192.0.2.21', mask: '255.255.255.0'},
+        'mtu': '1500',
+        'name-servers': true,
       },
     },
   },
 };
 
-// KN-4310, firmware 6.00. VLAN show/sc replies; the sc hostname 'Keenetic-8934' is replaced with 'home-vlan'.
-// Trimmed to the fields this example reads.
 export const vlanReplies: DeviceResponses = {
   show: {
     'GigabitEthernet0': {
@@ -124,4 +117,4 @@ export const vlanReplies: DeviceResponses = {
   },
 };
 
-export const routerRuntime: DeviceProfile = {mode: 'router', components: {wireguard: true}, features: {}};
+export const routerRuntime: DeviceProfile = {mode: 'router', components: {}, features: {}};

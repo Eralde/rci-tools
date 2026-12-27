@@ -5,6 +5,7 @@ import type {PortEntity} from './entity/port.entity';
 import type {L2tpEntity, PppoeEntity, PptpEntity} from './entity/tunnel';
 import type {ClatEntity, DsliteEntity, MaptEntity} from './entity/ip46';
 import type {BridgeEntity} from './entity/bridge.entity';
+import type {WireguardEntity} from './entity/wireguard.entity';
 import type {
   FastEthernetEntity,
   GigabitEthernetEntity,
@@ -52,6 +53,7 @@ export const DEVICE_INTERFACE_TYPE = {
   PPPoE: 'PPPoE',
   PPTP: 'PPTP',
   L2TP: 'L2TP',
+  Wireguard: 'Wireguard',
 
   // - other -
   Bridge: 'Bridge',
@@ -210,7 +212,7 @@ export type IndestructibleEntityType =
   | XGigabitEthernetEntity;
 
 // These entities can be removed, but cannot be created manually.
-export type DeletableOnlyEntityType = CommonEntity | DslEntity;
+export type DeletableOnlyEntityType = CommonEntity | DslEntity | WireguardEntity;
 
 export type CoreEntityType =
   | IndestructibleEntityType

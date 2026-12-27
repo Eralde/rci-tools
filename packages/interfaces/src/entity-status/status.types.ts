@@ -72,6 +72,9 @@ export const ENTITY_STATUS = {
   // Ethernet port is switched off
   FAIL_PORT_DISABLED: 'FAIL_PORT_DISABLED',
 
+  // WireGuard has peers, but no peer is online
+  NO_HANDSHAKE: 'NO_HANDSHAKE',
+
   // no IPv4 address via DHCP/IPCP/...,
   // no manually configured IPv4 address
   NO_IPV4: 'NO_IPV4',

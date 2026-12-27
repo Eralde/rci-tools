@@ -121,6 +121,7 @@ import type {
   LayerProcessor,
   LayerProcessorConf,
   LayerStatus,
+  ListenPortField,
   MacAddressConfiguration,
   MacAddressField,
   MaptEntity,
@@ -180,6 +181,10 @@ import type {
   WifiEncryption,
   WifiMasterEntity,
   WifiStationEntity,
+  Wireguard,
+  WireguardAllowedAddress,
+  WireguardEntity,
+  WireguardPeer,
   With,
   WritableField,
   XGigabitEthernetEntity,
@@ -309,6 +314,7 @@ export type PublicTypes = [
   InterlayerName,
   LayerName,
   LayerStatus,
+  ListenPortField,
   NetworkRole,
   IpoeListItem,
   IpvcListItem,
@@ -357,6 +363,10 @@ export type PublicTypes = [
   WifiEncryption,
   WifiMasterEntity,
   WifiStationEntity,
+  Wireguard,
+  WireguardAllowedAddress,
+  WireguardEntity,
+  WireguardPeer,
   With<typeof Ipv4>,
   WritableField<unknown>,
   XGigabitEthernetEntity,
@@ -367,6 +377,8 @@ export type InternalTypes = [Constructable, GenericObject, StringMap, Values<{ke
 
 expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
 expectTypeOf<CommonEntity['isp']>().toEqualTypeOf<Isp | undefined>();
+expectTypeOf<WireguardEntity['isp']>().toEqualTypeOf<Isp | undefined>();
+expectTypeOf<Wireguard['listenPort']>().toEqualTypeOf<ListenPortField>();
 expectTypeOf<EntityCore['type']>().toEqualTypeOf<DeviceInterfaceType | (string & {})>();
 expectTypeOf<EntityTypeInfo['parts']>().toEqualTypeOf<Array<EntityTypePart | (string & {})>>();
 expectTypeOf<EntityStatus>().toEqualTypeOf<CoreEntityStatus>();

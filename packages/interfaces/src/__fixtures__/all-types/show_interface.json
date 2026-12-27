@@ -25,5 +25,6 @@
   "GigabitEthernet0/MapT0": {"id":"GigabitEthernet0/MapT0","type":"MapT","traits":["Ip46"]},
   "GigabitEthernet0/DsLite0": {"id":"GigabitEthernet0/DsLite0","type":"DsLite","traits":["Ip46"]},
   "GigabitEthernet0/Clat0": {"id":"GigabitEthernet0/Clat0","type":"Clat","traits":["Ip46"]},
-  "GigabitEthernet1": {"id":"GigabitEthernet1","type":"GigabitEthernet"}
+  "GigabitEthernet1": {"id":"GigabitEthernet1","type":"GigabitEthernet"},
+  "Wireguard0": {"id":"Wireguard0","type":"Wireguard"}
 }
