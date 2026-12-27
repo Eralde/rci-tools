@@ -14,8 +14,8 @@ export abstract class Ip46Entity extends InterfaceEntity {
     super(dto, ctx, collection);
   }
 
-  public abstract getCurrentSource(): string;
-  public abstract getCurrentDestination(): string;
+  public abstract getCurrentSource(): string | null;
+  public abstract getCurrentDestination(): string | null;
 
   public isConnected(): boolean {
     const status = this.dto.show;

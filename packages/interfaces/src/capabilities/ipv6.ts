@@ -36,7 +36,7 @@ export class Ipv6 extends Capability<'ipv6'> {
 
   public getCurrentAddresses(includeLinkLocal: boolean = false): string[] {
     const addresses = showData(this.entity.dto)?.ipv6?.addresses;
-    const list = (addresses ?? []) as CurrentIpv6Address[];
+    const list = Array.isArray(addresses) ? addresses as CurrentIpv6Address[] : [];
 
     return list
       .map((item) => item?.address ?? '')

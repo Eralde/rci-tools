@@ -9,12 +9,14 @@ import {
   StringField,
   unavailable,
 } from '../fields';
-import {Ipv4Helper} from '../rci';
+import {Ipv4Helper, StringHelper} from '../rci';
 import {Ipv4LayerProcessor} from '../entity-status';
 import {Capability, type With, has} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 import {showData} from '../entity-model.types';
 import {DnsServerHelper, type DnsServerRecord} from '../helpers';
+
+const isDottedIpv4Mask = (mask: string): boolean => /^\d{1,3}(\.\d{1,3}){3}$/.test(mask);
 
 export class Ipv4 extends Capability<'ip'> {
   public static readonly key = 'ip';
@@ -52,31 +54,37 @@ export class Ipv4 extends Capability<'ip'> {
     );
   }
 
-  public getSubnetString(): string {
-    const addressConfig = this.address.readConfig();
-    const address = this.getCurrentAddress() || addressConfig.address;
-    const mask = this.getCurrentMask() || addressConfig.mask;
+  public getCurrentSubnet(): string | null {
+    const address = this.getCurrentAddress();
+    const mask = this.getCurrentMask();
 
-    return address && mask ? `${address}/${Ipv4Helper.maskToCidr(mask)}` : '';
+    return address !== null && mask !== null && isDottedIpv4Mask(mask)
+      ? `${address}/${Ipv4Helper.maskToCidr(mask)}`
+      : null;
   }
 
-  public getSubnetSize(): number | null {
-    const subnetSize = Number(this.getSubnetString().split('/')[1]);
+  public getCurrentPrefixLength(): number | null {
+    const mask = this.getCurrentMask();
 
-    return Number.isNaN(subnetSize) ? null : subnetSize;
+    return mask === null || !isDottedIpv4Mask(mask) ? null : Ipv4Helper.maskToCidr(mask);
   }
 
-  public getCurrentAddress(): string {
-    return String(showData(this.entity.dto)?.address ?? '');
+  public getCurrentAddress(): string | null {
+    return StringHelper.readCurrentText(showData(this.entity.dto)?.address);
   }
 
-  public getCurrentMask(): string {
-    return String(showData(this.entity.dto)?.mask ?? '');
+  public getCurrentMask(): string | null {
+    return StringHelper.readCurrentText(showData(this.entity.dto)?.mask);
   }
 
-  public hasConflictWith(): With<typeof Ipv4> | null {
-    const conflict = showData(this.entity.dto)?.conflict?.interface;
-    const entity = findDeviceEntity(this.entity, String(conflict ?? ''));
+  public getConflictEntity(): With<typeof Ipv4> | null {
+    const conflict = StringHelper.readCurrentText(showData(this.entity.dto)?.conflict?.interface);
+
+    if (conflict === null) {
+      return null;
+    }
+
+    const entity = findDeviceEntity(this.entity, conflict);
 
     return entity && has(entity, Ipv4) ? entity : null;
   }

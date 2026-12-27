@@ -128,7 +128,6 @@ import type {
   MaptEntity,
   MinimalIpoeModel,
   Mobile,
-  MobileConnectionInfo,
   MobilePdp,
   ModelContext,
   ModelLogger,
@@ -309,7 +308,6 @@ export type PublicTypes = [
   MaptEntity,
   MinimalIpoeModel,
   Mobile,
-  MobileConnectionInfo,
   MobilePdp,
   NumberField,
   ModelContext,
@@ -414,11 +412,36 @@ expectTypeOf<InterfaceEntityType>().toEqualTypeOf<CoreEntityType>();
 expectTypeOf<ModelPlugin['replace']>().toEqualTypeOf<EntityClassReplacement[] | undefined>();
 expectTypeOf<ReturnType<typeof import('./index').replaceEntityClass>>().toEqualTypeOf<EntityClassReplacement>();
 expectTypeOf<InterfaceEntity['hasTrait']>().toEqualTypeOf<(trait: InterfaceTrait) => boolean>();
-expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string>();
+expectTypeOf<InterfaceEntity['getCurrentGroup']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<InterfaceEntity['getCurrentUptime']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<InterfaceEntity['getCurrentMac']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<InterfaceEntity['getCurrentUsedBy']>().toEqualTypeOf<() => string[]>();
+expectTypeOf<Ipv4['getCurrentAddress']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Ipv4['getCurrentMask']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Ipv4['getCurrentSubnet']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Ipv4['getCurrentPrefixLength']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<Ipv4['getConflictEntity']>().toEqualTypeOf<() => With<typeof Ipv4> | null>();
+expectTypeOf<Isp['getCurrentPriority']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<Mobile['getCurrentImei']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Mobile['getCurrentModemName']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Mobile['getCurrentStandard']>().toEqualTypeOf<() => CellularStandard | null>();
+expectTypeOf<Mobile['getCurrentApn']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Mobile['getCurrentOperatorName']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Mobile['getCurrentSignalLevel']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<ExtendedMobile['getCurrentSimState']>().toEqualTypeOf<() => SimCardState | null>();
+expectTypeOf<ExtendedMobile['getCurrentPinAttempts']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<ExtendedMobile['getCurrentPhone']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<ExtendedMobile['makeSetPinCodeQueries']>().toEqualTypeOf<(pin: string) => RciQuery[]>();
+expectTypeOf<Mobile['makeUsbPowerCycleQueries']>().toEqualTypeOf<(pause: number) => RciQuery[]>();
+expectTypeOf<UsbLteEntity['roaming']>().toEqualTypeOf<BooleanField>();
+expectTypeOf<DslEntity['getCurrentOpmode']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<ClatEntity['getCurrentSource']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<ClatEntity['getCurrentDestination']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<YotaEntity['getCurrentWebAddress']>().toEqualTypeOf<() => string | null>();
 expectTypeOf<Mobile['cellularMode']>().toEqualTypeOf<EnumField<CELLULAR_MODE>>();
-expectTypeOf<PortEntity['link']>().toEqualTypeOf<PortLink>();
-expectTypeOf<PortEntity['medium']>().toEqualTypeOf<PortMedium>();
-expectTypeOf<PortEntity['sfp']>().toEqualTypeOf<PortSfp | null>();
+expectTypeOf<PortEntity['getCurrentLink']>().toEqualTypeOf<() => PortLink>();
+expectTypeOf<PortEntity['getCurrentMedium']>().toEqualTypeOf<() => PortMedium>();
+expectTypeOf<PortEntity['getCurrentSfp']>().toEqualTypeOf<() => PortSfp | null>();
 expectTypeOf<PortSfp['module']>().toEqualTypeOf<SfpModule | null>();
 expectTypeOf<SfpModule['ddmi']>().toEqualTypeOf<SfpDdmi | null>();
 expectTypeOf<SnapshotQuery['key']>().toEqualTypeOf<SnapshotQueryKey>();

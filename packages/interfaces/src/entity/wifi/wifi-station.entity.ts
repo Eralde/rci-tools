@@ -9,7 +9,7 @@ import type {
 } from '../../entity-model.types';
 import {WIFI_MASTER_ID} from '../../entity-model.constants';
 import {WifiProcessor} from '../../entity-status';
-import {WIFI_BAND, type WifiBand} from '../../rci';
+import {StringHelper, WIFI_BAND, type WifiBand} from '../../rci';
 import {InterfaceEntity} from '../interface.entity';
 
 export class WifiStationEntity extends InterfaceEntity {
@@ -30,9 +30,7 @@ export class WifiStationEntity extends InterfaceEntity {
   }
 
   public getCurrentSsid(): string | null {
-    const ssid = this.dto.show?.['ssid'];
-
-    return typeof ssid === 'string' && ssid !== '' ? ssid : null;
+    return StringHelper.readCurrentText(this.dto.show?.['ssid']);
   }
 }
 

@@ -15,8 +15,8 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mobile = this.use(new ExtendedMobile(this, {auth: this.auth}));
-  public readonly isRoamingEnabled = new BooleanField(this, 'mobile.roaming');
+  public readonly mobile = this.use(new ExtendedMobile(this));
+  public readonly roaming = new BooleanField(this, 'mobile.roaming');
   public readonly plmn = new WrappedStringField(this, 'mobile.operator', 'plmn');
   public readonly mobilePdp = new EnumField<MobilePdp>(this, MOBILE_PDP.IPV4, 'mobile.pdp');
 
@@ -24,9 +24,5 @@ export abstract class MobileExtendedEntity extends InterfaceEntity {
     super(dto, ctx, collection);
     this.plugProcessor(MobileProcessor);
     this.plugProcessor(UsbProcessor);
-  }
-
-  public isInternalModem(): boolean {
-    return this.mobile.isInternalModem();
   }
 }

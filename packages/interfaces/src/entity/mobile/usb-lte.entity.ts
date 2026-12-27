@@ -11,7 +11,7 @@ export class UsbLteEntity extends MobileExtendedEntity {
   public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.UsbLte;
 
   public override getTypeInfo(): EntityTypeInfo {
-    if (this.isInternalModem()) {
+    if (this.mobile.isInternalModem()) {
       return {parts: [CUSTOM_INTERFACE_TYPE.INTERNAL_LTE_MODEM]};
     }
 

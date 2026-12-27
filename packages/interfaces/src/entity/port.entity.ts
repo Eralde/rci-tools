@@ -11,7 +11,7 @@ import {
   showData,
 } from '../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
-import {NETWORK_ROLE, type NetworkRole} from '../rci';
+import {NETWORK_ROLE, StringHelper, type NetworkRole} from '../rci';
 import {InterfaceEntity} from './interface.entity';
 
 export interface PortLink {
@@ -88,10 +88,6 @@ const parseToggle = (value: unknown): boolean | null => {
   return null;
 };
 
-const readString = (value: unknown): string | null => {
-  return typeof value === 'string' ? value : null;
-};
-
 const portListIncludes = (value: unknown, label: string): boolean => {
   if (typeof value !== 'string' || label.length === 0) {
     return false;
@@ -103,20 +99,20 @@ const portListIncludes = (value: unknown, label: string): boolean => {
 const readSfpModule = (sfp: RawSfpData): SfpModule | null => {
   const vendorData: unknown = sfp.vendor;
   const vendor = _.isPlainObject(vendorData) ? (vendorData as RawSfpVendor) : null;
-  const model = readString(sfp.model);
+  const model = StringHelper.readCurrentText(sfp.model);
 
-  if (vendor === null && !(model && model.length > 0)) {
+  if (vendor === null && model === null) {
     return null;
   }
 
   const hasDdmi = ['temperature', 'vcc', 'tx-bias', 'tx-power', 'rx-power'].some((key) => _.has(sfp, key));
 
   return {
-    vendor: vendor ? readString(vendor.name) : null,
-    partNumber: vendor ? readString(vendor['part-number']) : null,
-    serialNumber: vendor ? readString(vendor['serial-number']) : null,
+    vendor: vendor ? StringHelper.readCurrentText(vendor.name) : null,
+    partNumber: vendor ? StringHelper.readCurrentText(vendor['part-number']) : null,
+    serialNumber: vendor ? StringHelper.readCurrentText(vendor['serial-number']) : null,
     model,
-    connector: readString(sfp.connector),
+    connector: StringHelper.readCurrentText(sfp.connector),
     ddmi: hasDdmi
       ? {
           temperatureC: parseNumber(sfp.temperature),
@@ -209,12 +205,12 @@ export class PortEntity extends InterfaceEntity {
   public readonly switchId: string = this.name.split('/')[0] ?? '';
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
-  public get link(): PortLink {
+  public getCurrentLink(): PortLink {
     const show = showData(this.dto);
 
     return {
       speedMbps: parseNumber(show?.speed),
-      duplex: readString(show?.duplex),
+      duplex: StringHelper.readCurrentText(show?.duplex),
       autoNegotiation: parseToggle(show?.['auto-negotiation']),
       flowControl: parseToggle(show?.['flow-control']),
       eee: parseToggle(show?.eee),
@@ -222,7 +218,7 @@ export class PortEntity extends InterfaceEntity {
     };
   }
 
-  public get medium(): PortMedium {
+  public getCurrentMedium(): PortMedium {
     if (!_.has(this.dto.show, 'sfp')) {
       return 'ethernet';
     }
@@ -250,7 +246,7 @@ export class PortEntity extends InterfaceEntity {
     return null;
   }
 
-  public get sfp(): PortSfp | null {
+  public getCurrentSfp(): PortSfp | null {
     const sfpData: unknown = showData(this.dto)?.sfp;
 
     if (!_.isPlainObject(sfpData)) {

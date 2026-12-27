@@ -189,7 +189,37 @@ const sfpCases: Array<{
 
 describe('PortEntity link', () => {
   it.each(linkCases)('maps reply fields for $name', ({show, expected}) => {
-    expect(makePort(show).link).toEqual(expected);
+    expect(makePort(show).getCurrentLink()).toEqual(expected);
+  });
+
+  it('normalizes empty and malformed live fields while preserving zero', () => {
+    const port = makePort({
+      ...makeEnvelope(),
+      'speed': '0',
+      'duplex': '',
+      'last-change': 'not-a-number',
+      'auto-negotiation': 'unknown',
+    });
+
+    expect(port.getCurrentLink()).toEqual({
+      speedMbps: 0,
+      duplex: null,
+      autoNegotiation: null,
+      flowControl: null,
+      eee: null,
+      lastChangeSeconds: null,
+    });
+  });
+
+  it('keeps HEAD parsing for live port readings', () => {
+    const port = makePort({
+      ...makeEnvelope(),
+      'speed': '12abc',
+      'last-change': '1 000',
+    });
+
+    expect(port.getCurrentLink().speedMbps).toBe(12);
+    expect(port.getCurrentLink().lastChangeSeconds).toBe(1);
   });
 });
 
@@ -199,8 +229,8 @@ describe('PortEntity SFP and medium', () => {
     ({show, sfp, medium, isSfpPort, isComboPort, isSfpTransceiverActive}) => {
       const port = makePort(show);
 
-      expect(port.sfp).toEqual(sfp);
-      expect(port.medium).toBe(medium);
+      expect(port.getCurrentSfp()).toEqual(sfp);
+      expect(port.getCurrentMedium()).toBe(medium);
       expect(port.isSfpPort()).toBe(isSfpPort);
       expect(port.isComboPort()).toBe(isComboPort);
       expect(port.isSfpTransceiverActive()).toBe(isSfpTransceiverActive);
@@ -210,7 +240,7 @@ describe('PortEntity SFP and medium', () => {
   it('recognizes a module from a non-empty model without a vendor object', () => {
     const port = makePort({...makeEnvelope(), sfp: {model: 'generic'}});
 
-    expect(port.sfp).toEqual({
+    expect(port.getCurrentSfp()).toEqual({
       combo: false,
       module: {
         vendor: null,
@@ -223,11 +253,30 @@ describe('PortEntity SFP and medium', () => {
     });
   });
 
+  it('normalizes empty vendor text while preserving the reported module block', () => {
+    const port = makePort({
+      ...makeEnvelope(),
+      sfp: {model: '', connector: '', vendor: {'name': '', 'part-number': '', 'serial-number': ''}},
+    });
+
+    expect(port.getCurrentSfp()).toEqual({
+      combo: false,
+      module: {
+        vendor: null,
+        partNumber: null,
+        serialNumber: null,
+        model: null,
+        connector: null,
+        ddmi: null,
+      },
+    });
+  });
+
   it('returns null for an unparseable DDMI value while keeping other readings', () => {
     const sfp = comboSfpActive['sfp'] as Record<string, unknown>;
     const port = makePort({...comboSfpActive, sfp: {...sfp, temperature: 'unknown'}});
 
-    expect(port.sfp?.module?.ddmi).toEqual({
+    expect(port.getCurrentSfp()?.module?.ddmi).toEqual({
       temperatureC: null,
       vccV: 3.29,
       txBiasMa: 14.2,
@@ -409,8 +458,9 @@ describe('InterfaceEntity current MAC', () => {
 
   it.each([
     {name: 'absent', show: makeEnvelope()},
+    {name: 'empty', show: {...makeEnvelope(), mac: ''}},
     {name: 'not a string', show: {...makeEnvelope(), mac: null}},
-  ])('returns an empty string when show.mac is $name', ({show}) => {
-    expect(makePort(show).getCurrentMac()).toBe('');
+  ])('returns null when show.mac is $name', ({show}) => {
+    expect(makePort(show).getCurrentMac()).toBeNull();
   });
 });

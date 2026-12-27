@@ -19,6 +19,10 @@ import {Capability, has} from './capability';
 import {BaseField} from './fields';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
 import {UsbModemEntity} from './entity/mobile/usb-modem.entity';
+import {UsbLteEntity} from './entity/mobile/usb-lte.entity';
+import {ClatEntity} from './entity/ip46/clat.entity';
+import {YotaEntity} from './entity/mobile/yota.entity';
+import {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
 
 const runtime: DeviceProfile = {
   mode: 'router',
@@ -54,6 +58,59 @@ const ALL_TYPE_CLASS_NAMES = [
   'XGigabitEthernetEntity',
   'YotaEntity',
 ];
+
+const liveStateResponses = {
+  show: {
+    Bridge0: {
+      id: 'Bridge0',
+      type: 'Bridge',
+      group: '',
+      uptime: '0',
+      mac: '',
+      usedby: ['Bridge1', '', 4],
+      address: '',
+      mask: '',
+      conflict: {interface: ''},
+    },
+    Bridge1: {
+      id: 'Bridge1',
+      type: 'Bridge',
+      address: '192.0.2.2',
+      mask: '255.255.255.0',
+      priority: '0',
+      conflict: {interface: 'Bridge0'},
+    },
+    UsbLte0: {
+      'id': 'UsbLte0',
+      'type': 'UsbLte',
+      'imei': '',
+      'product': 10,
+      'mobile': '',
+      'apn': '',
+      'operator': null,
+      'signal-level': '0',
+      'sim': '',
+      'pin-attempts': '0',
+      'phone': '',
+      'plugged': '',
+    },
+    Clat0: {
+      id: 'Clat0',
+      type: 'Clat',
+      clat: {'ipv6-address': '', 'ipv6-remote-prefix': 0},
+    },
+    Dsl0: {id: 'Dsl0', type: 'Dsl', opmode: ''},
+    Yota0: {id: 'Yota0', type: 'Yota'},
+  },
+  sc: {
+    Bridge0: {ip: {address: {address: '198.51.100.1', mask: '255.255.255.0'}}},
+    Bridge1: {},
+  },
+};
+
+const createLiveStateCollection = () => {
+  return createEntityModel({runtime: () => runtime}).fromResponses(liveStateResponses);
+};
 
 const makeCollection = () => {
   const model = createEntityModel({runtime: () => runtime});
@@ -208,7 +265,7 @@ const expectPluginFacingCapabilities = (): void => {
   expect(has(segment, Include)).toBe(true);
   expect(has(segment, Ipv4)).toBe(true);
   expect(segment.ip.getCurrentAddress()).toBe('192.0.2.10');
-  expect(segment.getUptime()).toBe(1234);
+  expect(segment.getCurrentUptime()).toBe(1234);
   expect(segment.index).toBeNull();
   expect(segment.isLinkUp()).toBe(true);
   expect(segment.isUp()).toBe(true);
@@ -440,6 +497,20 @@ describe('EntityModel identifiers and status', () => {
     expect(collection.get('Bridge2')?.index).toBeNull();
   });
 
+  it.each([
+    ['numeric text', '5', 5],
+    ['empty text', '', null],
+    ['wrong type', {value: 5}, null],
+    ['zero', 0, 0],
+  ])('normalizes index from live reply (%s)', (_name, index, expected) => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {Bridge0: {id: 'Bridge0', type: 'Bridge', index}},
+      sc: {},
+    });
+
+    expect(collection.get('Bridge0')?.index).toBe(expected);
+  });
+
   it('reads link and up as separate live answers', () => {
     const collection = createEntityModel({runtime: () => runtime})
       .fromResponses({
@@ -528,7 +599,7 @@ describe('CommonEntity Isp capability', () => {
     }
 
     expect(entity.isp.global.readConfig()).toEqual({isEnabled: true, order: 2});
-    expect(entity.isp.getPriority()).toBe(350);
+    expect(entity.isp.getCurrentPriority()).toBe(350);
     expect(entity.isp.isDefaultGateway()).toBe(false);
   });
 
@@ -547,6 +618,208 @@ describe('CommonEntity Isp capability', () => {
       data: {ip: {global: {auto: true}}, name: 'MwsMobile10'},
       extractData: false,
     }]);
+  });
+});
+
+const reportedStateResponses = {
+  show: {
+    Bridge0: {id: 'Bridge0', type: 'Bridge', group: 'Home', address: '192.0.2.1', conflict: {interface: 'WifiMaster0'}},
+    WifiMaster0: {id: 'WifiMaster0', type: 'WifiMaster'},
+    UsbLte0: {
+      id: 'UsbLte0',
+      type: 'UsbLte',
+      imei: 'test-imei',
+      product: 'test-modem',
+      mobile: '4G',
+      apn: 'test-apn',
+      operator: 'test-operator',
+      sim: 'READY',
+      phone: 'test-phone',
+      plugged: 'no',
+    },
+    UsbLte1: {id: 'UsbLte1', type: 'UsbLte', embedded: true, plugged: 'no'},
+    Yota0: {'id': 'Yota0', 'type': 'Yota', 'web-address': 'test-web'},
+    Dsl0: {id: 'Dsl0', type: 'Dsl', opmode: 'test-opmode'},
+    Clat0: {id: 'Clat0', type: 'Clat', clat: {'ipv6-address': '2001:db8::1', 'ipv6-remote-prefix': '2001:db8::2'}},
+    DsLite0: {
+      'id': 'DsLite0',
+      'type': 'DsLite',
+      'tunnel-local-source': '2001:db8::3',
+      'tunnel-remote-destination': '2001:db8::4',
+    },
+    MapT0: {'id': 'MapT0', 'type': 'MapT', 'map-t': {'ipv6-address': '2001:db8::5', 'rules': [{dmr: '2001:db8::6'}]}},
+  },
+  sc: {
+    Bridge0: {ip: {address: {address: '192.0.2.1', mask: '255.255.255.0'}}},
+    UsbLte0: {mobile: {roaming: true}},
+  },
+};
+
+describe('reported live state', () => {
+  it('returns the reported values, each from its own key', () => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses(reportedStateResponses);
+    const bridge = collection.get('Bridge0') as BridgeEntity;
+    const lte = collection.get('UsbLte0') as UsbLteEntity;
+    const tunnels = ['Clat0', 'DsLite0', 'MapT0'].map((name) => collection.get(name) as ClatEntity);
+
+    expect(bridge.getCurrentGroup()).toBe('Home');
+    expect(bridge.ip.getCurrentSubnet()).toBeNull();
+    expect(bridge.ip.getConflictEntity()).toBeNull();
+    expect(lte.mobile.getCurrentImei()).toBe('test-imei');
+    expect(lte.mobile.getCurrentModemName()).toBe('test-modem');
+    expect(lte.mobile.getCurrentStandard()).toBe('4G');
+    expect(lte.mobile.getCurrentApn()).toBe('test-apn');
+    expect(lte.mobile.getCurrentOperatorName()).toBe('test-operator');
+    expect(lte.mobile.getCurrentSimState()).toBe('READY');
+    expect(lte.mobile.getCurrentPhone()).toBe('test-phone');
+    expect(lte.mobile.isPlugged()).toBe(false);
+    expect(lte.roaming.readConfig()).toBe(true);
+    expect((collection.get('UsbLte1') as UsbLteEntity).mobile.isPlugged()).toBe(true);
+    expect((collection.get('Yota0') as YotaEntity).getCurrentWebAddress()).toBe('test-web');
+    expect((collection.get('Dsl0') as DslEntity).getCurrentOpmode()).toBe('test-opmode');
+    expect(tunnels.map((tunnel) => [tunnel.getCurrentSource(), tunnel.getCurrentDestination()])).toEqual([
+      ['2001:db8::1', '2001:db8::2'],
+      ['2001:db8::3', '2001:db8::4'],
+      ['2001:db8::5', '2001:db8::6'],
+    ]);
+  });
+});
+
+describe('IPv4 live mask', () => {
+  it('uses the live mask for prefix length even when address is missing', () => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {Bridge0: {id: 'Bridge0', type: 'Bridge', mask: '255.255.0.0'}},
+      sc: {Bridge0: {ip: {address: {address: '198.51.100.1', mask: '255.255.255.0'}}}},
+    });
+    const bridge = collection.get('Bridge0');
+
+    if (!(bridge instanceof BridgeEntity)) {
+      throw new Error('Inline fixture is missing Bridge0');
+    }
+
+    expect(bridge.ip.getCurrentSubnet()).toBeNull();
+    expect(bridge.ip.getCurrentPrefixLength()).toBe(16);
+  });
+
+  it.each([
+    ['N/A', null],
+    ['24', null],
+    ['255.255.255.0', '192.0.2.1/24'],
+  ])('validates live IPv4 mask shape (%s)', (mask, expectedSubnet) => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {Bridge0: {id: 'Bridge0', type: 'Bridge', address: '192.0.2.1', mask}},
+      sc: {},
+    });
+    const bridge = collection.get('Bridge0');
+
+    if (!(bridge instanceof BridgeEntity)) {
+      throw new Error('Inline fixture is missing Bridge0');
+    }
+
+    expect(bridge.ip.getCurrentSubnet()).toBe(expectedSubnet);
+    expect(bridge.ip.getCurrentPrefixLength()).toBe(expectedSubnet === null ? null : 24);
+  });
+});
+
+describe('live state missing values', () => {
+  it('uses null for missing text, keeps zero, and reads only live IPv4 state', () => {
+    const collection = createLiveStateCollection();
+    const bridge = collection.get('Bridge0');
+    const otherBridge = collection.get('Bridge1');
+
+    if (!(bridge instanceof BridgeEntity) || !(otherBridge instanceof BridgeEntity)) {
+      throw new Error('Inline fixture is missing bridge entities');
+    }
+
+    expect(bridge.getCurrentGroup()).toBeNull();
+    expect(bridge.getCurrentUptime()).toBe(0);
+    expect(bridge.getCurrentMac()).toBeNull();
+    expect(bridge.getCurrentUsedBy()).toEqual(['Bridge1']);
+    expect(bridge.ip.getCurrentAddress()).toBeNull();
+    expect(bridge.ip.getCurrentMask()).toBeNull();
+    expect(bridge.ip.getCurrentSubnet()).toBeNull();
+    expect(bridge.ip.getCurrentPrefixLength()).toBeNull();
+    expect(bridge.ip.getConflictEntity()).toBeNull();
+    expect(otherBridge.ip.getCurrentSubnet()).toBe('192.0.2.2/24');
+    expect(otherBridge.ip.getCurrentPrefixLength()).toBe(24);
+    expect(otherBridge.isp.getCurrentPriority()).toBe(0);
+    expect(otherBridge.ip.getConflictEntity()).toBe(bridge);
+    expect(bridge.isp.getCurrentPriority()).toBeNull();
+    expect(otherBridge.getCurrentMac()).toBeNull();
+    expect(otherBridge.getCurrentUptime()).toBeNull();
+    expect(otherBridge.getCurrentGroup()).toBeNull();
+    expect(otherBridge.getCurrentUsedBy()).toEqual([]);
+  });
+
+  it('uses null for missing mobile, tunnel, DSL and web state', () => {
+    const collection = createLiveStateCollection();
+    const mobile = collection.get('UsbLte0');
+    const clat = collection.get('Clat0');
+    const dsl = collection.get('Dsl0');
+    const yota = collection.get('Yota0');
+
+    if (!(mobile instanceof UsbLteEntity) || !(clat instanceof ClatEntity) || !(dsl instanceof DslEntity)) {
+      throw new Error('Inline fixture is missing live-state entities');
+    }
+
+    if (!(yota instanceof YotaEntity)) {
+      throw new Error('Inline fixture is missing Yota0');
+    }
+
+    expect(mobile.mobile.getCurrentImei()).toBeNull();
+    expect(mobile.mobile.getCurrentModemName()).toBeNull();
+    expect(mobile.mobile.getCurrentStandard()).toBeNull();
+    expect(mobile.mobile.getCurrentApn()).toBeNull();
+    expect(mobile.mobile.getCurrentOperatorName()).toBeNull();
+    expect(mobile.mobile.getCurrentSignalLevel()).toBe(0);
+    expect(mobile.mobile.getCurrentSimState()).toBeNull();
+    expect(mobile.mobile.getCurrentPinAttempts()).toBe(0);
+    expect(mobile.mobile.getCurrentPhone()).toBeNull();
+    expect(mobile.mobile.isPlugged()).toBe(true);
+
+    expect(clat.getCurrentSource()).toBeNull();
+    expect(clat.getCurrentDestination()).toBeNull();
+    expect(dsl.getCurrentOpmode()).toBeNull();
+    expect(yota.getCurrentWebAddress()).toBeNull();
+  });
+});
+
+describe('malformed live state', () => {
+  it('returns null for malformed numeric and text state instead of NaN or stringifying it', () => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {
+        Bridge0: {id: 'Bridge0', type: 'Bridge', uptime: '1 000', group: {name: 'group'}, usedby: 'Bridge1'},
+        UsbLte0: {'id': 'UsbLte0', 'type': 'UsbLte', 'signal-level': 'not-a-number', 'pin-attempts': false},
+        WifiMaster0: {id: 'WifiMaster0', type: 'WifiMaster', dfs: {cac: 'N/A'}},
+        WifiMaster1: {id: 'WifiMaster1', type: 'WifiMaster', dfs: {cac: ' '}},
+        WifiMaster2: {id: 'WifiMaster2', type: 'WifiMaster', dfs: {cac: false}},
+      },
+      sc: {},
+    });
+    const bridge = collection.get('Bridge0');
+    const mobile = collection.get('UsbLte0');
+
+    if (!(bridge instanceof BridgeEntity) || !(mobile instanceof UsbLteEntity)) {
+      throw new Error('Inline fixture is missing malformed-value entities');
+    }
+
+    expect(bridge.getCurrentUptime()).toBeNull();
+    expect(bridge.getCurrentGroup()).toBeNull();
+    expect(bridge.getCurrentUsedBy()).toEqual([]);
+    expect(mobile.mobile.getCurrentSignalLevel()).toBeNull();
+    expect(mobile.mobile.getCurrentImei()).toBeNull();
+    expect(mobile.mobile.getCurrentStandard()).toBeNull();
+    expect(mobile.mobile.getCurrentApn()).toBeNull();
+    expect(mobile.mobile.getCurrentOperatorName()).toBeNull();
+    expect(mobile.mobile.getCurrentSimState()).toBeNull();
+    expect(mobile.mobile.getCurrentPinAttempts()).toBeNull();
+    expect(mobile.mobile.getCurrentPhone()).toBeNull();
+    expect(mobile.mobile.isPlugged()).toBe(true);
+    expect(['WifiMaster0', 'WifiMaster1', 'WifiMaster2'].map((name) => {
+      const wifiMaster = collection.get(name);
+
+      return wifiMaster instanceof WifiMasterEntity ? wifiMaster.getCurrentRemainingDfsCheckDuration() : undefined;
+    })).toEqual([null, null, null]);
   });
 });
 

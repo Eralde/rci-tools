@@ -19,11 +19,12 @@ import {
   showData,
 } from '../entity-model.types';
 import type {InterfaceTrait} from '../interface-trait';
-import {type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
+import {StringHelper, type Constructable, type InterfacePendingBlock, SECURITY_LEVEL} from '../rci';
 import type {EntityCore} from '../entity-core';
 import {isMarkedAsDraft} from './draft-registry';
 import {Capability, type CapabilityClass} from '../capability';
 import type {Roles} from '../capabilities';
+import {toNumber} from '../reads/reply.utils';
 
 export abstract class InterfaceEntity implements EntityCore {
   public readonly dto: EntityDto;
@@ -69,7 +70,7 @@ export abstract class InterfaceEntity implements EntityCore {
     this.description = new StringField(this, 'description');
     this.up = new BooleanField(this, 'up');
     this.schedule = new StringField(this, 'schedule');
-    this.index = show?.index ?? null;
+    this.index = toNumber(show?.index);
 
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
 
@@ -108,22 +109,20 @@ export abstract class InterfaceEntity implements EntityCore {
     return showData(this.dto)?.state === 'up';
   }
 
-  public getGroup(): string {
-    return String(showData(this.dto)?.group ?? '');
+  public getCurrentGroup(): string | null {
+    return StringHelper.readCurrentText(showData(this.dto)?.group);
   }
 
   public getEntityByName(name: string): InterfaceEntityType | null {
     return findDeviceEntity(this, name);
   }
 
-  public getUptime(): number {
-    return showData(this.dto)?.uptime ?? 0;
+  public getCurrentUptime(): number | null {
+    return toNumber(showData(this.dto)?.uptime);
   }
 
-  public getCurrentMac(): string {
-    const mac = showData(this.dto)?.mac;
-
-    return typeof mac === 'string' ? mac : '';
+  public getCurrentMac(): string | null {
+    return StringHelper.readCurrentText(showData(this.dto)?.mac);
   }
 
   public isPublic(): boolean {
@@ -136,8 +135,12 @@ export abstract class InterfaceEntity implements EntityCore {
     return _.includes(traitList, trait);
   }
 
-  public get usedby(): string[] {
-    return showData(this.dto)?.usedby ?? [];
+  public getCurrentUsedBy(): string[] {
+    const usedBy = showData(this.dto)?.usedby;
+
+    return Array.isArray(usedBy)
+      ? usedBy.filter((value): value is string => typeof value === 'string' && value.length > 0)
+      : [];
   }
 
   public getIp46Children(): Array<Ip46Entity> {

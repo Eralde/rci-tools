@@ -13,7 +13,7 @@ import {
 import {DslProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
 import {IpvcEntity, getIpvcTypeInfo} from './ipvc.entity';
-import {NETWORK_ROLE, type NetworkRole} from '../../rci';
+import {NETWORK_ROLE, StringHelper, type NetworkRole} from '../../rci';
 
 class DslRoles extends Roles {
   protected readonly ipvc: IpvcField | null;
@@ -88,8 +88,8 @@ export class DslEntity extends InterfaceEntity {
     return this.getIpvcList().filter((ipvc) => !ipvc.roles.hasRole(role));
   }
 
-  public getCurrentOpmode(): string {
-    return String(showData(this.dto)?.opmode);
+  public getCurrentOpmode(): string | null {
+    return StringHelper.readCurrentText(showData(this.dto)?.opmode);
   }
 
   private isInetIpvc(): boolean {

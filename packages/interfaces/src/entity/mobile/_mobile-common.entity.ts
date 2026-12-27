@@ -1,10 +1,10 @@
-import * as _ from 'lodash-es';
 import {Creatable, Igmp, Ipv4, Isp, Mobile, Roles} from '../../capabilities';
 import type {EntityDto} from '../../entity-model.types';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
 import {MobileProcessor, UsbProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
+import {StringHelper} from '../../rci';
 
 export abstract class MobileCommonEntity extends InterfaceEntity {
   public readonly roles: Roles = this.use(new Roles(this));
@@ -20,9 +20,7 @@ export abstract class MobileCommonEntity extends InterfaceEntity {
     this.plugProcessor(UsbProcessor);
   }
 
-  public getWebAddress(): string {
-    const webAddress = this.dto.show?.['web-address'];
-
-    return _.isString(webAddress) ? webAddress : '';
+  public getCurrentWebAddress(): string | null {
+    return StringHelper.readCurrentText(this.dto.show?.['web-address']);
   }
 }

@@ -45,7 +45,6 @@ export const CELLULAR_STANDARD = {
   STANDARD_4G: '4G',
   STANDARD_4G_PLUS: '4G+',
   STANDARD_5G: '5G',
-  STANDARD_UNKNOWN: '',
 } as const;
 
 export type CellularStandard = Values<typeof CELLULAR_STANDARD>;
@@ -75,7 +74,6 @@ export const SIM_CARD_STATE = {
 
   // SIM card inserted into an inactive slot
   PENDING: 'PENDING',
-  UNKNOWN: '',
 } as const;
 
 export type SimCardState = Values<typeof SIM_CARD_STATE>;

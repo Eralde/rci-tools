@@ -6,6 +6,7 @@ import {showData, type EntityDto, type InterfaceEntityType} from '../../entity-m
 import {WIFI_MASTER_ID} from '../../entity-model.constants';
 import {ENTITY_STATUS, type EntityStatusInfo, STATUS_TYPE, WifiProcessor} from '../../entity-status';
 import {WIFI_BAND, type WifiBand} from '../../rci';
+import {toNumber} from '../../reads/reply.utils';
 import {InterfaceEntity} from '../interface.entity';
 
 export class WifiMasterEntity extends InterfaceEntity {
@@ -24,9 +25,7 @@ export class WifiMasterEntity extends InterfaceEntity {
   }
 
   public getCurrentRemainingDfsCheckDuration(): number | null {
-    const remaining = showData(this.dto)?.dfs?.cac;
-
-    return remaining === undefined || remaining === null || remaining === '' ? null : Number(remaining);
+    return toNumber(showData(this.dto)?.dfs?.cac);
   }
 
   public override getStatus(): EntityStatusInfo {

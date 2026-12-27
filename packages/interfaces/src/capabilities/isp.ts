@@ -3,6 +3,7 @@ import {IpGlobalField, StandbyField, custom} from '../fields';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
 import {showData} from '../entity-model.types';
+import {toNumber} from '../reads/reply.utils';
 import type {Ipv4} from './ipv4';
 
 export class Isp extends Capability<'isp'> {
@@ -29,8 +30,8 @@ export class Isp extends Capability<'isp'> {
     this.standby = new StandbyField(entity);
   }
 
-  public getPriority(): number {
-    return Number(showData(this.entity.dto)?.priority ?? -1);
+  public getCurrentPriority(): number | null {
+    return toNumber(showData(this.entity.dto)?.priority);
   }
 
   public isDefaultGateway(): boolean {

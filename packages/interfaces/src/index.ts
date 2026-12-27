@@ -101,7 +101,6 @@ export {
 } from './capabilities';
 export type {
   InterlayerCreation,
-  MobileConnectionInfo,
   WireguardAllowedAddress,
 } from './capabilities';
 

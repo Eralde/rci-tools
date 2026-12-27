@@ -13,7 +13,7 @@ export class UsbModemEntity extends InterfaceEntity {
   public readonly lifecycle = this.use(new Creatable(this));
   public readonly ip = this.use(new Ipv4(this));
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
-  public readonly mobile = this.use(new Mobile(this, {auth: this.auth}));
+  public readonly mobile = this.use(new Mobile(this));
   public readonly connect = new ConnectField(this);
   public readonly phone = new StringField(this, 'modem.connect.phone');
   public readonly atCommands = new ObjectListField(

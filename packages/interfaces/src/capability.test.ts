@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
 import {type ModelContext, createModelContext} from './context';
 import {Capability, has} from './capability';
-import {Include, InterlayerDeletable, Mobile, Roles, SimMobile} from './capabilities';
+import {Include, InterlayerDeletable, Ipv6, Mobile, Roles, SimMobile} from './capabilities';
 import {unavailable} from './fields';
 // The field is internal: the fields index does not export it.
 // eslint-disable-next-line no-restricted-imports
@@ -84,6 +84,7 @@ function createDto(show: Record<string, unknown> = {}, sc: EntityDto['sc'] = {})
 class CapabilityEntity extends InterfaceEntity {
   public readonly roles: PortRoles = this.use(new PortRoles(this, 'eth0'));
   public readonly lifecycle: InterlayerDeletable = this.use(new InterlayerDeletable(this, 'test'));
+  public readonly ipv6: Ipv6 = this.use(new Ipv6(this));
   public readonly mobile: SimMobile = this.use(new SimMobile(this));
   public readonly include: Include = this.use(new Include(this));
   public readonly value: ValueCapability = this.use(new ValueCapability());
@@ -250,6 +251,50 @@ describe('owned role list', () => {
     expect(own.addOne({role: NETWORK_ROLE.VOIP})).toEqual([]);
     expect(own.deleteOne(ownRole)).toEqual([]);
     expect(own.deleteAll()).toEqual([]);
+  });
+});
+
+describe('mobile actions', () => {
+  it('keeps valid action queries unchanged and rejects invalid values without logging a PIN', () => {
+    const warning = vi.fn();
+    const entity = new CapabilityEntity(createDto(), createContext(warning));
+
+    expect(entity.mobile.makeSetPinCodeQueries('1234')).toEqual([{
+      path: 'interface',
+      data: {sim: {pin: '1234'}, name: 'Test0'},
+      extractData: false,
+    }]);
+    expect(entity.mobile.makeUsbPowerCycleQueries(5)).toEqual([{
+      path: 'interface',
+      data: {usb: {'power-cycle': {pause: 5}}, name: 'Test0'},
+      extractData: false,
+    }]);
+    expect(warning).not.toHaveBeenCalled();
+
+    expect(entity.mobile.makeSetPinCodeQueries('')).toEqual([]);
+    expect(entity.mobile.makeSetPinCodeQueries('   ')).toEqual([]);
+    expect(entity.mobile.makeSetPinCodeQueries(1234 as unknown as string)).toEqual([]);
+    expect(entity.mobile.makeUsbPowerCycleQueries(0)).toEqual([]);
+    expect(entity.mobile.makeUsbPowerCycleQueries(-1)).toEqual([]);
+    expect(entity.mobile.makeUsbPowerCycleQueries(Number.NaN)).toEqual([]);
+    expect(entity.mobile.makeUsbPowerCycleQueries(Number.POSITIVE_INFINITY)).toEqual([]);
+    expect(warning).toHaveBeenCalledTimes(7);
+    expect(warning).toHaveBeenCalledWith(
+      'Test0: SimMobile.makeSetPinCodeQueries requires the PIN as non-empty text',
+    );
+    expect(warning.mock.calls.flat().join(' ')).not.toContain('1234');
+  });
+});
+
+describe('IPv6 live addresses', () => {
+  it.each([
+    ['empty text', ''],
+    ['wrong object', {address: '2001:db8::1'}],
+    ['null', null],
+  ])('returns an empty list for non-list addresses (%s)', (_name, addresses) => {
+    const entity = new CapabilityEntity(createDto({ipv6: {addresses}}));
+
+    expect(entity.ipv6.getCurrentAddresses()).toEqual([]);
   });
 });
 

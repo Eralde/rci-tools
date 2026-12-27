@@ -1,4 +1,8 @@
 export class StringHelper {
+  public static readCurrentText(value: unknown): string | null {
+    return typeof value === 'string' && value.length > 0 ? value : null;
+  }
+
   public static stringToNumberArray(
     str: string = '',
     separator: string = ',',
