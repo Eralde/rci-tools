@@ -11,7 +11,7 @@ import {NO_COMMAND} from '../../rci';
  */
 export class StringField extends BaseField<string> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
     public override writePath: string,
     public override readonly options: FieldOptions<string> = {defaultValue: ''},
   ) {
@@ -25,10 +25,10 @@ export class StringField extends BaseField<string> {
   public override readConfig(): string {
     const config = _.get(this.entity.dto, this.readPath, this.getDefaultValue());
 
-    return String(config);
+    return String(config ?? this.getDefaultValue());
   }
 
-  public override getValueChangingQuery(data: string): RciQuery[] {
+  protected override getValueChangingQuery(data: string): RciQuery[] {
     return makeConfigurationQueries(this.entity.name, this.writePath, data || NO_COMMAND);
   }
 }

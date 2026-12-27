@@ -75,10 +75,10 @@ export class WrappedStringField extends BaseField<string> {
   public override readConfig(): string {
     const config = _.get(this.entity.dto, this.readPath, this.getDefaultValue());
 
-    return String(config);
+    return String(config ?? this.getDefaultValue());
   }
 
-  public override getValueChangingQuery(value: string): RciQuery[] {
+  protected override getValueChangingQuery(value: string): RciQuery[] {
     const data = value
       ? {[this.wrapperPropertyName]: value}
       : NO_COMMAND;

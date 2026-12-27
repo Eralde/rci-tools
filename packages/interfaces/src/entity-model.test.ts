@@ -252,12 +252,6 @@ const expectAllTypesDslConfiguration = (): void => {
     ports: ['Dsl0/Pvc0'],
     vlanOverPvc: false,
   });
-  expect(inetIpvc.ipvc.ipvcConfiguration).toMatchObject({
-    'bridge': 'Bridge2',
-    'free-port': '',
-    'busy-pvc': '',
-    'busy-vlan': '',
-  });
 
   const iptvIpvc = collection.get('Dsl0/Ipvc1');
 
@@ -273,12 +267,6 @@ const expectAllTypesDslConfiguration = (): void => {
     vlan: '0',
     ports: [''],
     vlanOverPvc: false,
-  });
-  expect(iptvIpvc.ipvc.ipvcConfiguration).toMatchObject({
-    'bridge': '',
-    'free-port': '',
-    'busy-pvc': '',
-    'busy-vlan': '',
   });
 };
 
@@ -453,7 +441,7 @@ describe('CommonEntity Isp capability', () => {
       throw new Error('Status-details fixture is missing Isp on MwsMobile10');
     }
 
-    expect(entity.isp.global.writeConfig({isEnabled: true})).toEqual([{
+    expect(entity.isp.global.writeConfig({isEnabled: true, order: -1})).toEqual([{
       path: 'interface',
       data: {ip: {global: {auto: true}}, name: 'MwsMobile10'},
       extractData: false,
@@ -478,7 +466,7 @@ describe('CommonEntity Isp requirements', () => {
     testRuntime.mode = 'client';
 
     expect(entity.isp.global.isAvailable()).toBe(false);
-    expect(entity.isp.global.writeConfig({isEnabled: true})).toEqual([]);
+    expect(entity.isp.global.writeConfig({isEnabled: true, order: -1})).toEqual([]);
   });
 
   it('keeps standby available only in router mode', () => {

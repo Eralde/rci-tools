@@ -2,7 +2,7 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {BaseField} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import type {GenericObject} from '../../rci';
 
 export interface OpmodeModel {
@@ -17,7 +17,9 @@ const isAdslSelected = (mode: string): boolean => {
   return !mode.startsWith('vdsl') && mode !== 'auto';
 };
 
-export class OpmodeField extends BaseField<OpmodeModel> {
+export class OpmodeField extends CompositeField<OpmodeModel> {
+  protected override readonly requiredMembers = ['mode'] as const;
+
   constructor(
     protected override entity: EntityCore,
   ) {
@@ -47,7 +49,7 @@ export class OpmodeField extends BaseField<OpmodeModel> {
     return {mode, annex: opmodeConfiguration[ANNEX] ?? ''};
   }
 
-  public override getValueChangingQuery(model: OpmodeModel): RciQuery[] {
+  protected override getValueChangingQuery(model: OpmodeModel): RciQuery[] {
     const apiData: GenericObject = {
       [MODE]: model.mode,
     };
@@ -65,13 +67,13 @@ export class OpmodeField extends BaseField<OpmodeModel> {
     return makeConfigurationQueries(this.entity.name, this.writePath, apiData);
   }
 
-  protected override areValuesEqual(value1: Partial<OpmodeModel>, value2: Partial<OpmodeModel>): boolean {
-    if (value1?.mode !== value2?.mode) {
+  protected override areValuesEqual(value1: OpmodeModel, value2: OpmodeModel): boolean {
+    if (value1.mode !== value2.mode) {
       return false;
     }
 
     // annex is only relevant for ADSL, so we don't compare it for other modes
-    if (['vdsl2-cpe', 'auto'].includes(value1?.mode ?? '')) {
+    if (['vdsl2-cpe', 'auto'].includes(value1.mode)) {
       return true;
     }
 

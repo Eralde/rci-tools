@@ -1,4 +1,5 @@
 export * from './_base.field';
+export * from './_composite.field';
 export * from './_field.interface';
 export * from './auth.field';
 export * from './basic';

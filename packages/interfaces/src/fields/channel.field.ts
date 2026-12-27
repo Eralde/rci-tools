@@ -6,7 +6,7 @@ import {WIFI_DEFAULT_CHANNEL} from '../rci';
 
 export class ChannelField extends StringField {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(entity, 'channel.channel');
   }
@@ -15,7 +15,7 @@ export class ChannelField extends StringField {
     return WIFI_DEFAULT_CHANNEL; // special value
   }
 
-  public override getValueChangingQuery(data: string): RciQuery[] {
+  protected override getValueChangingQuery(data: string): RciQuery[] {
     if (data === WIFI_DEFAULT_CHANNEL || !data) {
       return makeConfigurationQueries(this.entity.name, this.writePath, false);
     }

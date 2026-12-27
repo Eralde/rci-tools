@@ -3,7 +3,7 @@ import {type NetworkRole} from '../../rci';
 
 export class IpvcRolesField {
   constructor(
-    public entity: EntityCore,
+    protected entity: EntityCore,
   ) {
   }
 

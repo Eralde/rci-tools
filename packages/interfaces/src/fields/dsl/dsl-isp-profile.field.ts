@@ -2,19 +2,21 @@ import type {EntityCore} from '../../entity-core';
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {BaseField} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {type GenericObject, NO_COMMAND} from '../../rci';
 
 const WRITE_PATH = 'dsl.isp-profile';
 
 export interface DslIspProfileModel {
   country: string;
-  profile?: string;
+  profile: string;
 }
 
-export class DslIspProfileField extends BaseField<DslIspProfileModel> {
+export class DslIspProfileField extends CompositeField<DslIspProfileModel> {
+  protected override readonly requiredMembers = ['country', 'profile'] as const;
+
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(entity, WRITE_PATH);
   }
@@ -40,19 +42,19 @@ export class DslIspProfileField extends BaseField<DslIspProfileModel> {
     };
   }
 
-  public override getValueChangingQuery(model: DslIspProfileModel): RciQuery[] {
+  protected override getValueChangingQuery(model: DslIspProfileModel): RciQuery[] {
     const writeData = this.getWriteData(model);
 
     return makeConfigurationQueries(this.entity.name, this.writePath, writeData);
   }
 
-  protected getWriteData(model: Partial<DslIspProfileModel>): GenericObject {
+  protected getWriteData(model: DslIspProfileModel): GenericObject {
     return model?.profile && model?.country
       ? model
       : NO_COMMAND;
   }
 
-  protected override areValuesEqual(value1: Partial<DslIspProfileModel>, value2: Partial<DslIspProfileModel>): boolean {
+  protected override areValuesEqual(value1: DslIspProfileModel, value2: DslIspProfileModel): boolean {
     return _.isEqual(this.getWriteData(value1), this.getWriteData(value2));
   }
 }

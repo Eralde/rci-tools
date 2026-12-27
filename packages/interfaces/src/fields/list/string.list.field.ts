@@ -8,7 +8,7 @@ import {NO_COMMAND} from '../../rci';
 
 export class StringListField extends ObjectListField<string> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
     public override writePath: string,
     public override options: FieldOptions<RciListType<string>> = {},
   ) {

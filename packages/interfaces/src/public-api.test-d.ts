@@ -20,6 +20,7 @@ import type {
   ChannelField,
   ClatEntity,
   CommonEntity,
+  CompositeField,
   ConnectField,
   // @ts-expect-error internal
   Constructable,
@@ -211,6 +212,7 @@ export type PublicTypes = [
   ChannelField,
   ClatEntity,
   CommonEntity,
+  CompositeField<object>,
   ConnectField,
   CreateEntityOptions,
   Creatable,
@@ -445,6 +447,25 @@ expectTypeOf<IsegReadConfigurationShape>().toEqualTypeOf<true>();
 expectTypeOf<keyof ModelContext>().toEqualTypeOf<
   'logger' | 'hasFeature' | 'isComponentInstalled' | 'isInRouterMode' | 'isDslDevice' | 'getParentDslInterface'
 >();
+expectTypeOf<AuthModel>().toEqualTypeOf<{types: AuthType[]; identity: string; password: string}>();
+
+declare const compositeAuth: CompositeField<AuthModel>;
+
+const compositeAuthWriteConfig = compositeAuth.writeConfig.bind(compositeAuth);
+const compositeAuthPatchConfig = compositeAuth.patchConfig.bind(compositeAuth);
+
+expectTypeOf(compositeAuthWriteConfig).parameter(0)
+  .toEqualTypeOf<AuthModel>();
+expectTypeOf(compositeAuthPatchConfig).parameter(0)
+  .toEqualTypeOf<Partial<AuthModel>>();
+
+declare const writableAuth: WritableField<AuthModel>;
+// @ts-expect-error query construction stays protected on concrete fields
+void writableAuth.getValueChangingQuery;
+
+declare const baseStringField: BaseField<string>;
+// @ts-expect-error query construction stays protected on BaseField
+void baseStringField.getValueChangingQuery;
 
 declare const api: typeof import('./index');
 declare const PppoeEntityConstructor: typeof import('./index').PppoeEntity;

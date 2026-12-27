@@ -7,7 +7,7 @@ export type Ipv6NameServerItem = Ipv6NameServerValue | string;
 
 export class Ipv6NameServerField extends ObjectListField<Ipv6NameServerItem> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(
       entity,

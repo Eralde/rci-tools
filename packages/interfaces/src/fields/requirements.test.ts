@@ -143,7 +143,7 @@ describe('isp.global requirements', () => {
     runtime.mode = 'client';
 
     expect(vlan.isp.global.isAvailable()).toBe(false);
-    expect(vlan.isp.global.writeConfig({isEnabled: true})).toEqual([]);
+    expect(vlan.isp.global.writeConfig({isEnabled: true, order: -1})).toEqual([]);
   });
 });
 
@@ -219,6 +219,6 @@ describe('requirements on entity fields', () => {
     runtime.mode = 'client';
 
     expect(station.isp.standby.isAvailable()).toBe(false);
-    expect(station.isp.standby.writeConfig({isEnabled: false})).toEqual([]);
+    expect(station.isp.standby.writeConfig({isEnabled: false, timeout: 0})).toEqual([]);
   });
 });

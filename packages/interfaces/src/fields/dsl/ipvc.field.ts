@@ -11,7 +11,7 @@ import type {IpvcModel} from './ipvc.types';
 import {type InterfaceIpvcConfiguration} from '../../rci';
 
 export class IpvcField {
-  public readonly ipvcConfiguration: IpvcListItem;
+  protected readonly ipvcConfiguration: IpvcListItem;
   public readonly roles: IpvcRolesField;
 
   constructor(

@@ -2,17 +2,19 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {BaseField} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {IP_ADDRESS} from './ip.constants';
 import {type GenericObject, IP_MASK_SINGLE, IP_SUBNET_MASK_CLASS_C, NO_COMMAND} from '../../rci';
 
 export interface AddressConfigModel {
   address: string;
   mask: string; // always will be '255.255.255.255' or '' for tunnels
-  dhcp?: boolean; // meaningless for tunnels
+  dhcp: boolean; // meaningless for tunnels
 }
 
-export class Ipv4AddressField extends BaseField<AddressConfigModel> {
+export class Ipv4AddressField extends CompositeField<AddressConfigModel> {
+  protected override readonly requiredMembers = ['address', 'mask', 'dhcp'] as const;
+
   constructor(
     protected override entity: EntityCore,
   ) {
@@ -41,10 +43,10 @@ export class Ipv4AddressField extends BaseField<AddressConfigModel> {
     };
   }
 
-  public override getValueChangingQuery(model: Partial<AddressConfigModel>): RciQuery[] {
-    const address = model?.address ?? '';
-    const mask = model?.mask ?? IP_SUBNET_MASK_CLASS_C;
-    const dhcp = model?.dhcp ?? false;
+  protected override getValueChangingQuery(model: AddressConfigModel): RciQuery[] {
+    const address = model.address;
+    const mask = model.mask || IP_SUBNET_MASK_CLASS_C;
+    const dhcp = model.dhcp;
 
     // Many interfaces without the `EthernetIp` trait have a mock
     // `interface ip address dhcp` command which just
@@ -52,7 +54,7 @@ export class Ipv4AddressField extends BaseField<AddressConfigModel> {
     // has a separate branch for those interfaces.
     if (!this.entity.hasTrait('EthernetIp')) {
       const queryData = address
-        ? [NO_COMMAND, {address, mask: model?.mask ?? IP_MASK_SINGLE}]
+        ? [NO_COMMAND, {address, mask: model.mask || IP_MASK_SINGLE}]
         : [NO_COMMAND];
 
       return makeConfigurationQueries(

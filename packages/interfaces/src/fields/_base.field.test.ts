@@ -1,12 +1,442 @@
 import {describe, expect, it, vi} from 'vitest';
+import type {RciQuery} from '@rci-tools/core';
+import type {EntityCore} from '../entity-core';
 import type {AccessPointEntity} from '../entity/wifi/access-point.entity';
 import type {IpoeEntity} from '../entity/ethernet/ipoe.entity';
+import type {SegmentEntity} from '../entity/segment/segment.entity';
 import type {VlanEntity} from '../entity/ethernet/vlan.entity';
+import {AuthField} from './auth.field';
+import {Ipv6AddressField} from './ipv6/ipv6.address.field';
+import {Ipv4AddressField} from './ip/ip.address.field';
+import {IpGlobalField} from './ip/ip.global.field';
+import {AdjustMssField} from './ip/adjust-mss.field';
+import {StandbyField} from './standby.field';
+import {ApnField} from './mobile/apn.field';
+import {ConnectField} from './mobile/connect.field';
+import {DslIspProfileField} from './dsl/dsl-isp-profile.field';
+import {IpoeField} from './ipoe/ipoe.field';
+import {ObjectField} from './basic/object.field';
+import {StringField} from './basic/string.field';
+import {OpmodeField} from './dsl/opmode.field';
 import {WrappedStringField} from './basic/wrapped.string.field';
 import {loadScenario, scenarioModel} from '../__fixtures__/loader';
+import {IsegField} from './iseg/iseg.field';
+import {CompositeField} from './_composite.field';
 
 const model = scenarioModel('ethernet');
 const wifiModel = scenarioModel('wireless');
+
+const makeEntity = (
+  sc: Record<string, unknown> = {},
+  ipoe: Record<string, string> = {},
+  hasEthernetIp: boolean = true,
+): {
+  entity: EntityCore;
+  logger: {
+    info: ReturnType<typeof vi.fn>;
+    warning: ReturnType<typeof vi.fn>;
+    error: ReturnType<typeof vi.fn>;
+  };
+} => {
+  const logger = {info: vi.fn(), warning: vi.fn(), error: vi.fn()};
+  const entity = {
+    name: 'Test0',
+    type: 'Vlan',
+    dto: {sc, show: {}},
+    collection: {ipoe: [{id: 'Test0', ...ipoe}], ipvc: []},
+    ctx: {
+      logger,
+      hasFeature: () => true,
+      isComponentInstalled: () => true,
+      isInRouterMode: () => true,
+      isDslDevice: () => false,
+      getParentDslInterface: () => 'Dsl0',
+    },
+    isDraft: false,
+    deviceEntities: [],
+    hasTrait: () => hasEthernetIp,
+  } as unknown as EntityCore;
+
+  return {entity, logger};
+};
+
+const interfaceQuery = (data: Record<string, unknown>, name: string = 'Test0'): RciQuery[] => [{
+  path: 'interface',
+  data: {...data, name},
+  extractData: false,
+}];
+
+class TestCompositeField extends CompositeField<{value: string}> {
+  protected override readonly requiredMembers = ['value'] as const;
+
+  constructor(entity: EntityCore) {
+    super(entity, 'test');
+  }
+
+  public getDefaultValue(): {value: string} {
+    return {value: ''};
+  }
+}
+
+const compositeCases: Array<[string, () => {patch: RciQuery[]; roundTrip: RciQuery[]; expected: RciQuery[]}]> = [
+  ['ip.address', () => {
+    const {entity} = makeEntity({ip: {address: {address: '192.0.2.2', mask: '255.255.255.128'}}});
+    const field = new Ipv4AddressField(entity);
+
+    return {
+      patch: field.patchConfig({dhcp: true}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({ip: {address: {dhcp: true, address: '192.0.2.2', mask: '255.255.255.128'}}}),
+    };
+  }],
+  ['isp.global', () => {
+    const {entity} = makeEntity({ip: {global: {order: 2}}});
+    const field = new IpGlobalField(entity);
+
+    return {
+      patch: field.patchConfig({order: 3}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({ip: {global: {enabled: true, order: 3}}}),
+    };
+  }],
+  ['isp.standby', () => {
+    const {entity} = makeEntity({standby: {enable: true, timeout: {seconds: 30}}});
+    const field = new StandbyField(entity);
+
+    return {
+      patch: field.patchConfig({timeout: 60}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({standby: {enable: true, timeout: {seconds: 60}}}),
+    };
+  }],
+  ['auth', () => {
+    const {entity} = makeEntity({authentication: {pap: true, chap: false, identity: 'user', password: 'old'}});
+    const field = new AuthField(entity);
+
+    return {
+      patch: field.patchConfig({password: 'new'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({
+        authentication: {
+          'pap': true,
+          'chap': false,
+          'mschap': false,
+          'mschap-v2': false,
+          'identity': 'user',
+          'password': 'new',
+        },
+      }),
+    };
+  }],
+  ['mobile.apn', () => {
+    const {entity} = makeEntity({mobile: {apn: {apn: 'old', comment: 'carrier'}}});
+    const field = new ApnField(entity);
+
+    return {
+      patch: field.patchConfig({apn: 'new'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({mobile: {apn: {apn: 'new', comment: 'carrier'}}}),
+    };
+  }],
+  ['ispProfile', () => {
+    const {entity} = makeEntity({dsl: {'isp-profile': {country: 'XX', profile: 'old'}}});
+    const field = new DslIspProfileField(entity);
+
+    return {
+      patch: field.patchConfig({country: 'YY'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({dsl: {'isp-profile': {country: 'YY', profile: 'old'}}}),
+    };
+  }],
+  ['operatingMode', () => {
+    const {entity} = makeEntity({'operating-mode': {mode: 'adsl2+', annex: 'a'}});
+    const field = new OpmodeField(entity);
+
+    return {
+      patch: field.patchConfig({annex: 'b'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({'operating-mode': {mode: 'adsl2+', annex: 'b'}}),
+    };
+  }],
+  ['ipoe', () => {
+    const {entity} = makeEntity(
+      {},
+      {
+        'inet-port': 'wan',
+        'inet-vlan': '10',
+        'iptv-port': 'tv',
+        'iptv-vlan': '20',
+        'voip-port': 'phone',
+        'voip-vlan': '30',
+      },
+    );
+    const field = new IpoeField(entity as IpoeEntity);
+
+    return {
+      patch: field.patchConfig({iptv: {ports: ['new-tv'], vlans: [21]}}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({ipoe: {
+        'inet-port': 'wan',
+        'inet-vlan': '10',
+        'iptv-port': 'new-tv',
+        'iptv-vlan': '21',
+        'voip-port': 'phone',
+        'voip-vlan': '30',
+      }}),
+    };
+  }],
+  ['iseg', () => {
+    const fixture = loadScenario('all-types');
+    const sc = {
+      ...fixture.responses.sc,
+      Bridge0: {iseg: {'vlan': '10', 'port': 'p1,p2', 'vlan-port': 'p2', 'include': 'Bridge1'}},
+    };
+    const segment = scenarioModel('all-types', fixture.runtime)
+      .fromResponses({show: fixture.responses.show, sc})
+      .get('Bridge0') as SegmentEntity;
+    const field = segment.iseg;
+
+    return {
+      patch: field.patchConfig({vlan: '20'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery(
+        {iseg: {'vlan': '20', 'port': 'p1,p2', 'vlan-port': 'p2', 'include': 'Bridge1'}},
+        'Bridge0',
+      ),
+    };
+  }],
+  ['ObjectField', () => {
+    const {entity} = makeEntity({test: {object: {one: 'old', two: 'kept'}}});
+    const field = new ObjectField(entity, 'test.object');
+
+    return {
+      patch: field.patchConfig({one: 'new'}),
+      roundTrip: field.writeConfig(field.readConfig()),
+      expected: interfaceQuery({test: {object: {one: 'new', two: 'kept'}}}),
+    };
+  }],
+];
+
+describe('CompositeField', () => {
+  it.each(compositeCases)('%s patch keeps other members and whole read is a no-op', (_name, run) => {
+    const result = run();
+
+    expect(result.patch).toEqual(result.expected);
+    expect(result.roundTrip).toEqual([]);
+  });
+});
+
+describe('CompositeField validation', () => {
+  it('ignores undefined and null patch members', () => {
+    const {entity} = makeEntity({ip: {address: {address: '192.0.2.2', mask: '255.255.255.128', dhcp: false}}});
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.patchConfig({address: undefined} as never)).toEqual([]);
+    expect(field.patchConfig({mask: null} as never)).toEqual([]);
+  });
+
+  it('rejects a missing required write member and drops unknown keys', () => {
+    const {entity, logger} = makeEntity();
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.0'} as never)).toEqual([]);
+    expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.0', dhcp: null} as never)).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledWith(
+      'Test0, Ipv4AddressField: writeConfig() needs dhcp; nothing is sent',
+    );
+
+    const unknownField = new TestCompositeField(entity);
+
+    expect(unknownField.writeConfig({value: 'new', unknown: true} as never)).toEqual(
+      interfaceQuery({test: {value: 'new'}}),
+    );
+    expect(logger.warning).toHaveBeenCalledWith(
+      'Test0, TestCompositeField: unknown members are not sent: unknown',
+    );
+  });
+});
+
+describe('CompositeField domain edge cases', () => {
+  it('does not clear an incomplete saved login when patching it', () => {
+    const {entity, logger} = makeEntity();
+    const field = new AuthField(entity);
+
+    expect(field.patchConfig({password: 'new'})).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledWith(expect.stringContaining('needs both identity and password'));
+  });
+
+  it('reads only enabled auth flags and compares type order without a write', () => {
+    const {entity} = makeEntity({
+      authentication: {pap: false, chap: true, identity: 'user', password: 'saved'},
+    });
+    const field = new AuthField(entity);
+
+    expect(field.readConfig().types).toEqual(['chap']);
+
+    const reordered = new AuthField(
+      makeEntity({
+        authentication: {pap: true, chap: true, identity: 'user', password: 'saved'},
+      }).entity,
+    );
+
+    expect(reordered.patchConfig({types: ['chap', 'pap']})).toEqual([]);
+  });
+
+  it('uses the default IPv4 mask when patching an address with no saved mask', () => {
+    const {entity} = makeEntity();
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.patchConfig({address: '192.0.2.2'})).toEqual(interfaceQuery({
+      ip: {address: {dhcp: false, address: '192.0.2.2', mask: '255.255.255.0'}},
+    }));
+  });
+
+  it('uses a single-host mask for a non-Ethernet interface with no saved mask', () => {
+    const {entity} = makeEntity({}, {}, false);
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.patchConfig({address: '192.0.2.2'})).toEqual(interfaceQuery({
+      ip: {address: [{no: true}, {address: '192.0.2.2', mask: '255.255.255.255'}]},
+    }));
+  });
+
+  it('leaves order alone while ip global is off', () => {
+    const {entity} = makeEntity();
+    const field = new IpGlobalField(entity);
+
+    expect(field.readConfig()).toEqual({isEnabled: false, order: -1});
+    expect(field.getDefaultValue()).toEqual(field.readConfig());
+    expect(field.patchConfig({order: 5})).toEqual([]);
+  });
+
+  it('does not send an IPOE patch that contains an unwriteable VLAN range', () => {
+    const {entity, logger} = makeEntity(
+      {},
+      {
+        'inet-port': 'wan',
+        'inet-vlan': '10,20-30',
+        'iptv-port': 'tv',
+        'iptv-vlan': '20',
+        'voip-port': 'phone',
+        'voip-vlan': '30',
+      },
+    );
+    const field = new IpoeField(entity as IpoeEntity);
+
+    expect(field.patchConfig({iptv: {ports: ['new-tv'], vlans: [21]}})).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledWith(expect.stringContaining('VLAN range the package cannot write'));
+  });
+});
+
+describe('CompositeField required members', () => {
+  it.each([
+    ['isp.global', (entity: EntityCore) => new IpGlobalField(entity), {order: 5}],
+    ['isp.standby', (entity: EntityCore) => new StandbyField(entity), {timeout: 60}],
+    ['auth', (entity: EntityCore) => new AuthField(entity), {password: 'new'}],
+    ['mobile.apn', (entity: EntityCore) => new ApnField(entity), {apn: 'new'}],
+    ['ispProfile', (entity: EntityCore) => new DslIspProfileField(entity), {country: 'YY'}],
+    ['operatingMode', (entity: EntityCore) => new OpmodeField(entity), {annex: 'b'}],
+    ['ipoe', (entity: EntityCore) => new IpoeField(entity as IpoeEntity), {inet: {ports: ['new'], vlans: []}}],
+    ['iseg', (entity: EntityCore) => new IsegField(entity as SegmentEntity), {vlan: '20'}],
+  ])('%s sends nothing for a partial write', (_name, makeField, partial) => {
+    const {entity, logger} = makeEntity({
+      'ip': {global: {order: 2}},
+      'standby': {enable: true, timeout: {seconds: 30}},
+      'authentication': {pap: true, identity: 'user', password: 'old'},
+      'mobile': {apn: {apn: 'old', comment: 'carrier'}},
+      'dsl': {'isp-profile': {country: 'XX', profile: 'old'}},
+      'operating-mode': {mode: 'adsl2+', annex: 'a'},
+    });
+
+    expect(makeField(entity).writeConfig(partial as never)).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledTimes(1);
+  });
+
+  it('operatingMode.writeConfig() works without annex', () => {
+    const {entity} = makeEntity({'operating-mode': {mode: 'adsl2+', annex: 'a'}});
+
+    expect(new OpmodeField(entity).writeConfig({mode: 'adsl'})).toEqual(
+      interfaceQuery({'operating-mode': {mode: 'adsl'}}),
+    );
+  });
+
+  it('patchConfig() sends nothing when the field is not available', () => {
+    const {entity} = makeEntity({standby: {enable: true, timeout: {seconds: 30}}});
+
+    Object.assign(entity.ctx, {isInRouterMode: () => false});
+
+    expect(new StandbyField(entity).patchConfig({timeout: 60})).toEqual([]);
+  });
+
+  it('auth.patchConfig() writes a first login, every type, and a clear', () => {
+    const login = {identity: 'user', password: 'new'};
+    const flags = {'pap': true, 'chap': true, 'mschap': false, 'mschap-v2': false};
+
+    expect(new AuthField(makeEntity().entity).patchConfig({...login, types: ['pap', 'chap']}))
+      .toEqual(interfaceQuery({authentication: {...login, ...flags}}));
+
+    const field = new AuthField(makeEntity({authentication: {...login, pap: true}}).entity);
+
+    expect(field.patchConfig({identity: ''})[0]?.data).toMatchObject({authentication: {no: true}});
+  });
+});
+
+describe('Single-field read repairs', () => {
+  it('reads a missing standby timeout with defaults and can switch standby off', () => {
+    const {entity} = makeEntity({standby: {enable: true}});
+    const field = new StandbyField(entity);
+
+    expect(field.writeConfig({...field.readConfig(), isEnabled: false})).toEqual(
+      interfaceQuery({standby: {enable: false, timeout: {no: true}}}),
+    );
+
+    const missingEnable = new StandbyField(makeEntity({standby: {timeout: {seconds: 30}}}).entity);
+
+    expect(missingEnable.readConfig()).toEqual({isEnabled: false, timeout: 30});
+  });
+
+  it('reads connect.no from the saved configuration and always sends explicit writes', () => {
+    const {entity: disabledEntity} = makeEntity({connect: {no: true}});
+    const {entity: enabledEntity} = makeEntity({connect: {no: false}});
+    const disabledField = new ConnectField(disabledEntity);
+    const enabledField = new ConnectField(enabledEntity);
+    const expected = interfaceQuery({connect: {no: false}});
+
+    expect(disabledField.readConfig()).toBe(false);
+    expect(enabledField.readConfig()).toBe(true);
+    expect(enabledField.writeConfig(true)).toEqual(expected);
+    expect(enabledField.writeConfig(true)).toEqual(expected);
+  });
+
+  it('reads plain IPv6 addresses without stringifying a missing block', () => {
+    const {entity} = makeEntity({ipv6: {address: [{address: '2001:db8::1'}]}});
+
+    expect(new Ipv6AddressField(entity).getScalarList()).toEqual(['2001:db8::1']);
+    expect(Ipv6AddressField.ipv6AddressItemToStr({block: '', address: '2001:db8::1'} as never)).toBe('2001:db8::1');
+  });
+
+  it('does not send an APN update when no APN is configured', () => {
+    const {entity} = makeEntity();
+
+    expect(new ApnField(entity).patchConfig({comment: 'carrier'})).toEqual([]);
+  });
+
+  it('reads saved null strings as their defaults', () => {
+    const {entity} = makeEntity({description: null, mobile: {operator: {plmn: null}}});
+
+    expect(new StringField(entity, 'description').readConfig()).toBe('');
+    expect(new WrappedStringField(entity, 'mobile.operator', 'plmn').readConfig()).toBe('');
+  });
+
+  it('uses false as the unsaved adjustMss value', () => {
+    const {entity} = makeEntity();
+    const field = new AdjustMssField(entity);
+
+    expect(field.getDefaultValue()).toBe(false);
+    expect(field.readConfig()).toBe(false);
+    expect(field.writeConfig(true)).toEqual(interfaceQuery({ip: {tcp: {'adjust-mss': {pmtu: true}}}}));
+  });
+});
 
 describe('BaseField baseline', () => {
   it('computes the baseline without delayed init actions', () => {

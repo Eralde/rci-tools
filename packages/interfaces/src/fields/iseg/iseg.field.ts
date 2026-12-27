@@ -6,7 +6,7 @@ import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {VLAN_SUFFIX} from '../../entity-model.constants';
 import {type PortEntity, isPortEntity} from '../../entity/port.entity';
 import {INTERLAYER_NAME} from '../../entity-model.types';
-import {BaseField} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {
   type InterfaceIncludeType,
   type InterfaceIsegConfiguration,
@@ -14,7 +14,9 @@ import {
   StringHelper,
 } from '../../rci';
 
-export class IsegField extends BaseField<IsegModel, SegmentEntity> {
+export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
+  protected override readonly requiredMembers = ['vlan', 'accessPorts', 'trunkPorts', 'include'] as const;
+
   private readonly configuration: InterfaceIsegReadConfiguration;
 
   constructor(
@@ -78,7 +80,7 @@ export class IsegField extends BaseField<IsegModel, SegmentEntity> {
       .filter((item) => accessPortLabelList.includes(item.getLabel()));
   }
 
-  public override getValueChangingQuery(iseg: IsegModel): RciQuery[] {
+  protected override getValueChangingQuery(iseg: IsegModel): RciQuery[] {
     const isegData = IsegField.getIsegConfiguration(iseg);
 
     return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.ISEG, isegData);

@@ -7,7 +7,7 @@ import {type Ipv6AddressValue} from '../../rci';
 
 export class Ipv6AddressField extends ObjectListField<Ipv6AddressValue> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(
       entity,
@@ -36,8 +36,7 @@ export class Ipv6AddressField extends ObjectListField<Ipv6AddressValue> {
         : AUTO_MODE_IS_DISABLED;
     }
 
-    return String(item.block)
-      || String(item.address);
+    return item.block || item.address || '';
   }
 
   public override getScalarList(): string[] {

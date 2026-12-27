@@ -7,7 +7,7 @@ import {type Ipv6PrefixValue} from '../../rci';
 
 export class Ipv6PrefixField extends ObjectListField<Ipv6PrefixValue> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(
       entity,

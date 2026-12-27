@@ -18,6 +18,7 @@ const PUBLIC_VALUES = [
   'ChannelField',
   'ClatEntity',
   'CommonEntity',
+  'CompositeField',
   'ConnectField',
   'Creatable',
   'DEVICE_INTERFACE_TYPE',

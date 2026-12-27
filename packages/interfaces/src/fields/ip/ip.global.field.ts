@@ -2,7 +2,8 @@ import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../../entity-core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {BaseField, type FieldOptions} from '../_base.field';
+import {type FieldOptions} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {IP_GLOBAL} from './ip.constants';
 import {NO_COMMAND} from '../../rci';
 
@@ -13,20 +14,14 @@ export interface IpGlobalModel {
   order: number;
 }
 
-export class IpGlobalField extends BaseField<IpGlobalModel> {
+export class IpGlobalField extends CompositeField<IpGlobalModel> {
+  protected override readonly requiredMembers = ['isEnabled', 'order'] as const;
+
   constructor(
     entity: EntityCore,
     options: FieldOptions<IpGlobalModel> = {},
   ) {
     super(entity, IP_GLOBAL, options);
-  }
-
-  public get order(): number {
-    return this.readConfig().order;
-  }
-
-  public get isEnabled(): boolean {
-    return this.readConfig().isEnabled;
   }
 
   public override readConfig(): IpGlobalModel {
@@ -46,17 +41,17 @@ export class IpGlobalField extends BaseField<IpGlobalModel> {
 
   public getDefaultValue(): IpGlobalModel {
     return {
-      isEnabled: true,
+      isEnabled: false,
       order: NO_IP_GLOBAL_ORDER_VALUE,
     };
   }
 
-  public override getValueChangingQuery(model: Partial<IpGlobalModel>): RciQuery[] {
+  protected override getValueChangingQuery(model: IpGlobalModel): RciQuery[] {
     let data;
 
     if (!model.isEnabled) {
       data = NO_COMMAND;
-    } else if (_.has(model, 'order')) {
+    } else if (model.order !== NO_IP_GLOBAL_ORDER_VALUE) {
       data = {enabled: true, order: model.order};
     } else {
       data = {auto: true}; // enable & set order to the highest value (highest order === lowest priority)
@@ -69,12 +64,12 @@ export class IpGlobalField extends BaseField<IpGlobalModel> {
     );
   }
 
-  protected override areValuesEqual(value1: Partial<IpGlobalModel>, value2: Partial<IpGlobalModel>): boolean {
+  protected override areValuesEqual(value1: IpGlobalModel, value2: IpGlobalModel): boolean {
     if (value1?.isEnabled !== value2?.isEnabled) {
       return false;
     }
 
-    // Both values are "no priority assigned"
+    // Order has no effect while ip global is off; patchConfig({order}) then returns [] without a warning.
     if (!value1?.isEnabled) {
       return true;
     }

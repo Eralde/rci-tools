@@ -6,6 +6,7 @@ import {BaseField} from '../_base.field';
 import {IP_REMOTE} from './ip.constants';
 import {IP_MASK_SINGLE, NO_COMMAND} from '../../rci';
 
+/** Reading the remote address does not expose its saved mask; writes use a single-host mask. */
 export class IpRemoteField extends BaseField<string> {
   constructor(
     protected override entity: EntityCore,
@@ -25,7 +26,7 @@ export class IpRemoteField extends BaseField<string> {
     return ipConfiguration?.remote?.address ?? '';
   }
 
-  public override getValueChangingQuery(remote: string): RciQuery[] {
+  protected override getValueChangingQuery(remote: string): RciQuery[] {
     const ipRemoteData = remote
       ? [NO_COMMAND, {address: remote, mask: IP_MASK_SINGLE}]
       : NO_COMMAND;

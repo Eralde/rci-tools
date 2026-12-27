@@ -62,6 +62,29 @@ describe('ObjectListField query builders', () => {
     expect(field.readConfig()).toEqual(original);
     expect(field.writeConfig(original)).toEqual(originalWriteQueries);
   });
+});
+
+describe('ObjectListField addOne', () => {
+  it('adds one missing item without changing the configured list', () => {
+    const field = vlanEntity().ip.dns;
+    const original = field.readConfig();
+    const item = {'name-server': '192.0.2.53', 'port': ''};
+
+    expect(field.addOne(item)).toEqual([{
+      path: 'interface',
+      data: {ip: {'name-server': [item]}, name: 'GigabitEthernet0/Vlan1'},
+      extractData: false,
+    }]);
+
+    const first = original[0];
+
+    if (first === undefined) {
+      throw new Error('Ethernet fixture must contain a DNS record');
+    }
+
+    expect(field.addOne(first)).toEqual([]);
+    expect(field.readConfig()).toEqual(original);
+  });
 
   it('keeps empty delete queries empty for StringListField', () => {
     const field = new StringListField(vlanEntity(), 'ip.missing-list');

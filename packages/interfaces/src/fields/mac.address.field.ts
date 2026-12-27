@@ -21,7 +21,7 @@ export const MAC_ADDRESS = 'mac.address';
 
 export class MacAddressField extends BaseField<MacAddressConfiguration> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
   ) {
     super(entity, MAC_ADDRESS);
   }
@@ -49,7 +49,7 @@ export class MacAddressField extends BaseField<MacAddressConfiguration> {
     };
   }
 
-  public override getValueChangingQuery(model: Partial<MacAddressConfiguration>): RciQuery[] {
+  protected override getValueChangingQuery(model: Partial<MacAddressConfiguration>): RciQuery[] {
     if (model?.mode === MAC_ADDRESS_MODE.CLONE) {
       return this.cloneAddress();
     }

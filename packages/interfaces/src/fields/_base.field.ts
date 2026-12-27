@@ -10,7 +10,6 @@ export type FieldOptions<ValueType> = Partial<{
   defaultValue: ValueType;
   /**
    * Requirements gate `writeConfig()` and field helpers that use `makeQueries()`.
-   * Direct calls to `getValueChangingQuery()` do not check requirements.
    */
   requires: FieldRequirement[];
 }>;
@@ -29,7 +28,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
 
   // `readConfig()` must not look up other entities: the collection is empty during construction and absent on direct
   // instances.
-  protected get configValue(): Partial<ValueType> {
+  protected get configValue(): ValueType {
     this.#baseline ??= {value: this.readConfig()};
 
     return this.#baseline.value;
@@ -41,7 +40,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
     return _.get(this.entity.dto, this.readPath, this.getDefaultValue());
   }
 
-  public getValueChangingQuery(model: Partial<ValueType>): RciQuery[] {
+  protected getValueChangingQuery(model: ValueType): RciQuery[] {
     return makeConfigurationQueries(this.entity.name, this.writePath, model);
   }
 
@@ -49,11 +48,11 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
     return this.options.requires?.every((requirement) => requirement.isFulfilled(this.entity.ctx, this)) ?? true;
   }
 
-  protected makeQueries(model: Partial<ValueType>): RciQuery[] {
+  protected makeQueries(model: ValueType): RciQuery[] {
     return this.isAvailable() ? this.getValueChangingQuery(model) : [];
   }
 
-  public writeConfig(model: Partial<ValueType>): RciQuery[] {
+  public writeConfig(model: ValueType): RciQuery[] {
     if (this.areValuesEqual(this.configValue, model)) {
       return [];
     }
@@ -61,7 +60,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
     return this.makeQueries(model);
   }
 
-  protected areValuesEqual(value1: Partial<ValueType>, value2: Partial<ValueType>): boolean {
+  protected areValuesEqual(value1: ValueType, value2: ValueType): boolean {
     return _.isEqual(value1, value2);
   }
 }

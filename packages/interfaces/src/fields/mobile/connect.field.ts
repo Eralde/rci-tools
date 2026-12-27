@@ -15,7 +15,7 @@ export class ConnectField extends BooleanField {
       'connect',
       {
         defaultValue: false,
-        readPath: 'connect.no',
+        readPath: 'sc.connect.no',
         ...options,
       },
     );

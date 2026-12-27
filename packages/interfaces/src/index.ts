@@ -117,6 +117,7 @@ export {
   BooleanField,
   ChannelField,
   component,
+  CompositeField,
   ConnectField,
   custom,
   DslIspProfileField,

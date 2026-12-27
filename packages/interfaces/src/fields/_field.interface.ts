@@ -7,7 +7,5 @@ export interface ReadableField<ValueType> {
 }
 
 export interface WritableField<ValueType> extends ReadableField<ValueType> {
-  getValueChangingQuery(model: Partial<ValueType>): RciQuery[];
-
-  writeConfig(model: Partial<ValueType>): RciQuery[];
+  writeConfig(model: ValueType): RciQuery[];
 }

@@ -1,20 +1,23 @@
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../../entity-core';
-import {BaseField, type FieldOptions} from '../_base.field';
+import {type FieldOptions} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import * as _ from 'lodash-es';
 import {type GenericObject, NO_COMMAND} from '../../rci';
 
-export class ObjectField extends BaseField<GenericObject> {
+export class ObjectField extends CompositeField<GenericObject> {
+  protected override readonly requiredMembers = [] as const;
+
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
     public override writePath: string,
     public override options: FieldOptions<GenericObject> = {},
   ) {
     super(entity, writePath, options);
   }
 
-  public override getValueChangingQuery(value: GenericObject): RciQuery[] {
+  protected override getValueChangingQuery(value: GenericObject): RciQuery[] {
     const data = _.isEmpty(value)
       ? NO_COMMAND
       : value;
@@ -24,5 +27,9 @@ export class ObjectField extends BaseField<GenericObject> {
 
   public getDefaultValue(): GenericObject {
     return this.options?.defaultValue ?? {};
+  }
+
+  protected override getMemberKeys(): readonly string[] | null {
+    return null;
   }
 }

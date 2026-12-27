@@ -5,10 +5,13 @@ import type {IpoeEntity} from '../../entity/ethernet/ipoe.entity';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
 import type {MinimalIpoeModel, NetworkIpoeModel} from './ipoe.types';
 import {INTERLAYER_NAME, type IpoeListItem} from '../../entity-model.types';
-import {BaseField} from '../_base.field';
+import {CompositeField} from '../_composite.field';
 import {type InterfaceIpoeConfiguration, NETWORK_ROLE, type NetworkRole, StringHelper} from '../../rci';
 
-export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
+/** A role is replaced whole: given without `vlans`, it loses its VLANs. */
+export class IpoeField extends CompositeField<NetworkIpoeModel, IpoeEntity> {
+  protected override readonly requiredMembers = ['inet', 'iptv', 'voip'] as const;
+
   private readonly ipoeConfiguration: IpoeListItem;
 
   constructor(
@@ -77,7 +80,15 @@ export class IpoeField extends BaseField<MinimalIpoeModel, IpoeEntity> {
     };
   }
 
-  public override getValueChangingQuery(ipoe: MinimalIpoeModel): RciQuery[] {
+  protected override getValueChangingQuery(ipoe: NetworkIpoeModel): RciQuery[] {
+    if ([ipoe.inet, ipoe.iptv, ipoe.voip].some((role) => _.some(role.vlans, _.isNaN))) {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}: ipoe has a VLAN range the package cannot write; nothing is sent`,
+      );
+
+      return [];
+    }
+
     const ipoeData = IpoeField.getFullIpoeConfiguration(ipoe);
 
     return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.IPOE, ipoeData);

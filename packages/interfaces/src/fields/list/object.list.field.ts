@@ -71,7 +71,19 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
       return [];
     }
 
-    return this.makeQueries([{...item, ...NO_COMMAND}]);
+    return this.makeItemQueries([{...item, ...NO_COMMAND}]);
+  }
+
+  public addOne(item: T): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
+    if (_.some(this.configValue, (_item) => _.isEqual(_item, item))) {
+      return [];
+    }
+
+    return this.makeItemQueries([item]);
   }
 
   public override readConfig(): T[] {
@@ -92,5 +104,9 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
     const sortedNew = _.cloneDeep(value).sort();
 
     return _.isEqual(sortedCurrent, sortedNew);
+  }
+
+  protected makeItemQueries(items: T[]): RciQuery[] {
+    return this.makeQueries(items as RciListType<T>);
   }
 }

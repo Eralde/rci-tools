@@ -6,7 +6,7 @@ import {NO_COMMAND} from '../../rci';
 
 export class EnumField<Enum> extends BaseField<Enum> {
   constructor(
-    public override entity: EntityCore,
+    protected override entity: EntityCore,
     public readonly defaultValue: Enum,
     public override writePath: string,
     public override options: Omit<FieldOptions<Enum>, 'defaultValue'> = {},
@@ -18,7 +18,7 @@ export class EnumField<Enum> extends BaseField<Enum> {
     return this.defaultValue;
   }
 
-  public override getValueChangingQuery(value: Enum): RciQuery[] {
+  protected override getValueChangingQuery(value: Enum): RciQuery[] {
     const data = value === this.defaultValue
       ? NO_COMMAND
       : String(value);

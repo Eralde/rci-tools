@@ -21,8 +21,8 @@ import {BaseField} from './_base.field';
  *
  * ```
  *
- * Frontend doesn't use this feature, but that's why this field is a separate class
- * rather than a WrappedString or similar.
+ * Reading this field returns only the target interface; it does not show whether connect is disabled.
+ * Frontend doesn't use the disabled-via combination, but that's why this field is separate from WrappedStringField.
  */
 export class ViaField extends BaseField<string> {
   constructor(
@@ -36,7 +36,7 @@ export class ViaField extends BaseField<string> {
     return '';
   }
 
-  public override getValueChangingQuery(via: string): RciQuery[] {
+  protected override getValueChangingQuery(via: string): RciQuery[] {
     return makeConfigurationQueries(
       this.entity.name,
       this.writePath,
