@@ -75,16 +75,11 @@ export class DslEntity extends InterfaceEntity {
     return value === 'NA' || !value ? '-' : value.split(' ')[0] ?? '-';
   }
 
-  public isCableDown(): boolean {
-    const show = showData(this.dto);
-
-    return (show?.line ?? 'down') === 'down' || Number(show?.['no-carrier'] ?? 0) > 0;
-  }
   public isCablePlugged(): boolean {
-    return !this.isCableDown();
-  }
-  public isCableDiagnosticsAvailable(): boolean {
-    return false;
+    const show = showData(this.dto);
+    const cableDown = (show?.line ?? 'down') === 'down' || Number(show?.['no-carrier'] ?? 0) > 0;
+
+    return !cableDown;
   }
 
   public getIpvcList(): Array<IpvcEntity | DslEntity> {

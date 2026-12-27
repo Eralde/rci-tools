@@ -13,6 +13,7 @@ import {AccessPointEntity} from './entity/wifi/access-point.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
 import {Include, Ipv4, Isp, Wifi} from './capabilities';
 import {NO_COMMAND} from './rci';
+import {ENTITY_STATUS} from './entity-status';
 import {type SnapshotResults, fromResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
 import {BaseField} from './fields';
@@ -140,7 +141,7 @@ const expectBridgeResolutionAndStatus = (fixtureRuntime: DeviceProfile): void =>
     })
     .get('Bridge1');
 
-  expect(disconnectedBridge?.status.connected).toBe(false);
+  expect(disconnectedBridge?.getStatus().status).toBe(ENTITY_STATUS.UNKNOWN);
 
   const allTypes = loadScenario('all-types');
   const plainBridge = scenarioModel('all-types', allTypes.runtime)
@@ -170,6 +171,7 @@ const expectPluginFacingCapabilities = (): void => {
     {'name-server': '198.51.100.53', 'port': ''},
   ]);
   expect(ipoe.ipoe.readConfig().inet.ports).toEqual(['0']);
+  expect(ipoe.getInetPort()?.name).toBe('GigabitEthernet1/0');
 
   const wanPort = ethernetCollection.get('GigabitEthernet1/0');
   const otherPort = ethernetCollection.get('GigabitEthernet1/1');
@@ -181,7 +183,8 @@ const expectPluginFacingCapabilities = (): void => {
   expect(wanPort.roles.getRoles()).toEqual(['inet']);
   expect(wanPort.roles.getRoleOwner()?.name).toBe('GigabitEthernet1');
   expect(wanPort.isWanPort()).toBe(true);
-  expect(wanPort.getLabel()).toBe('0');
+  expect(wanPort.label).toBe('0');
+  expect(wanPort.switchId).toBe('GigabitEthernet1');
   expect(otherPort.roles.getRoles()).toEqual([]);
 
   const wireless = loadScenario('wireless');
@@ -206,7 +209,9 @@ const expectPluginFacingCapabilities = (): void => {
   expect(has(segment, Ipv4)).toBe(true);
   expect(segment.ip.getCurrentAddress()).toBe('192.0.2.10');
   expect(segment.getUptime()).toBe(1234);
-  expect(segment.status).toEqual({link: true, up: true, connected: true});
+  expect(segment.index).toBeNull();
+  expect(segment.isLinkUp()).toBe(true);
+  expect(segment.isUp()).toBe(true);
 
   expectBridgeResolutionAndStatus(wireless.runtime);
 
@@ -391,6 +396,102 @@ describe('EntityModel immutable replies', () => {
   it('reads the retained DSL, IPoE, segment and IP46 data in all-types', () => {
     expectAllTypesDslConfiguration();
     expectAllTypesInterlayerAndTraits();
+  });
+});
+
+describe('EntityModel identifiers and status', () => {
+  it('reads and writes rename using the saved rename path', () => {
+    const bridge = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {Bridge1: {id: 'Bridge1', type: 'Bridge'}},
+        sc: {Bridge1: {rename: 'Saved name'}},
+      })
+      .get('Bridge1');
+
+    if (!bridge) {
+      throw new Error('Inline fixture is missing Bridge1');
+    }
+
+    expect(bridge.rename.readConfig()).toBe('Saved name');
+    expect(bridge.rename.writeConfig('New name')).toEqual([{
+      path: 'interface',
+      data: {rename: 'New name', name: 'Bridge1'},
+      extractData: false,
+    }]);
+    expect(bridge.rename.writeConfig('')).toEqual([{
+      path: 'interface',
+      data: {rename: {no: true}, name: 'Bridge1'},
+      extractData: false,
+    }]);
+    expect(bridge.rename.writeConfig('Saved name')).toEqual([]);
+  });
+
+  it('reads an index from live reply and returns null when missing', () => {
+    const collection = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {
+          Bridge1: {id: 'Bridge1', type: 'Bridge', index: 12},
+          Bridge2: {id: 'Bridge2', type: 'Bridge'},
+        },
+        sc: {},
+      });
+
+    expect(collection.get('Bridge1')?.index).toBe(12);
+    expect(collection.get('Bridge2')?.index).toBeNull();
+  });
+
+  it('reads link and up as separate live answers', () => {
+    const collection = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {
+          Bridge1: {id: 'Bridge1', type: 'Bridge', link: 'down', state: 'up'},
+          Bridge2: {id: 'Bridge2', type: 'Bridge', link: 'up', state: 'down'},
+        },
+        sc: {},
+      });
+    const upWithoutLink = collection.get('Bridge1');
+    const notUp = collection.get('Bridge2');
+
+    expect(upWithoutLink?.isLinkUp()).toBe(false);
+    expect(upWithoutLink?.isUp()).toBe(true);
+    expect(notUp?.isUp()).toBe(false);
+  });
+});
+
+describe('DSL and segment state', () => {
+  it.each([
+    {name: 'line up', show: {line: 'up'}, expected: true},
+    {name: 'line down', show: {line: 'down'}, expected: false},
+    {name: 'line missing', show: {}, expected: false},
+    {name: 'no-carrier above zero', show: {'line': 'up', 'no-carrier': 1}, expected: false},
+  ])('reads DSL cable state for $name', ({show, expected}) => {
+    const dsl = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {Dsl0: {id: 'Dsl0', type: 'Dsl', ...show}},
+        sc: {},
+      })
+      .get('Dsl0');
+
+    if (!(dsl instanceof DslEntity)) {
+      throw new Error('Inline fixture is missing Dsl0');
+    }
+
+    expect(dsl.isCablePlugged()).toBe(expected);
+  });
+
+  it('recognizes a home segment by saved rename', () => {
+    const segment = createEntityModel({runtime: () => runtime})
+      .fromResponses({
+        show: {Bridge1: {id: 'Bridge1', type: 'Bridge'}},
+        sc: {Bridge1: {iseg: {}, rename: 'Bridge0'}},
+      })
+      .get('Bridge1');
+
+    if (!(segment instanceof SegmentEntity)) {
+      throw new Error('Inline fixture is missing renamed segment Bridge1');
+    }
+
+    expect(segment.isHomeSegment()).toBe(true);
   });
 });
 

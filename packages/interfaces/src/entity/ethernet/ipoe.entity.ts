@@ -46,7 +46,7 @@ export class IpoeEntity extends InterfaceEntity {
   public getInetPort(): PortEntity | null {
     const inetPort = this.deviceEntities
       .filter(isPortEntity)
-      .find((item) => item.getLabel() === this.ipoe.readConfig().inet.ports[0]);
+      .find((item) => item.label === this.ipoe.readConfig().inet.ports[0]);
 
     return inetPort || null;
   }

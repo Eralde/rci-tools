@@ -193,7 +193,8 @@ class PortRoles extends Roles {
 
 export class PortEntity extends InterfaceEntity {
   public static readonly DEVICE_TYPE = DEVICE_INTERFACE_TYPE.Port;
-  protected readonly label: string = this.getStatusLabel();
+  public readonly label: string = this.getStatusLabel();
+  public readonly switchId: string = this.name.split('/')[0] ?? '';
   public readonly roles: PortRoles = this.use(new PortRoles(this, this.label));
 
   public get link(): PortLink {
@@ -255,18 +256,6 @@ export class PortEntity extends InterfaceEntity {
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(EthernetProcessor);
-  }
-
-  public isCablePlugged(): boolean {
-    return this.status.link;
-  }
-
-  public getSwitchId(): string {
-    return this.name.split('/')[0] ?? '';
-  }
-
-  public getLabel(): string {
-    return this.label;
   }
 
   private getStatusLabel(): string {

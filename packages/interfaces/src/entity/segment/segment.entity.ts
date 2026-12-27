@@ -60,7 +60,7 @@ export class SegmentEntity extends InterfaceEntity {
   }
 
   public isHomeSegment(): boolean {
-    return this.name === HOME_SEGMENT_ID || this.rename === HOME_SEGMENT_ID;
+    return this.name === HOME_SEGMENT_ID || this.rename.readConfig() === HOME_SEGMENT_ID;
   }
 
   public getAccessPoints(): AccessPointEntity[] {

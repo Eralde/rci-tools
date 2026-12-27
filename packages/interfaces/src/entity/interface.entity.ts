@@ -30,11 +30,11 @@ export abstract class InterfaceEntity implements EntityCore {
   public readonly ctx: ModelContext;
   public readonly name: string;
   public readonly type: EntityCore['type'];
-  public readonly rename: string;
+  public readonly rename: StringField;
   public readonly description: StringField;
   public readonly up: BooleanField;
   public readonly schedule: StringField;
-  public readonly status: {link: boolean; up: boolean; connected: boolean};
+  public readonly index: number | null;
   public abstract readonly roles: Roles;
   #collection: InterfaceCollection | null = null;
   #statusProcessor: StatusProcessor | undefined;
@@ -65,15 +65,11 @@ export abstract class InterfaceEntity implements EntityCore {
     this.#collection = collection;
     this.name = show?.id ?? '';
     this.type = show?.type ?? '';
-    this.rename = (dto.sc['rename'] ?? '') as string;
+    this.rename = new StringField(this, 'rename');
     this.description = new StringField(this, 'description');
     this.up = new BooleanField(this, 'up');
     this.schedule = new StringField(this, 'schedule');
-    this.status = {
-      link: show?.link === 'up',
-      up: show?.state === 'up',
-      connected: show?.connected !== 'no',
-    };
+    this.index = show?.index ?? null;
 
     this.statusProcessor.plugProcessor(ConfLayerProcessor);
 
@@ -104,8 +100,12 @@ export abstract class InterfaceEntity implements EntityCore {
     return value instanceof Cap ? value : undefined;
   }
 
-  public getIndex(): number {
-    return Number(showData(this.dto)?.index ?? -1);
+  public isLinkUp(): boolean {
+    return showData(this.dto)?.link === 'up';
+  }
+
+  public isUp(): boolean {
+    return showData(this.dto)?.state === 'up';
   }
 
   public getGroup(): string {

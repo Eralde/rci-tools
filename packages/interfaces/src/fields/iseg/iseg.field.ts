@@ -77,7 +77,7 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
 
     return this.entity.deviceEntities
       .filter(isPortEntity)
-      .filter((item) => accessPortLabelList.includes(item.getLabel()));
+      .filter((item) => accessPortLabelList.includes(item.label));
   }
 
   protected override getValueChangingQuery(iseg: IsegModel): RciQuery[] {

@@ -61,7 +61,6 @@ export class IpvcEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly mac = new MacAddressField(this);
-  public readonly parentDslId = this.ctx.getParentDslInterface();
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
