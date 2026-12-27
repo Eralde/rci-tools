@@ -1,7 +1,11 @@
 import {describe, expect, it} from 'vitest';
 import {type ModelContext, createModelContext} from './context';
 import {Capability, has} from './capability';
-import {InterlayerDeletable, Mobile, Roles, SimMobile} from './capabilities';
+import {Include, InterlayerDeletable, Mobile, Roles, SimMobile} from './capabilities';
+import {unavailable} from './fields';
+// The field is internal: the fields index does not export it.
+// eslint-disable-next-line no-restricted-imports
+import {IncludeListField} from './fields/list/include.list.field';
 import {InterfaceEntity} from './entity/interface.entity';
 import type {EntityDto} from './entity-model.types';
 import {
@@ -77,6 +81,7 @@ class CapabilityEntity extends InterfaceEntity {
   public readonly roles: PortRoles = this.use(new PortRoles(this, 'eth0'));
   public readonly lifecycle: InterlayerDeletable = this.use(new InterlayerDeletable(this, 'test'));
   public readonly mobile: SimMobile = this.use(new SimMobile(this));
+  public readonly include: Include = this.use(new Include(this));
   public readonly value: ValueCapability = this.use(new ValueCapability());
   public readonly processed: ProcessedCapability = this.use(new ProcessedCapability());
 
@@ -94,6 +99,75 @@ class MisnamedCapabilityEntity extends InterfaceEntity {
     super(dto, context);
   }
 }
+
+const includeQuery = (member: Record<string, unknown>): unknown => ({
+  path: 'interface',
+  data: {include: member, name: 'Test0'},
+  extractData: false,
+});
+
+describe('include list', () => {
+  const vlanA = {interface: 'GigabitEthernet0/Vlan2'};
+  const vlanB = {interface: 'GigabitEthernet0/Vlan3'};
+  const vlanC = {interface: 'GigabitEthernet0/Vlan4'};
+
+  const createEntity = (sc: EntityDto['sc'] = {include: [vlanA, vlanB]}): CapabilityEntity => {
+    return new CapabilityEntity(createDto({}, sc));
+  };
+
+  it('reads the members', () => {
+    const {include} = createEntity();
+
+    expect(include.readConfig()).toEqual([vlanA, vlanB]);
+    expect(include.getScalarList()).toEqual([vlanA.interface, vlanB.interface]);
+    expect(createEntity({}).include.readConfig()).toEqual([]);
+  });
+
+  it('sends one object query to add a member', () => {
+    expect(createEntity().include.addOne(vlanC)).toEqual([includeQuery(vlanC)]);
+  });
+
+  it('sends one object query with `no` to remove a member', () => {
+    expect(createEntity().include.deleteOne(vlanA)).toEqual([includeQuery({...vlanA, no: true})]);
+  });
+
+  it('sends nothing to add a member that is there or remove one that is not', () => {
+    const {include} = createEntity();
+
+    expect(include.addOne(vlanA)).toEqual([]);
+    expect(include.deleteOne(vlanC)).toEqual([]);
+  });
+
+  it('sends only the difference to set the list', () => {
+    const {include} = createEntity();
+
+    expect(include.setScalarList([vlanB.interface, vlanC.interface])).toEqual([
+      includeQuery({...vlanA, no: true}),
+      includeQuery(vlanC),
+    ]);
+    expect(include.setScalarList([vlanB.interface, vlanA.interface, vlanA.interface])).toEqual([]);
+    expect(include.setScalarList([vlanA.interface, vlanC.interface, vlanC.interface])).toEqual([
+      includeQuery({...vlanB, no: true}),
+      includeQuery(vlanC),
+    ]);
+  });
+
+  it('removes every member without clearing the list', () => {
+    expect(createEntity().include.setScalarList([])).toEqual([
+      includeQuery({...vlanA, no: true}),
+      includeQuery({...vlanB, no: true}),
+    ]);
+    expect(createEntity({}).include.setScalarList([])).toEqual([]);
+  });
+
+  it('sends nothing when the field is not available', () => {
+    const field = new IncludeListField(createEntity(), {requires: [unavailable()]});
+
+    expect(field.addOne(vlanC)).toEqual([]);
+    expect(field.deleteOne(vlanA)).toEqual([]);
+    expect(field.setScalarList([vlanC.interface])).toEqual([]);
+  });
+});
 
 describe('capability lookup', () => {
   it('finds exact classes by the matching property key', () => {
