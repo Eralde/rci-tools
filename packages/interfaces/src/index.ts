@@ -97,12 +97,12 @@ export {
   SimMobile,
   Wifi,
   Wireguard,
+  WireguardPeer,
 } from './capabilities';
 export type {
   InterlayerCreation,
   MobileConnectionInfo,
   WireguardAllowedAddress,
-  WireguardPeer,
 } from './capabilities';
 
 // Fields reachable from entities and the field requirement API.
@@ -131,9 +131,9 @@ export {
   IpvcField,
   IpvcRolesField,
   IsegField,
-  ListenPortField,
   MAC_ADDRESS_MODE,
   MacAddressField,
+  NumberField,
   ObjectListField,
   OpmodeField,
   StandbyField,
@@ -155,6 +155,7 @@ export type {
   Ipv6NameServerItem,
   IpvcModel,
   IsegModel,
+  ListenPortField,
   MacAddressConfiguration,
   MinimalIpoeModel,
   NetworkIpoeModel,

@@ -16,12 +16,14 @@ import {ConnectField} from './mobile/connect.field';
 import {DslIspProfileField} from './dsl/dsl-isp-profile.field';
 import {IpoeField} from './ipoe/ipoe.field';
 import {ObjectField} from './basic/object.field';
+import {NumberField} from './basic/number.field';
 import {StringField} from './basic/string.field';
 import {OpmodeField} from './dsl/opmode.field';
 import {WrappedStringField} from './basic/wrapped.string.field';
 import {loadScenario, scenarioModel} from '../__fixtures__/loader';
 import {IsegField} from './iseg/iseg.field';
 import {CompositeField} from './_composite.field';
+import {unavailable} from './requirements';
 
 const model = scenarioModel('ethernet');
 const wifiModel = scenarioModel('wireless');
@@ -492,5 +494,32 @@ describe('WrappedStringField', () => {
     const field = new WrappedStringField(ap, 'mobile.operator', 'plmn', {defaultValue: 'x'});
 
     expect(field.getDefaultValue()).toBe('x');
+  });
+});
+
+describe('NumberField', () => {
+  it('reads numbers and defaults missing or null values', () => {
+    const {entity} = makeEntity({values: {present: 17, text: '25', emptyText: '', invalid: NaN, empty: null}});
+
+    expect(new NumberField(entity, 'values.present').readConfig()).toBe(17);
+    expect(new NumberField(entity, 'values.text').readConfig()).toBe(25);
+    expect(new NumberField(entity, 'values.emptyText').readConfig()).toBe(0);
+    expect(new NumberField(entity, 'values.invalid').readConfig()).toBe(0);
+    expect(new NumberField(entity, 'values.missing').readConfig()).toBe(0);
+    expect(new NumberField(entity, 'values.empty').readConfig()).toBe(0);
+  });
+});
+
+describe('BaseField requirements', () => {
+  it('keeps the original requirement when options are changed', () => {
+    const {entity} = makeEntity();
+    const options = {requires: [unavailable()]};
+    const field = new StringField(entity, 'test.value', options);
+
+    options.requires.pop();
+
+    options.requires = [];
+
+    expect(field.writeConfig('x')).toEqual([]);
   });
 });

@@ -136,6 +136,7 @@ import type {
   NetworkIpoeModel,
   NetworkIpoeRole,
   NetworkRole,
+  NumberField,
   ObjectListField,
   OpmodeField,
   OpmodeModel,
@@ -192,6 +193,8 @@ import type {
   XGigabitEthernetEntity,
   YotaEntity,
 } from './index';
+
+declare const WireguardEntityClass: typeof import('./index').WireguardEntity;
 
 export type PublicTypes = [
   AccessPointEntity,
@@ -308,6 +311,7 @@ export type PublicTypes = [
   Mobile,
   MobileConnectionInfo,
   MobilePdp,
+  NumberField,
   ModelContext,
   ModelLogger,
   ModelPlugin,
@@ -383,6 +387,25 @@ expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
 expectTypeOf<CommonEntity['isp']>().toEqualTypeOf<Isp | undefined>();
 expectTypeOf<WireguardEntity['isp']>().toEqualTypeOf<Isp | undefined>();
 expectTypeOf<Wireguard['listenPort']>().toEqualTypeOf<ListenPortField>();
+expectTypeOf<Wireguard['peers']>().toEqualTypeOf<readonly WireguardPeer[]>();
+expectTypeOf<WireguardPeer['publicKey']>().toEqualTypeOf<string>();
+expectTypeOf<WireguardPeer['description']>().toEqualTypeOf<StringField>();
+expectTypeOf<Wireguard['getCurrentPublicKey']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<Wireguard['getCurrentListenPort']>().toEqualTypeOf<() => number | null>();
+
+const readWireguardExample = (collection: InterfaceCollection): void => {
+  const vpn = collection.get('Wireguard0');
+
+  if (vpn instanceof WireguardEntityClass) {
+    for (const peer of vpn.wireguard.peers) {
+      const label = peer.getCurrentDescription() ?? peer.description.readConfig();
+
+      console.log(label, peer.isOnline(), peer.getCurrentRxBytes(), peer.getCurrentTxBytes());
+    }
+  }
+};
+
+void readWireguardExample;
 expectTypeOf<EntityCore['type']>().toEqualTypeOf<DeviceInterfaceType | (string & {})>();
 expectTypeOf<EntityTypeInfo['parts']>().toEqualTypeOf<Array<EntityTypePart | (string & {})>>();
 expectTypeOf<EntityStatus>().toEqualTypeOf<CoreEntityStatus>();

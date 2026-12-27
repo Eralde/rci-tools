@@ -17,6 +17,7 @@ export type FieldOptions<ValueType> = Partial<{
 export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> implements WritableField<ValueType> {
   protected readonly readPath: string;
   #baseline: {value: ValueType} | undefined;
+  readonly #requires: readonly FieldRequirement[];
 
   constructor(
     protected readonly entity: E,
@@ -24,6 +25,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
     public readonly options: FieldOptions<ValueType> = {},
   ) {
     this.readPath = options.readPath ?? `sc.${writePath}`;
+    this.#requires = [...(options.requires ?? [])];
   }
 
   // `readConfig()` must not look up other entities: the collection is empty during construction and absent on direct
@@ -45,7 +47,7 @@ export abstract class BaseField<ValueType, E extends EntityCore = EntityCore> im
   }
 
   public isAvailable(): boolean {
-    return this.options.requires?.every((requirement) => requirement.isFulfilled(this.entity.ctx, this)) ?? true;
+    return this.#requires.every((requirement) => requirement.isFulfilled(this.entity.ctx, this));
   }
 
   protected makeQueries(model: ValueType): RciQuery[] {
