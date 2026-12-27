@@ -69,6 +69,7 @@ export type {
   InterlayerName,
   IpoeListItem,
   IpvcListItem,
+  RegisteredCreatableEntityType,
 } from './entity-model.types';
 export type {InterfaceTrait} from './interface-trait';
 export {CUSTOM_INTERFACE_TYPE, DEVICE_INTERFACE_TYPE, INTERLAYER_NAME} from './entity-model.types';

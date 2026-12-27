@@ -5,6 +5,7 @@ import {
   type InterfaceEntityType,
   type IpoeListItem,
   type IpvcListItem,
+  type RegisteredCreatableEntityType,
 } from './entity-model.types';
 import {getNextName} from './helpers';
 import {type Constructable} from './rci';
@@ -41,6 +42,14 @@ export const interlayerLists = (
     ipoe: entity.collection?.ipoe ?? [],
     ipvc: entity.collection?.ipvc ?? [],
   };
+};
+
+const hasCreationQueries = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  return typeof (value as {makeCreationQueries?: unknown}).makeCreationQueries === 'function';
 };
 
 export class InterfaceCollection implements Iterable<InterfaceEntityType> {
@@ -82,11 +91,17 @@ export class InterfaceCollection implements Iterable<InterfaceEntityType> {
     return this.#entities[Symbol.iterator]();
   }
 
-  public create<T extends CreatableEntityType>(
+  public create<T extends CreatableEntityType | RegisteredCreatableEntityType>(
     EntityClass: Constructable<T>,
     {parent = null, index = null}: CreateEntityOptions = {},
   ): T {
-    const type = String(Reflect.get(EntityClass, 'DEVICE_TYPE') ?? '');
+    const deviceType: unknown = Reflect.get(EntityClass, 'DEVICE_TYPE');
+
+    if (typeof deviceType !== 'string' || deviceType.length === 0) {
+      throw new Error(`Cannot create ${EntityClass.name}: it has no static DEVICE_TYPE`);
+    }
+
+    const type = deviceType;
     const usedNames = this.#entities
       .filter((entity) => String(entity.type) === type)
       .filter((entity) => !parent || entity.name.startsWith(parent.name))
@@ -101,6 +116,10 @@ export class InterfaceCollection implements Iterable<InterfaceEntityType> {
 
     const DraftEntityClass = resolveCollectionEntityClass(this, EntityClass);
     const entity = new DraftEntityClass({sc: {}, show: {type, id}}, this.ctx, this);
+
+    if (!hasCreationQueries(Reflect.get(entity, 'lifecycle'))) {
+      throw new Error(`Cannot create ${EntityClass.name}: lifecycle has no makeCreationQueries()`);
+    }
 
     markAsDraft(entity);
     entity.attach(this);

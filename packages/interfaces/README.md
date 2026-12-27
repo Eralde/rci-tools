@@ -260,10 +260,14 @@ the configuration is saved.
 
 ## Entity drafts
 
-`collection.create()` returns a draft of a new entity. Its `entity.isDraft`
-property is `true`; entities from `fromResponses()` are not drafts. Drafts stay
-in `collection.entities`; if needed, you can filter them by the `entity.isDraft`
-property. `collection.deviceEntities` contains only entities read from the device.
+`collection.create()` returns a draft of a new entity. It accepts the package's
+creatable entity classes and registered application entity classes that have a
+static `DEVICE_TYPE` and a creatable `lifecycle`; a class without `DEVICE_TYPE`
+or with a `lifecycle` that has no `makeCreationQueries()` is rejected. Its
+`entity.isDraft` property is `true`; entities from `fromResponses()` are not
+drafts. Drafts stay in `collection.entities`; if needed, you can filter them by
+the `entity.isDraft` property. `collection.deviceEntities` contains only entities
+read from the device.
 Lookup methods (`get()`, `getEntityByName()`) and relationship lookups only look
 in this list, so they will not find a draft. At the same time,
 `collection.create()` picks the name of a new draft taking existing drafts

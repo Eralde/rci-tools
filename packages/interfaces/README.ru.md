@@ -260,10 +260,14 @@ if (home instanceof SegmentEntity) {
 
 ## Черновики сущностей
 
-`collection.create()` возвращает черновик новой сущности. Его свойство
-`entity.isDraft` равно `true`; сущности из `fromResponses()` черновиками
-не являются. Черновики остаются в `collection.entities`, при необходимости
-их можно отфильтровать по свойству `entity.isDraft`.
+`collection.create()` возвращает черновик новой сущности. Метод принимает
+встроенные классы, которые можно создать, и зарегистрированные в `EntityRegistry`
+классы приложения со статическим `DEVICE_TYPE` и capability жизненного цикла
+`Creatable`; класс без `DEVICE_TYPE` или с `lifecycle` без
+`makeCreationQueries()` отклоняется с ошибкой. Свойство `entity.isDraft` равно
+`true`; сущности из `fromResponses()` черновиками не являются. Черновики
+остаются в `collection.entities`, при необходимости их можно отфильтровать по
+свойству `entity.isDraft`.
 А в `collection.deviceEntities` находятся только сущности, прочитанные с устройства.
 Методы поиска (`get()`, `getEntityByName()`) и поиск связанных интерфейсов
 смотрят только в этот список, поэтому черновик они не найдут. При этом

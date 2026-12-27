@@ -5,11 +5,23 @@ import {createEntityModel} from './entity-model';
 import type {EntityDto} from './entity-model.types';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {replaceEntityClass} from './entity-replacement';
+import {InterfaceEntity} from './entity/interface.entity';
+import {Creatable, Roles} from './capabilities';
 
 class TwoArgumentVlan extends VlanEntity {
   constructor(dto: EntityDto, ctx: ModelContext) {
     super(dto, ctx);
   }
+}
+
+class PluginNonCreatableEntity extends InterfaceEntity {
+  public static readonly DEVICE_TYPE = 'PluginNonCreatable';
+  public readonly roles: Roles = this.use(new Roles(this));
+}
+
+class PluginNoDeviceTypeEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
 }
 
 describe('InterfaceCollection', () => {
@@ -40,6 +52,27 @@ describe('InterfaceCollection', () => {
     expect(ipoe?.collection).toBe(collection);
     expect(ipoe?.dto).not.toHaveProperty('allIpoe');
     expect(ipoe?.dto).not.toHaveProperty('allIpvc');
+  });
+
+  it('rejects an entity class that cannot be created', () => {
+    const model = scenarioModel('ethernet');
+    const collection = model.fromResponses({show: {}, sc: {}});
+
+    expect(() => collection.create(PluginNonCreatableEntity as never)).toThrow(
+      'Cannot create PluginNonCreatableEntity: lifecycle has no makeCreationQueries()',
+    );
+    expect(collection.size).toBe(0);
+  });
+
+  it('rejects an entity class without DEVICE_TYPE before changing the collection', () => {
+    const model = scenarioModel('ethernet');
+    const collection = model.fromResponses({show: {}, sc: {}});
+
+    expect(() => collection.create(PluginNoDeviceTypeEntity as never)).toThrow(
+      'Cannot create PluginNoDeviceTypeEntity: it has no static DEVICE_TYPE',
+    );
+    expect(collection.size).toBe(0);
+    expect(collection.create(VlanEntity).name).toBe('Vlan1');
   });
 
   it('attaches the collection after creating an entity with a two-argument subclass constructor', () => {

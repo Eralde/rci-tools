@@ -1,3 +1,4 @@
+import type {RciQuery} from '@rci-tools/core';
 import type {CommonEntity} from './entity/common.entity';
 import type {EntityCore} from './entity-core';
 import type {PortEntity} from './entity/port.entity';
@@ -171,6 +172,10 @@ export interface EntityTypeInfo {
 
 export type Ip46Entity = MaptEntity | DsliteEntity | ClatEntity;
 
+interface CreatableLifecycle {
+  makeCreationQueries(): RciQuery[];
+}
+
 // instance can be created manually (we can guess next free name properly)
 export type CreatableEntityType =
   | CdcEthernetEntity
@@ -219,5 +224,10 @@ export interface EntityRegistry {}
 
 // Keep this guard non-cyclic: EntityCore.deviceEntities refers back to InterfaceEntityType.
 type EntityShape = Omit<EntityCore, 'deviceEntities'> & {readonly roles: unknown};
+
+export type RegisteredCreatableEntityType = Extract<
+  EntityRegistry[keyof EntityRegistry],
+  {readonly roles: unknown; readonly lifecycle: CreatableLifecycle}
+>;
 
 export type InterfaceEntityType = CoreEntityType | Extract<EntityRegistry[keyof EntityRegistry], EntityShape>;

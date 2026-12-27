@@ -28,6 +28,7 @@ export type InterfaceTrait =
   | 'Mac'
   | 'MapT'
   | 'Mobile'
+  | 'MwsMobile'
   | 'MtUsbDsl'
   | 'MtUsbDslPvc'
   | 'MtkAccessPoint'
@@ -73,5 +74,7 @@ export type InterfaceTrait =
   | 'WifiStation'
   | 'Wireless'
   | 'Wireguard'
+  | 'XGigabitEthernet'
+  | 'XGigabitEthernetPort'
   | 'Yota'
   | 'ZeroTier';

@@ -1,5 +1,6 @@
 import {
   BridgeEntity,
+  Creatable,
   DEVICE_INTERFACE_TYPE,
   InterfaceEntity,
   Ipv4,
@@ -17,6 +18,7 @@ import type {
   EntityStatusInfo,
   EntityTypePart,
   InterfaceCollection,
+  InterfaceTrait,
   InterfaceEntityType,
   KeyMismatches,
   ModelPlugin,
@@ -43,6 +45,18 @@ class UnregisteredAppBridgeEntity extends BridgeEntity {
 
 class AppVlanEntity extends VlanEntity {}
 
+class RegisteredCreatableEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly creatableOnly = true;
+}
+
+class UnregisteredCreatableEntity extends InterfaceEntity {
+  public readonly roles: Roles = this.use(new Roles(this));
+  public readonly lifecycle = this.use(new Creatable(this));
+  public readonly unregisteredCreatableOnly = true;
+}
+
 class MisplacedEntity extends InterfaceEntity {
   public readonly roles: Roles = this.use(new Roles(this));
   public readonly appField: Ipv4 = this.use(new Ipv4(this));
@@ -52,6 +66,7 @@ declare module '@rci-tools/interfaces' {
   interface EntityRegistry {
     WireguardEntity: WireguardEntity;
     AppBridgeEntity: AppBridgeEntity;
+    RegisteredCreatableEntity: RegisteredCreatableEntity;
     junk: string;
     obj: {roles: number};
   }
@@ -105,6 +120,8 @@ declare const coreInterfaceLabels: Record<CoreInterfaceType, string>;
 export const interfaceLabels: Record<DeviceInterfaceType, string> = coreInterfaceLabels;
 
 export const wireguardPart: EntityTypePart = 'Wireguard';
+
+export const savedTraits: InterfaceTrait[] = ['MwsMobile', 'XGigabitEthernet', 'XGigabitEthernetPort'];
 
 export const wireguardResolver: EntityResolver = {
   id: 'app:wireguard',
@@ -186,8 +203,13 @@ export const getTypeLabel = (entity: InterfaceEntityType): string => {
 
 declare const collection: InterfaceCollection;
 
-// @ts-expect-error app entities are not part of the closed creatable list
+// @ts-expect-error a registered app entity without a creatable lifecycle cannot be created
 collection.create(WireguardEntity);
+
+export const registeredCreatableDraft: RegisteredCreatableEntity = collection.create(RegisteredCreatableEntity);
+
+// @ts-expect-error an unregistered creatable entity is not part of the creatable list
+collection.create(UnregisteredCreatableEntity);
 
 export const createReplacementVlan = (items: InterfaceCollection): VlanEntity => {
   return items.create(AppVlanEntity);
