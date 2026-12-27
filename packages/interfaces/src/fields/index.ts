@@ -13,6 +13,7 @@ export * from './ipv6/';
 export * from './list/object.list.field';
 export * from './list/list.types';
 export * from './list/string.list.field';
+export type {RoleItem, RoleListField} from './list/role.list.field';
 export * from './mac.address.field';
 export * from './mobile/';
 export * from './requirements';

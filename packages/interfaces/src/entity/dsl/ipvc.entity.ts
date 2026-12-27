@@ -1,4 +1,3 @@
-import type {RciQuery} from '@rci-tools/core';
 import {DslLink, Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Roles, ipvcCreation} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
@@ -30,11 +29,6 @@ class IpvcRoles extends Roles {
 
   public override getRoles(): NetworkRole[] {
     return this.ipvc.roles.readConfig();
-  }
-  public override getChangeRoleQuery(_roles: NetworkRole[]): RciQuery[] {
-    this.entity.ctx.logger.warning('IpvcEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
-
-    return [];
   }
   public override hasAnyRole(): boolean {
     return this.ipvc.roles.hasAnyRole();

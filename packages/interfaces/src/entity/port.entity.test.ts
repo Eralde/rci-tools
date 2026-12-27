@@ -2,6 +2,8 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from '../entity-model';
 import type {DeviceProfile} from '../context';
+import {NETWORK_ROLE} from '../rci';
+import {IpoeEntity} from './ethernet/ipoe.entity';
 import {PortEntity, type PortLink, type PortMedium, type PortSfp} from './port.entity';
 
 const runtime: DeviceProfile = {mode: 'router', components: {}, features: {}};
@@ -18,6 +20,7 @@ const comboRj45Active = loadPortFixture('show-interface-combo-rj45-active.json')
 const separateSfpNoModule = loadPortFixture('show-interface-separate-sfp-no-module.json');
 
 interface PortModelOptions {
+  sc?: Record<string, unknown>;
   ipoe?: Record<string, unknown>;
   ipvc?: Record<string, unknown>;
   additionalShow?: Record<string, Record<string, unknown>>;
@@ -28,7 +31,7 @@ const makePort = (show: Record<string, unknown>, options: PortModelOptions = {})
   const model = createEntityModel({runtime: () => runtime});
   const collection = model.fromResponses({
     show: {...(options.additionalShow ?? {}), [id]: show},
-    sc: {},
+    sc: options.sc ?? {},
     ipoe: options.ipoe ?? {},
     ipvc: options.ipvc ?? {},
   });
@@ -50,6 +53,21 @@ const makeEnvelope = (): Record<string, unknown> => {
     traits: ['EthernetPort', 'SwitchPort'],
     summary: {layer: {conf: 'running', link: 'running', ipv4: 'disabled', ipv6: 'disabled', ctrl: 'disabled'}},
   };
+};
+
+const makeIpoePortCollection = (ipoe: Record<string, unknown>) => {
+  const model = createEntityModel({runtime: () => runtime});
+
+  return model.fromResponses({
+    show: {
+      'Ipoe0': {id: 'Ipoe0', type: 'GigabitEthernet'},
+      'Ipoe1': {id: 'Ipoe1', type: 'GigabitEthernet'},
+      'GigabitEthernet0/1': {...makeEnvelope(), id: 'GigabitEthernet0/1', label: '1'},
+    },
+    sc: {},
+    ipoe,
+    ipvc: {},
+  });
 };
 
 const linkCases: Array<{name: string; show: Record<string, unknown>; expected: PortLink}> = [
@@ -234,18 +252,109 @@ describe('PortEntity IPoE port roles', () => {
     const ipoe = {GigabitEthernet1: {'iptv-port': '10'}};
 
     expect(makePort({...makeEnvelope(), label: '1'}, {ipoe}).isWanPort()).toBe(false);
-    expect(makePort({...makeEnvelope(), label: '10'}, {ipoe}).isWanPort()).toBe(true);
+    expect(makePort({...makeEnvelope(), label: '10'}, {ipoe}).isWanPort()).toBe(false);
+    expect(makePort({...makeEnvelope(), label: '10'}, {ipoe}).roles.getRoles()).toEqual([NETWORK_ROLE.IPTV]);
   });
 
   it.each(['inet-port', 'iptv-port', 'voip-port'] as const)(
-    'trims whitespace around comma-separated port numbers in %s',
+    'returns the role and owner for comma-separated ports in %s',
     (key) => {
-      const ipoe = {GigabitEthernet1: {[key]: '1, 2'}};
+      const ipoe = {Ipoe0: {[key]: '1, 2'}};
+      const options: PortModelOptions = {
+        ipoe,
+        additionalShow: {Ipoe0: {id: 'Ipoe0', type: 'GigabitEthernet'}},
+      };
+      const expectedRole = key === 'inet-port'
+        ? NETWORK_ROLE.INET
+        : key === 'iptv-port'
+        ? NETWORK_ROLE.IPTV
+        : NETWORK_ROLE.VOIP;
+      const expectedWan = key === 'inet-port';
+      const port1 = makePort({...makeEnvelope(), label: '1'}, options);
+      const port2 = makePort({...makeEnvelope(), label: '2'}, options);
 
-      expect(makePort({...makeEnvelope(), label: '1'}, {ipoe}).isWanPort()).toBe(true);
-      expect(makePort({...makeEnvelope(), label: '2'}, {ipoe}).isWanPort()).toBe(true);
+      expect(port1.roles.getRoles()).toEqual([expectedRole]);
+      expect(port1.roles.hasRole(expectedRole)).toBe(true);
+      expect(port1.roles.getRoleOwner()?.name).toBe('Ipoe0');
+      expect(port1.roles.hasRoleOwner()).toBe(true);
+      expect(port1.isWanPort()).toBe(expectedWan);
+      expect(port2.roles.getRoles()).toEqual([expectedRole]);
+      expect(port2.roles.getRoleOwner()?.name).toBe('Ipoe0');
     },
   );
+});
+
+describe('PortEntity IPoE role lookup', () => {
+  it('finds IPTV and VoIP ports through the IPoE owner', () => {
+    const model = createEntityModel({runtime: () => runtime});
+    const collection = model.fromResponses({
+      show: {
+        'Ipoe0': {id: 'Ipoe0', type: 'GigabitEthernet'},
+        'GigabitEthernet0/1': {...makeEnvelope(), id: 'GigabitEthernet0/1', label: '1'},
+        'GigabitEthernet0/2': {...makeEnvelope(), id: 'GigabitEthernet0/2', label: '2'},
+        'GigabitEthernet0/3': {...makeEnvelope(), id: 'GigabitEthernet0/3', label: '3'},
+      },
+      sc: {},
+      ipoe: {Ipoe0: {'inet-port': '1', 'iptv-port': '2', 'voip-port': '3'}},
+      ipvc: {},
+    });
+    const ipoe = collection.get('Ipoe0');
+
+    if (!(ipoe instanceof IpoeEntity)) {
+      throw new Error('IPoE fixture is missing Ipoe0');
+    }
+
+    expect(ipoe.getPortsByRole(NETWORK_ROLE.IPTV).map((port) => port.label)).toEqual(['2']);
+    expect(ipoe.getPortsByRole(NETWORK_ROLE.VOIP).map((port) => port.label)).toEqual(['3']);
+  });
+
+  it.each([
+    {
+      name: 'IPTV owner first',
+      ipoe: {Ipoe0: {'iptv-port': '1'}, Ipoe1: {'inet-port': '1'}},
+    },
+    {
+      name: 'internet owner first',
+      ipoe: {Ipoe1: {'inet-port': '1'}, Ipoe0: {'iptv-port': '1'}},
+    },
+  ])('prefers the internet owner when two IPoE interfaces claim the port ($name)', ({ipoe}) => {
+    const collection = makeIpoePortCollection(ipoe);
+    const port = collection.get('GigabitEthernet0/1');
+    const ipoe1 = collection.get('Ipoe1');
+
+    if (!(port instanceof PortEntity) || !(ipoe1 instanceof IpoeEntity)) {
+      throw new Error('IPoE fixture is missing the port or internet owner');
+    }
+
+    expect(port.roles.getRoles()).toEqual([NETWORK_ROLE.INET]);
+    expect(port.roles.getRoleOwner()?.name).toBe('Ipoe1');
+    expect(port.isWanPort()).toBe(true);
+    expect(ipoe1.getPortsByRole(NETWORK_ROLE.INET).map((item) => item.label)).toEqual(['1']);
+  });
+
+  it('returns every IPoE role assigned to one port', () => {
+    const port = makePort(
+      {...makeEnvelope(), label: '1'},
+      {ipoe: {Ipoe0: {'inet-port': '1', 'iptv-port': '1'}}},
+    );
+
+    expect(port.roles.getRoles()).toEqual([NETWORK_ROLE.INET, NETWORK_ROLE.IPTV]);
+    expect(port.isWanPort()).toBe(true);
+  });
+
+  it('uses the first role entry with an owner when own roles are mixed', () => {
+    const port = makePort(
+      {...makeEnvelope(), label: '1'},
+      {
+        sc: {'GigabitEthernet0/4': {role: [{role: NETWORK_ROLE.MISC}, {role: NETWORK_ROLE.INET, ifor: 'Ipoe0'}]}},
+        additionalShow: {Ipoe0: {id: 'Ipoe0', type: 'GigabitEthernet'}},
+      },
+    );
+
+    expect(port.roles.getRoles()).toEqual([NETWORK_ROLE.MISC, NETWORK_ROLE.INET]);
+    expect(port.roles.getRoleOwner()?.name).toBe('Ipoe0');
+    expect(port.isWanPort()).toBe(true);
+  });
 });
 
 describe('PortEntity IPVC port roles', () => {
@@ -256,11 +365,28 @@ describe('PortEntity IPVC port roles', () => {
     expect(() => port.roles.getRoleOwner()).not.toThrow();
     expect(port.isWanPort()).toBe(false);
     expect(port.roles.getRoleOwner()).toBeNull();
+    expect(port.roles.hasRoleOwner()).toBe(false);
+  });
+
+  it('treats a missing IPVC role as empty for roles and owner', () => {
+    const port = makePort(
+      {...makeEnvelope(), label: '1'},
+      {
+        ipvc: {Ipvc0: {port: '1'}},
+        additionalShow: {Ipvc0: {id: 'Ipvc0', type: 'Unknown'}},
+      },
+    );
+
+    expect(port.roles.getRoles()).toEqual([]);
+    expect(port.roles.hasRole(NETWORK_ROLE.INET)).toBe(false);
+    expect(port.roles.getRoleOwner()?.name).toBe('Ipvc0');
+    expect(port.roles.hasRoleOwner()).toBe(true);
+    expect(port.isWanPort()).toBe(false);
   });
 
   it('matches an IPVC port number exactly for roles and owner', () => {
     const options: PortModelOptions = {
-      ipvc: {Ipvc0: {role: 'inet', port: '10'}},
+      ipvc: {Ipvc0: {role: 'inet, iptv', port: '10'}},
       additionalShow: {Ipvc0: {id: 'Ipvc0', type: 'Unknown'}},
     };
     const port1 = makePort({...makeEnvelope(), label: '1'}, options);
@@ -269,6 +395,7 @@ describe('PortEntity IPVC port roles', () => {
     expect(port1.isWanPort()).toBe(false);
     expect(port1.roles.getRoleOwner()).toBeNull();
     expect(port10.isWanPort()).toBe(true);
+    expect(port10.roles.getRoles()).toEqual([NETWORK_ROLE.INET, NETWORK_ROLE.IPTV]);
     expect(port10.roles.getRoleOwner()?.name).toBe('Ipvc0');
   });
 });

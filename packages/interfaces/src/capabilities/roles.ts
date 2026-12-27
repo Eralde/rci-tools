@@ -1,31 +1,24 @@
-import * as _ from 'lodash-es';
-import type {RciQuery} from '@rci-tools/core';
-import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {InterfaceEntityType} from '../entity-model.types';
-import {type GenericObject, type NetworkRole} from '../rci';
+import type {NetworkRole} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
-
-type RoleType = {role: NetworkRole; ifor?: string} | NetworkRole;
+import {unavailable} from '../fields/requirements';
+import {RoleListField} from '../fields/list/role.list.field';
 
 export class Roles extends Capability<'roles'> {
   public static readonly key = 'roles';
+  public readonly own: RoleListField;
   protected readonly entity: InterfaceEntity;
 
   constructor(entity: InterfaceEntity) {
     super();
 
     this.entity = entity;
+    this.own = new RoleListField(entity, {requires: [unavailable()]});
   }
 
   public getRoles(): NetworkRole[] {
-    const roles = (this.entity.dto.sc as GenericObject & {role?: RoleType[]}).role ?? [];
-
-    return roles.map((roleObj) => _.isString(roleObj) ? roleObj : roleObj.role);
-  }
-
-  public getChangeRoleQuery(roles: NetworkRole[]): RciQuery[] {
-    return makeConfigurationQueries(this.entity.name, {role: roles});
+    return this.own.readConfig().map((item) => item.role);
   }
 
   public hasAnyRole(): boolean {
@@ -49,9 +42,8 @@ export class Roles extends Capability<'roles'> {
   }
 
   protected getRoleOwnerName(): string {
-    const roles = this.entity.dto.sc['role'] as RoleType[] | null | undefined;
-    const firstRole = roles?.[0];
+    const role = this.own.readConfig().find((item) => item.ifor);
 
-    return String((typeof firstRole === 'object' && firstRole !== null ? firstRole.ifor : undefined) ?? '');
+    return role?.ifor ?? '';
   }
 }

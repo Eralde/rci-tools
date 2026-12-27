@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {type ModelContext, createModelContext} from './context';
 import {Capability, has} from './capability';
 import {Include, InterlayerDeletable, Mobile, Roles, SimMobile} from './capabilities';
@@ -6,7 +6,11 @@ import {unavailable} from './fields';
 // The field is internal: the fields index does not export it.
 // eslint-disable-next-line no-restricted-imports
 import {IncludeListField} from './fields/list/include.list.field';
+// The field is internal: the fields index does not export it.
+// eslint-disable-next-line no-restricted-imports
+import {RoleListField} from './fields/list/role.list.field';
 import {InterfaceEntity} from './entity/interface.entity';
+import {NETWORK_ROLE} from './rci';
 import type {EntityDto} from './entity-model.types';
 import {
   ENTITY_STATUS,
@@ -59,14 +63,14 @@ class PortRoles extends Roles {
   }
 }
 
-function createContext(): ModelContext {
+function createContext(warning: ModelContext['logger']['warning'] = () => undefined): ModelContext {
   return createModelContext(
     () => ({
       mode: 'router',
       components: {},
       features: {},
     }),
-    {info: () => undefined, warning: () => undefined, error: () => undefined},
+    {info: () => undefined, warning, error: () => undefined},
   );
 }
 
@@ -105,6 +109,12 @@ const includeQuery = (member: Record<string, unknown>): unknown => ({
   data: {include: member, name: 'Test0'},
   extractData: false,
 });
+
+const roleQuery = (...members: Record<string, unknown>[]): unknown[] => [{
+  path: 'interface',
+  data: {role: members, name: 'Test0'},
+  extractData: false,
+}];
 
 describe('include list', () => {
   const vlanA = {interface: 'GigabitEthernet0/Vlan2'};
@@ -169,6 +179,80 @@ describe('include list', () => {
   });
 });
 
+describe('owned role list', () => {
+  const assignedRole = {role: NETWORK_ROLE.IPTV, ifor: 'Ipoe0'};
+  const ownRole = {role: NETWORK_ROLE.INET};
+
+  const createField = (): RoleListField => {
+    const entity = new CapabilityEntity(createDto({}, {role: [ownRole, assignedRole]}));
+
+    return new RoleListField(entity);
+  };
+
+  it('reads all saved entries and exposes only entries without an owner as scalars', () => {
+    const field = createField();
+
+    expect(field.readConfig()).toEqual([ownRole, assignedRole]);
+    expect(field.getScalarList()).toEqual([NETWORK_ROLE.INET]);
+  });
+
+  it('sets only the difference among roles without an owner', () => {
+    const field = createField();
+
+    expect(field.setScalarList([NETWORK_ROLE.VOIP])).toEqual(
+      roleQuery({role: NETWORK_ROLE.INET, no: true}, {role: NETWORK_ROLE.VOIP}),
+    );
+  });
+
+  it('adds and deletes plain roles without changing entries assigned by another interface', () => {
+    const field = createField();
+    const assignedRoleToAdd = {role: NETWORK_ROLE.VOIP, ifor: 'Ipoe0'};
+
+    expect(field.addOne({role: NETWORK_ROLE.VOIP})).toEqual(roleQuery({role: NETWORK_ROLE.VOIP}));
+    expect(field.deleteOne(ownRole)).toEqual(roleQuery({role: NETWORK_ROLE.INET, no: true}));
+    expect(field.addOne(assignedRoleToAdd)).toEqual([]);
+    expect(field.deleteOne(assignedRole)).toEqual([]);
+  });
+
+  it('rejects a whole-list write that changes an assigned entry and writes only the plain difference otherwise', () => {
+    const field = createField();
+
+    expect(field.writeConfig([{role: NETWORK_ROLE.VOIP}])).toEqual([]);
+    expect(field.writeConfig([{role: NETWORK_ROLE.VOIP}, assignedRole])).toEqual(
+      roleQuery({role: NETWORK_ROLE.INET, no: true}, {role: NETWORK_ROLE.VOIP}),
+    );
+  });
+
+  it('warns and rejects a whole-list write that changes the assigned owner', () => {
+    const warning = vi.fn();
+    const entity = new CapabilityEntity(createDto({}, {role: [ownRole, assignedRole]}), createContext(warning));
+    const field = new RoleListField(entity);
+
+    expect(field.writeConfig([{role: NETWORK_ROLE.IPTV, ifor: 'Ipoe1'}])).toEqual([]);
+    expect(warning).toHaveBeenCalledTimes(1);
+    expect(warning).toHaveBeenCalledWith(
+      'Test0: RoleListField cannot change role entries assigned by another interface',
+    );
+  });
+
+  it('deleteAll removes plain entries while preserving entries assigned by another interface', () => {
+    const field = createField();
+
+    expect(field.deleteAll()).toEqual(roleQuery({role: NETWORK_ROLE.INET, no: true}));
+  });
+
+  it('keeps the capability field read only until role writes are available', () => {
+    const {own} = new CapabilityEntity(createDto({}, {role: [ownRole, assignedRole]})).roles;
+
+    expect(own.readConfig()).toEqual([ownRole, assignedRole]);
+    expect(own.writeConfig([assignedRole])).toEqual([]);
+    expect(own.setScalarList([])).toEqual([]);
+    expect(own.addOne({role: NETWORK_ROLE.VOIP})).toEqual([]);
+    expect(own.deleteOne(ownRole)).toEqual([]);
+    expect(own.deleteAll()).toEqual([]);
+  });
+});
+
 describe('capability lookup', () => {
   it('finds exact classes by the matching property key', () => {
     const entity = new CapabilityEntity(createDto());
@@ -197,10 +281,18 @@ describe('capability lookup', () => {
     const missingRole = new CapabilityEntity(createDto());
     const stringRole = new CapabilityEntity(createDto({}, {role: ['inet']}));
     const nullOwner = new CapabilityEntity(createDto({}, {role: [{role: 'inet', ifor: null}]}));
+    const laterOwner = new CapabilityEntity(
+      createDto({}, {role: [{role: 'misc'}, {role: 'inet', ifor: 'Ipoe0'}]}),
+    );
+    const afterEmptyOwner = new CapabilityEntity(
+      createDto({}, {role: [{role: 'misc', ifor: ''}, {role: 'inet', ifor: 'Ipoe0'}]}),
+    );
 
     expect(missingRole.roles.readRoleOwnerName()).toBe('');
     expect(stringRole.roles.readRoleOwnerName()).toBe('');
     expect(nullOwner.roles.readRoleOwnerName()).toBe('');
+    expect(laterOwner.roles.readRoleOwnerName()).toBe('Ipoe0');
+    expect(afterEmptyOwner.roles.readRoleOwnerName()).toBe('Ipoe0');
   });
 
   it('registers capability and entity processors in order', () => {

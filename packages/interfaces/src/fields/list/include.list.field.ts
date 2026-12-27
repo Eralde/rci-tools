@@ -1,4 +1,3 @@
-import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {IncludeItem} from '../../capabilities/include';
 import type {EntityCore} from '../../entity-core';
@@ -7,6 +6,7 @@ import {NO_COMMAND} from '../../rci';
 import type {FieldOptions} from '../_base.field';
 import {ObjectListField} from './object.list.field';
 import type {RciListType} from './list.types';
+import {scalarListDifference} from './scalar-list-difference';
 
 const toItem = (name: string): IncludeItem => ({interface: name});
 const toName = (item: IncludeItem): string => item.interface;
@@ -24,9 +24,7 @@ export class IncludeListField extends ObjectListField<IncludeItem> {
       return [];
     }
 
-    const current = this.getScalarList();
-    const leaving = _.difference(current, names);
-    const coming = _.difference(_.uniq(names), current);
+    const {leaving, coming} = scalarListDifference(this.getScalarList(), names);
 
     return this.makeItemQueries([
       ...leaving.map((name) => ({...toItem(name), ...NO_COMMAND})),

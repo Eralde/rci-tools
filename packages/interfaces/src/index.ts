@@ -202,3 +202,4 @@ export type {
 } from './rci/types';
 export type {DnsServerRecord} from './helpers/dns-server.helper';
 export type {RciQuery} from '@rci-tools/core';
+export type {RoleItem, RoleListField} from './fields';

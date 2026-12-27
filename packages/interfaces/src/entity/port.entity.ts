@@ -8,11 +8,10 @@ import {
   type EntityDto,
   type InterfaceEntityType,
   DEVICE_INTERFACE_TYPE,
-  type IpoeListItem,
   showData,
 } from '../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, EthernetProcessor, STATUS_TYPE} from '../entity-status';
-import {type GenericObject, NETWORK_ROLE, type NetworkRole} from '../rci';
+import {NETWORK_ROLE, type NetworkRole} from '../rci';
 import {InterfaceEntity} from './interface.entity';
 
 export interface PortLink {
@@ -141,20 +140,10 @@ class PortRoles extends Roles {
 
   public override getRoles(): NetworkRole[] {
     if (_.has(this.entity.dto, 'sc.role')) {
-      const roleList: GenericObject[] = this.entity.dto.sc['role'] as GenericObject[];
-
-      return _.map(roleList, (item) => (_.isString(item) ? item : item['role']) as NetworkRole);
+      return super.getRoles();
     }
 
-    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => portListIncludes(ipvc.port, this.label));
-
-    if (ipvcOwner) {
-      return [ipvcOwner.role];
-    }
-
-    const ipoeOwner = this.getIpoeOwner();
-
-    return ipoeOwner ? [NETWORK_ROLE.INET] : [];
+    return this.getInterlayerRole()?.roles ?? [];
   }
 
   public override getRoleOwner(): InterfaceEntityType | null {
@@ -164,30 +153,53 @@ class PortRoles extends Roles {
       return this.entity.getEntityByName(ifor);
     }
 
-    const ipvcOwner = _.find(interlayerLists(this.entity).ipvc, (ipvc) => portListIncludes(ipvc.port, this.label));
+    const owner = this.getInterlayerRole();
 
-    if (ipvcOwner) {
-      return this.entity.getEntityByName(ipvcOwner.id);
-    }
-
-    const ipoeOwner = _.find(interlayerLists(this.entity).ipoe, (ipoe) => ipoe['inet-port'] === this.label);
-
-    return ipoeOwner ? this.entity.getEntityByName(ipoeOwner.id) : null;
+    return owner ? this.entity.getEntityByName(owner.ownerName) : null;
   }
 
   public override hasRoleOwner(): boolean {
     return this.getRoleOwner() !== null;
   }
 
-  private getIpoeOwner(): IpoeListItem | null {
-    return _.find(
-      interlayerLists(this.entity).ipoe,
-      (ipoe) => {
-        return portListIncludes(ipoe['inet-port'], this.label)
-          || portListIncludes(ipoe['iptv-port'], this.label)
-          || portListIncludes(ipoe['voip-port'], this.label);
-      },
-    ) ?? null;
+  private getInterlayerRole(): {ownerName: string; roles: NetworkRole[]} | null {
+    const {ipoe, ipvc} = interlayerLists(this.entity);
+    const ipvcOwner = _.find(ipvc, (item) => portListIncludes(item.port, this.label));
+
+    if (ipvcOwner) {
+      const roles = String(ipvcOwner.role ?? '')
+        .split(',')
+        .map((role) => role.trim())
+        .filter(Boolean) as NetworkRole[];
+
+      return {ownerName: ipvcOwner.id, roles};
+    }
+
+    const ipoeOwner = ipoe.find((item) => portListIncludes(item['inet-port'], this.label))
+      ?? ipoe.find((item) => {
+        return portListIncludes(item['iptv-port'], this.label) || portListIncludes(item['voip-port'], this.label);
+      })
+      ?? null;
+
+    if (!ipoeOwner) {
+      return null;
+    }
+
+    const roles: NetworkRole[] = [];
+
+    if (portListIncludes(ipoeOwner['inet-port'], this.label)) {
+      roles.push(NETWORK_ROLE.INET);
+    }
+
+    if (portListIncludes(ipoeOwner['iptv-port'], this.label)) {
+      roles.push(NETWORK_ROLE.IPTV);
+    }
+
+    if (portListIncludes(ipoeOwner['voip-port'], this.label)) {
+      roles.push(NETWORK_ROLE.VOIP);
+    }
+
+    return {ownerName: ipoeOwner.id, roles};
   }
 }
 

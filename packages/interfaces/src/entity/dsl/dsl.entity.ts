@@ -1,5 +1,4 @@
 import * as _ from 'lodash-es';
-import type {RciQuery} from '@rci-tools/core';
 import {DslLink, Igmp, Ipv4, Ipv6, IpvcDeletable, Isp, Roles} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import {interlayerLists, type InterfaceCollection} from '../../collection';
@@ -27,11 +26,6 @@ class DslRoles extends Roles {
 
   public override getRoles(): NetworkRole[] {
     return this.ipvc?.roles.readConfig() ?? [];
-  }
-  public override getChangeRoleQuery(_roles: NetworkRole[]): RciQuery[] {
-    this.entity.ctx.logger.warning('DslEntity.getChangeRoleQuery: assign role via the "interface ipvc" interlayer!');
-
-    return [];
   }
   public override hasAnyRole(): boolean {
     return Boolean(this.ipvc?.roles.hasAnyRole());
