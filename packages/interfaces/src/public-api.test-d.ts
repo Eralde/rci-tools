@@ -175,11 +175,10 @@ import type {
   // @ts-expect-error internal
   Values,
   VlanEntity,
-  WepKey,
-  WepKeys,
   Wifi,
   WifiBand,
   WifiEncryption,
+  WifiEncryptionConfiguration,
   WifiMasterEntity,
   WifiStationEntity,
   Wireguard,
@@ -358,11 +357,10 @@ export type PublicTypes = [
   UsbModemEntity,
   UsbQmiEntity,
   VlanEntity,
-  WepKey,
-  WepKeys,
   Wifi,
   WifiBand,
   WifiEncryption,
+  WifiEncryptionConfiguration,
   WifiMasterEntity,
   WifiStationEntity,
   Wireguard,
@@ -397,6 +395,10 @@ expectTypeOf<PortEntity['sfp']>().toEqualTypeOf<PortSfp | null>();
 expectTypeOf<PortSfp['module']>().toEqualTypeOf<SfpModule | null>();
 expectTypeOf<SfpModule['ddmi']>().toEqualTypeOf<SfpDdmi | null>();
 expectTypeOf<SnapshotQuery['key']>().toEqualTypeOf<SnapshotQueryKey>();
+
+declare const accessPoint: AccessPointEntity;
+// @ts-expect-error WEP keys are accepted only with the WEP mode
+accessPoint.wifi.makeEncryptionModeQueries({mode: 'wpa2', wepKey: 'synthetic-wep'});
 expectTypeOf<SnapshotQuery['group']>().toEqualTypeOf<SnapshotQueryGroup>();
 expectTypeOf<SnapshotQuery['path']>().toEqualTypeOf<
   'show.interface' | 'show.sc.interface' | 'show.sc.interface.ipoe' | 'show.sc.interface.ipvc'

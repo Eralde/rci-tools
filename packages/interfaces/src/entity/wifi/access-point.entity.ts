@@ -33,7 +33,7 @@ export class AccessPointEntity extends InterfaceEntity {
 
     if (!wifiMaster) { return statusInfo; }
 
-    return {...statusInfo, extraInfo: {remainingCheckDuration: wifiMaster.getRemainingDfsCheckDuration()}};
+    return {...statusInfo, extraInfo: {remainingCheckDuration: wifiMaster.getCurrentRemainingDfsCheckDuration()}};
   }
 }
 

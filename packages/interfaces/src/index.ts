@@ -101,8 +101,6 @@ export {
 export type {
   InterlayerCreation,
   MobileConnectionInfo,
-  WepKey,
-  WepKeys,
   WireguardAllowedAddress,
   WireguardPeer,
 } from './capabilities';
@@ -142,6 +140,7 @@ export {
   StringField,
   unavailable,
   ViaField,
+  WifiEncryptionField,
   WrappedStringField,
 } from './fields';
 export type {
@@ -165,6 +164,7 @@ export type {
   ReadableField,
   StandbyConfiguration,
   WritableField,
+  WifiEncryptionConfiguration,
 } from './fields';
 
 // Entity status values and public status result types.

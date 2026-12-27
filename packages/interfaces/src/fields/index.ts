@@ -18,4 +18,5 @@ export * from './mobile/';
 export * from './requirements';
 export * from './standby.field';
 export * from './via.field';
+export * from './wifi/wifi-encryption.field';
 export * from './wireguard/';

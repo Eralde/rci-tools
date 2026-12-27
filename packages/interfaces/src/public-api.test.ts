@@ -88,6 +88,7 @@ const PUBLIC_VALUES = [
   'WIFI_BAND',
   'WIFI_ENCRYPTION',
   'Wifi',
+  'WifiEncryptionField',
   'WifiMasterEntity',
   'WifiStationEntity',
   'Wireguard',

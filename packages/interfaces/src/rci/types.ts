@@ -1,6 +1,5 @@
 import type {NetworkRole} from './constants';
-import type {NO_COMMAND_TYPE} from './no-command';
-import type {ExclusiveOr, RequireAtLeastOneProp, RequireExactlyOneOf} from './type.utils';
+import type {ExclusiveOr, RequireExactlyOneOf} from './type.utils';
 
 // The types below describe RCI configuration data and keep only the fields the model reads.
 // They are compared by shape, so fuller API types stay assignable to them
@@ -138,28 +137,13 @@ export interface WepKeyConfiguration {
   no?: boolean;
 }
 
-export interface WifiAuthenticationWriteType {
-  'wpa-psk'?: ExclusiveOr<{psk: string}, NO_COMMAND_TYPE>;
-}
-
-interface WifiEncryptionConfiguration {
-  enable?: boolean | NO_COMMAND_TYPE;
-  wpa?: boolean | NO_COMMAND_TYPE;
-  wpa2?: boolean | NO_COMMAND_TYPE;
-  wpa3?: boolean | NO_COMMAND_TYPE | {'enable': boolean; 'suite-b': true};
-  key?: WepKeyConfiguration[];
-  owe?: boolean | NO_COMMAND_TYPE;
-}
-
-export type WifiEncryptionWriteConfigurationType = RequireAtLeastOneProp<WifiEncryptionConfiguration>;
-
 // Subset of the access point / wifi station read configuration used to detect encryption
 export interface WifiInterfaceReadConfiguration {
   encryption?: {
     enable?: boolean;
     wpa?: boolean;
     wpa2?: boolean;
-    wpa3?: boolean | {'enable': boolean; 'suite-b': true};
+    wpa3?: boolean | {'enabled'?: boolean; 'enable'?: boolean; 'suite-b'?: boolean};
     owe?: boolean;
     key?: WepKeyConfiguration[];
   };

@@ -22,18 +22,17 @@ export class WifiStationEntity extends InterfaceEntity {
   public readonly wifi = this.use(new Wifi(this));
   public readonly bssid = new StringField(this, 'mac.bssid');
   public readonly backhaul = new BooleanField(this, 'backhaul');
+  public readonly band: WifiBand = this.name.startsWith(WIFI_MASTER_ID) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);
     this.plugProcessor(WifiProcessor);
   }
 
-  public getBand(): WifiBand {
-    return this.name.startsWith(WIFI_MASTER_ID) ? WIFI_BAND.BAND_2_GHZ : WIFI_BAND.BAND_5_GHZ;
-  }
+  public getCurrentSsid(): string | null {
+    const ssid = this.dto.show?.['ssid'];
 
-  public getCurrentSsid(): string {
-    return String(this.dto.show?.['ssid'] ?? '');
+    return typeof ssid === 'string' && ssid !== '' ? ssid : null;
   }
 }
 

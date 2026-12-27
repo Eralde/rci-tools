@@ -1,11 +1,12 @@
 import * as _ from 'lodash-es';
 import {describe, expect, it} from 'vitest';
-import {createEntityModel} from './entity-model';
+import {createEntityModel, type DeviceResponses} from './entity-model';
 import type {DeviceProfile} from './context';
 import {SegmentEntity} from './entity/segment/segment.entity';
 import {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
-import {WIFI_BAND} from './rci';
+import {isAccessPointEntity} from './entity/wifi/access-point.entity';
+import {WIFI_BAND, WIFI_ENCRYPTION, type WifiEncryption, WifiEncryptionHelper} from './rci';
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 import {ENTITY_STATUS} from './entity-status';
 
@@ -176,7 +177,152 @@ const STATUS_CASES = [
 
 const DEFAULT_RUNTIME: DeviceProfile = {mode: 'router', components: {}, features: {}};
 
-describe('runtime input', () => {
+interface WifiScenarioOptions {
+  encryption?: Record<string, unknown>;
+  psk?: string;
+  components?: Record<string, boolean>;
+  features?: Record<string, boolean>;
+  show?: Record<string, unknown>;
+}
+
+const makeWifiScenario = (options: WifiScenarioOptions = {}) => {
+  const masterName = 'WifiMasterTest';
+  const accessPointName = `${masterName}/AccessPointTest`;
+  const warnings: string[] = [];
+  const runtime: DeviceProfile = {
+    ...DEFAULT_RUNTIME,
+    components: options.components ?? {},
+    features: options.features ?? {},
+  };
+  const sc: Record<string, unknown> = {};
+  const accessPointConfiguration: Record<string, unknown> = {};
+
+  if (options.encryption !== undefined) {
+    accessPointConfiguration['encryption'] = options.encryption;
+  }
+
+  if (options.psk !== undefined) {
+    accessPointConfiguration['authentication'] = {'wpa-psk': {psk: options.psk}};
+  }
+
+  sc[accessPointName] = accessPointConfiguration;
+
+  const responses: DeviceResponses = {
+    show: {
+      [masterName]: {id: masterName, type: 'WifiMaster', ...options.show},
+      [accessPointName]: {id: accessPointName, type: 'AccessPoint'},
+    },
+    sc,
+  };
+  const model = createEntityModel({
+    runtime: () => runtime,
+    logger: {
+      info: () => undefined,
+      warning: (message) => warnings.push(message),
+      error: () => undefined,
+    },
+  });
+  const accessPoint = model.fromResponses(responses).get(accessPointName);
+
+  if (!accessPoint || !isAccessPointEntity(accessPoint)) {
+    throw new Error('test setup did not build the access point');
+  }
+
+  return {wifi: accessPoint.wifi, warnings, accessPoint};
+};
+
+const MODE_CASES: WifiEncryption[] = Object.values(WIFI_ENCRYPTION);
+
+const makeSavedModeOptions = (mode: WifiEncryption): WifiScenarioOptions => {
+  const settings = WifiEncryptionHelper.getModeSettings(mode);
+  const encryption: Record<string, unknown> = {
+    enable: settings.enable,
+    wpa: settings.wpa,
+    wpa2: settings.wpa2,
+    wpa3: settings.wpa3,
+    owe: settings.owe,
+  };
+
+  if (mode === WIFI_ENCRYPTION.WEP) {
+    encryption['key'] = [{id: 1, hex: 'synthetic-wep', default: true}];
+  }
+
+  return {
+    encryption,
+    ...(settings.psk ? {psk: 'synthetic-psk'} : {}),
+    components: settings.eap ? {'wpa-eap': true} : {},
+    features: {wpa3: true},
+  };
+};
+
+const expectedWifiQuery = (data: Record<string, unknown>) => {
+  return [{
+    path: 'interface',
+    data: {...data, name: 'WifiMasterTest/AccessPointTest'},
+    extractData: false,
+  }];
+};
+
+const VALID_MODE_CHANGES = [
+  {mode: WIFI_ENCRYPTION.NONE, data: null},
+  {
+    mode: WIFI_ENCRYPTION.WEP,
+    data: {encryption: {enable: {no: false}, key: [{hex: 'synthetic-wep', id: 1, default: true}]}},
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA,
+    data: {
+      encryption: {enable: {no: false}, wpa: {no: false}},
+      authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+    },
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA2,
+    data: {
+      encryption: {enable: {no: false}, wpa2: {no: false}},
+      authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+    },
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA_WPA2,
+    data: {
+      encryption: {enable: {no: false}, wpa: {no: false}, wpa2: {no: false}},
+      authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+    },
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA3,
+    data: {
+      encryption: {enable: {no: false}, wpa3: {no: false}},
+      authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+    },
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA2_WPA3,
+    data: {
+      encryption: {enable: {no: false}, wpa2: {no: false}, wpa3: {no: false}},
+      authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+    },
+  },
+  {mode: WIFI_ENCRYPTION.OWE, data: {encryption: {enable: {no: false}, owe: {no: false}}}},
+  {mode: WIFI_ENCRYPTION.WPA2_EAP, data: {encryption: {enable: {no: false}, wpa2: {no: false}}}},
+  {
+    mode: WIFI_ENCRYPTION.WPA_WPA2_EAP,
+    data: {encryption: {enable: {no: false}, wpa: {no: false}, wpa2: {no: false}}},
+  },
+  {
+    mode: WIFI_ENCRYPTION.WPA2_WPA3_EAP_TRANSITION,
+    data: {encryption: {enable: {no: false}, wpa2: {no: false}, wpa3: {no: false}}},
+  },
+  {mode: WIFI_ENCRYPTION.WPA3_EAP, data: {encryption: {enable: {no: false}, wpa3: {no: false}}}},
+  {
+    mode: WIFI_ENCRYPTION.WPA3_EAP_SUITE_B,
+    data: {encryption: {enable: {no: false}, wpa3: {'enable': true, 'suite-b': true}}},
+  },
+];
+
+
+const registerRuntimeFixtureTest = (): void => {
   it('reports status and builds write queries from current runtime input', () => {
     let sawDefaultMaster = false;
     let sawDefaultStation = false;
@@ -209,14 +355,14 @@ describe('runtime input', () => {
         }
 
         if (entity instanceof WifiMasterEntity && entity.name === 'WifiMaster0') {
-          expect(entity.band()).toBe(WIFI_BAND.BAND_2_GHZ);
+          expect(entity.band).toBe(WIFI_BAND.BAND_2_GHZ);
 
           sawDefaultMaster = true;
         }
 
         if (entity instanceof WifiStationEntity && entity.name.startsWith('WifiMaster0/')) {
-          expect(entity.getBand()).toBe(WIFI_BAND.BAND_2_GHZ);
-          expect(entity.wifi.band()).toBe(WIFI_BAND.BAND_2_GHZ);
+          expect(entity.band).toBe(WIFI_BAND.BAND_2_GHZ);
+          expect(entity.wifi.band).toBe(WIFI_BAND.BAND_2_GHZ);
 
           sawDefaultStation = true;
         }
@@ -227,7 +373,10 @@ describe('runtime input', () => {
     expect(sawDefaultStation).toBe(true);
     expect(sawHomeSegment).toBe(true);
   });
+};
 
+
+const registerRuntimeStatusTests = (): void => {
   it.each(STATUS_CASES)('maps status for $name', ({id, type, showData, summaryLayer, details, expected}) => {
     const model = createEntityModel({runtime: () => DEFAULT_RUNTIME});
     const collection = model.fromResponses({
@@ -252,6 +401,432 @@ describe('runtime input', () => {
       expect(model.context.isDslDevice()).toBe(expected);
     }
   });
+};
+
+
+const registerModeReadTests = (): void => {
+  it('reads every encryption mode from its saved settings', () => {
+    for (const mode of MODE_CASES) {
+      const {wifi} = makeWifiScenario(makeSavedModeOptions(mode));
+
+      expect(wifi.getEncryptionMode()).toBe(mode);
+    }
+  });
+
+  it('reads the WPA3 enabled member form', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa3: {enabled: true}},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.getEncryptionMode()).toBe(WIFI_ENCRYPTION.WPA3);
+  });
+
+  it('reads the WPA3 enable member form', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa3: {enable: true}},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.getEncryptionMode()).toBe(WIFI_ENCRYPTION.WPA3);
+  });
+
+  it('does not treat a false Suite B marker as Suite B', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa3: {'enabled': true, 'suite-b': false}},
+      components: {'wpa-eap': true},
+    });
+
+    expect(wifi.getEncryptionMode()).toBe(WIFI_ENCRYPTION.WPA3_EAP);
+  });
+
+  it('reads null for enabled settings with no recognized mode', () => {
+    const unknownMode = makeWifiScenario({encryption: {enable: true, wpa4: true}});
+    const noFlags = makeWifiScenario({encryption: {enable: true}});
+
+    expect(unknownMode.wifi.getEncryptionMode()).toBeNull();
+    expect(noFlags.wifi.getEncryptionMode()).toBeNull();
+  });
+};
+
+
+const registerModeChangeTests = (): void => {
+  it.each(VALID_MODE_CHANGES)('writes one exact query for $mode from disabled state', ({mode, data}) => {
+    const {wifi} = makeWifiScenario({encryption: {enable: false}, features: {wpa3: true}, components: {'wpa-eap': true}});
+    const settings = WifiEncryptionHelper.getModeSettings(mode);
+    const target = mode === WIFI_ENCRYPTION.WEP
+      ? {mode, wepKey: 'synthetic-wep'}
+      : {mode, ...(settings.psk ? {psk: 'synthetic-psk'} : {})};
+    const expected = data === null ? [] : expectedWifiQuery(data);
+
+    expect(wifi.makeEncryptionModeQueries(target)).toEqual(expected);
+  });
+
+  it('does not clear an ignored WPA3 flag when the WPA mode is unchanged', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa: true, wpa3: true},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA})).toEqual([]);
+  });
+
+  it('returns no query for each already saved mode', () => {
+    for (const mode of MODE_CASES) {
+      const {wifi} = makeWifiScenario(makeSavedModeOptions(mode));
+
+      expect(wifi.makeEncryptionModeQueries({mode})).toEqual([]);
+    }
+  });
+};
+
+
+const registerPskGateTests = (): void => {
+  it.each([
+    WIFI_ENCRYPTION.WPA,
+    WIFI_ENCRYPTION.WPA2,
+    WIFI_ENCRYPTION.WPA_WPA2,
+    WIFI_ENCRYPTION.WPA3,
+    WIFI_ENCRYPTION.WPA2_WPA3,
+  ])('refuses %s with no saved or supplied PSK', (mode) => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: false}, features: {wpa3: true}});
+
+    expect(wifi.makeEncryptionModeQueries({mode})).toEqual([]);
+    expect(warnings).toEqual([
+      'WifiMasterTest/AccessPointTest: Wi-Fi encryption mode ' + mode + ' needs a saved or supplied PSK; nothing is sent',
+    ]);
+  });
+};
+
+
+const registerFeatureGateTests = (): void => {
+  it.each([
+    WIFI_ENCRYPTION.WPA3,
+    WIFI_ENCRYPTION.WPA2_WPA3,
+    WIFI_ENCRYPTION.OWE,
+    WIFI_ENCRYPTION.WPA2_WPA3_EAP_TRANSITION,
+    WIFI_ENCRYPTION.WPA3_EAP,
+    WIFI_ENCRYPTION.WPA3_EAP_SUITE_B,
+  ])('refuses %s without the wpa3 feature', (mode) => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: false},
+      psk: 'synthetic-psk',
+      components: {'wpa-eap': true},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode, ...(
+      WifiEncryptionHelper.getModeSettings(mode).psk ? {psk: 'synthetic-psk'} : {}
+    )})).toEqual([]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('needs the wpa3 feature');
+  });
+};
+
+
+const registerEapGateTests = (): void => {
+  it.each([
+    WIFI_ENCRYPTION.WPA2_EAP,
+    WIFI_ENCRYPTION.WPA_WPA2_EAP,
+    WIFI_ENCRYPTION.WPA2_WPA3_EAP_TRANSITION,
+    WIFI_ENCRYPTION.WPA3_EAP,
+    WIFI_ENCRYPTION.WPA3_EAP_SUITE_B,
+  ])('refuses %s without the wpa-eap component', (mode) => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: false},
+      psk: 'synthetic-psk',
+      features: {wpa3: true},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode})).toEqual([]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('needs the wpa-eap component');
+  });
+};
+
+
+const registerWepRefusalTests = (): void => {
+  it.each([
+    {target: {mode: WIFI_ENCRYPTION.WEP}, encryption: {enable: false}},
+    {target: {mode: WIFI_ENCRYPTION.WEP, wepKey: ''}, encryption: {enable: false}},
+    {target: {mode: WIFI_ENCRYPTION.WEP, wepKey: ''}, encryption: {enable: true, key: [{id: 1, hex: 'synthetic-wep'}]}},
+  ])('refuses WEP without a non-empty saved or supplied key', ({target, encryption}) => {
+    const {wifi, warnings} = makeWifiScenario({encryption});
+
+    expect(wifi.makeEncryptionModeQueries(target)).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('treats JavaScript null keys as left out and refuses keyless PSK and WEP changes', () => {
+    const pskScenario = makeWifiScenario({encryption: {enable: false}});
+    const wepScenario = makeWifiScenario({encryption: {enable: false}});
+
+    expect(pskScenario.wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2, psk: null} as never)).toEqual([]);
+    expect(pskScenario.warnings).toHaveLength(1);
+    expect(wepScenario.wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WEP, wepKey: null} as never)).toEqual([]);
+    expect(wepScenario.warnings).toHaveLength(1);
+  });
+
+  it('refuses an unknown JavaScript mode with a fixed warning', () => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: true, wpa2: true}, psk: 'synthetic-psk'});
+
+    expect(wifi.makeEncryptionModeQueries({mode: 'wpa4'} as never)).toEqual([]);
+    expect(warnings).toEqual([
+      'WifiMasterTest/AccessPointTest: unknown Wi-Fi encryption mode; nothing is sent',
+    ]);
+  });
+};
+
+
+const registerSavedPskTests = (): void => {
+  it('keeps an empty saved PSK in the firmware mode read and clears it for EAP', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: '',
+      components: {'wpa-eap': true},
+    });
+
+    expect(wifi.getEncryptionMode()).toBe(WIFI_ENCRYPTION.WPA2);
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2_EAP})).toEqual(expectedWifiQuery({
+      authentication: {'wpa-psk': {no: true}},
+    }));
+  });
+
+  it('keeps a saved PSK when a PSK mode target leaves it out', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA})).toEqual(expectedWifiQuery({
+      encryption: {wpa: {no: false}, wpa2: {no: true}},
+    }));
+  });
+};
+
+
+const registerSavedFlagTests = (): void => {
+  it('clears saved WPA3 and OWE flags without the wpa3 feature', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true, wpa3: true, owe: true},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2})).toEqual(expectedWifiQuery({
+      encryption: {wpa3: {no: true}, owe: {no: true}},
+    }));
+  });
+
+  it('refuses a PSK for a mode that does not use one', () => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: false}, features: {wpa3: true}});
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.OWE, psk: 'synthetic-psk'})).toEqual([]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('does not use a PSK');
+  });
+
+  it('does not include supplied keys in refusal warnings', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: 'synthetic-saved-psk',
+    });
+
+    wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2, wepKey: 'synthetic-wep'} as never);
+    wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.OWE, psk: 'synthetic-new-psk'});
+
+    expect(warnings.join(' ')).not.toContain('synthetic-wep');
+    expect(warnings.join(' ')).not.toContain('synthetic-new-psk');
+    expect(warnings.join(' ')).not.toContain('synthetic-saved-psk');
+  });
+};
+
+
+const registerCombinedQueryTests = (): void => {
+  it('writes one combined query when mode flags and a new PSK change', () => {
+    const {wifi} = makeWifiScenario({encryption: {enable: false}});
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2, psk: 'synthetic-psk'})).toEqual(
+      expectedWifiQuery({
+        encryption: {enable: {no: false}, wpa2: {no: false}},
+        authentication: {'wpa-psk': {psk: 'synthetic-psk'}},
+      }),
+    );
+  });
+
+  it('writes one combined query when mode flags change and a saved PSK is removed', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: 'synthetic-psk',
+      features: {wpa3: true},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.OWE})).toEqual(expectedWifiQuery({
+      encryption: {wpa2: {no: true}, owe: {no: false}},
+      authentication: {'wpa-psk': {no: true}},
+    }));
+  });
+};
+
+
+const registerWepWriteTests = (): void => {
+  it('writes only a supplied WEP key when the saved mode is already WEP', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, key: [{id: 1, hex: 'synthetic-old-wep', default: true}]},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WEP, wepKey: 'synthetic-new-wep'})).toEqual(
+      expectedWifiQuery({encryption: {key: [{hex: 'synthetic-new-wep', id: 1, default: true}]}}),
+    );
+  });
+
+  it('refuses a WEP key for another mode even when that mode has a saved PSK', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2, wepKey: 'synthetic-wep'} as never)).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('refuses an empty replacement PSK', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+      psk: 'synthetic-old-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2, psk: ''})).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('writes Suite B with the device Suite B form', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa3: true},
+      components: {'wpa-eap': true},
+      features: {wpa3: true},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA3_EAP_SUITE_B})).toEqual(
+      expectedWifiQuery({encryption: {wpa3: {'enable': true, 'suite-b': true}}}),
+    );
+  });
+
+  it('enables WEP from an off state when a saved key is present', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: false, key: [{id: 1, hex: 'synthetic-wep'}]},
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WEP})).toEqual(
+      expectedWifiQuery({encryption: {enable: {no: false}}}),
+    );
+  });
+};
+
+
+const registerFieldReplaceTests = (): void => {
+  it('keeps the supplied WEP key value in the exact query', () => {
+    const {wifi} = makeWifiScenario({encryption: {enable: false}});
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WEP, wepKey: 'synthetic-wep'})).toEqual(
+      expectedWifiQuery({encryption: {enable: {no: false}, key: [{hex: 'synthetic-wep', id: 1, default: true}]}}),
+    );
+  });
+
+  it('clears only changed left-out encryption members in replace mode', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa: true, wpa2: true, wpa3: {enabled: true}},
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true, wpa: true})).toEqual(expectedWifiQuery({
+      encryption: {wpa2: {no: true}, wpa3: {no: true}},
+    }));
+  });
+};
+
+
+const registerFieldPatchTests = (): void => {
+  it('does not send an already-off left-out member when another value changes', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true, wpa3: {enabled: false}},
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true, wpa: true, wpa2: true})).toEqual(expectedWifiQuery({
+      encryption: {wpa: {no: false}},
+    }));
+  });
+
+  it('patches only the changed flag and never sends sae or tkip', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true, wpa3: {enabled: false}, sae: true, tkip: true},
+    });
+
+    expect(wifi.encryption.patchConfig({wpa: true})).toEqual(expectedWifiQuery({
+      encryption: {wpa: {no: false}},
+    }));
+  });
+
+  it('keeps a saved null member while changing a different encryption key', () => {
+    const {wifi} = makeWifiScenario({encryption: {enable: true, wpa2: null}});
+
+    expect(wifi.encryption.writeConfig({enable: false, wpa2: null})).toEqual(expectedWifiQuery({
+      encryption: {enable: {no: true}},
+    }));
+  });
+};
+
+
+const registerWifiStateTests = (): void => {
+  it('does not send null as a request to clear the whole encryption setting', () => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: true, wpa2: true}});
+
+    expect(wifi.encryption.writeConfig(null as never)).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('returns null for an empty DFS duration', () => {
+    const {accessPoint} = makeWifiScenario({show: {dfs: {cac: ''}}});
+
+    expect(accessPoint.wifi.getMasterEntity()?.getCurrentRemainingDfsCheckDuration()).toBeNull();
+  });
+
+  it('returns null for missing current SSID and DFS duration', () => {
+    const {accessPoint} = makeWifiScenario();
+    const masterName = 'WifiMasterTest';
+    const stationName = `${masterName}/WifiStationTest`;
+    const model = createEntityModel({runtime: () => DEFAULT_RUNTIME});
+    const station = model.fromResponses({
+      show: {
+        [masterName]: {id: masterName, type: 'WifiMaster'},
+        [stationName]: {id: stationName, type: 'WifiStation', ssid: ''},
+      },
+      sc: {},
+    }).get(stationName);
+
+    expect(accessPoint.wifi.getMasterEntity()?.getCurrentRemainingDfsCheckDuration()).toBeNull();
+
+    if (!(station instanceof WifiStationEntity)) {
+      throw new Error('test setup did not build the Wi-Fi station');
+    }
+
+    expect(station.getCurrentSsid()).toBeNull();
+  });
+};
+
+describe('runtime input', () => {
+  registerRuntimeFixtureTest();
+  registerRuntimeStatusTests();
+  registerModeReadTests();
+  registerModeChangeTests();
+  registerPskGateTests();
+  registerFeatureGateTests();
+  registerEapGateTests();
+  registerWepRefusalTests();
+  registerSavedPskTests();
+  registerSavedFlagTests();
+  registerCombinedQueryTests();
+  registerWepWriteTests();
+  registerFieldReplaceTests();
+  registerFieldPatchTests();
+  registerWifiStateTests();
 });
 
 describe('device-captured status details', () => {
