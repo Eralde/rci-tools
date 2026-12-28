@@ -193,7 +193,8 @@ export type CreatableEntityType =
   | PppoeEntity
   | MaptEntity
   | DsliteEntity
-  | ClatEntity;
+  | ClatEntity
+  | WireguardEntity;
 
 // instance can be created only via an interlayer
 export type InterlayerEntityType =
@@ -212,7 +213,7 @@ export type IndestructibleEntityType =
   | XGigabitEthernetEntity;
 
 // These entities can be removed, but cannot be created manually.
-export type DeletableOnlyEntityType = CommonEntity | DslEntity | WireguardEntity;
+export type DeletableOnlyEntityType = CommonEntity | DslEntity;
 
 export type CoreEntityType =
   | IndestructibleEntityType

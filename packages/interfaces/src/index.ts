@@ -137,6 +137,7 @@ export {
   NumberField,
   ObjectListField,
   OpmodeField,
+  SecurityLevelField,
   StandbyField,
   StringField,
   unavailable,
@@ -185,8 +186,24 @@ export type {
 export {StatusProcessor} from './entity-status/status-processor';
 
 // RCI model types shared with the public entity and field signatures.
-export {CELLULAR_STANDARD, MOBILE_PDP, NETWORK_ROLE, SIM_CARD_STATE, WIFI_BAND, WIFI_ENCRYPTION} from './rci/constants';
-export type {CellularStandard, MobilePdp, NetworkRole, SimCardState, WifiBand, WifiEncryption} from './rci/constants';
+export {
+  CELLULAR_STANDARD,
+  MOBILE_PDP,
+  NETWORK_ROLE,
+  SECURITY_LEVEL,
+  SIM_CARD_STATE,
+  WIFI_BAND,
+  WIFI_ENCRYPTION,
+} from './rci/constants';
+export type {
+  CellularStandard,
+  MobilePdp,
+  NetworkRole,
+  SecurityLevel,
+  SimCardState,
+  WifiBand,
+  WifiEncryption,
+} from './rci/constants';
 export type {
   InterfaceIpoeConfiguration,
   InterfaceIpoeReadConfiguration,

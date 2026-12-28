@@ -1336,3 +1336,103 @@ describe('bound VLAN id', () => {
     expect(makeSegment({inherit: {interface: 'Bridge0/Vlan0'}}).iseg.getBoundVlanId()).toBe(0);
   });
 });
+
+const makeLevelEntities = (sc: Record<string, unknown>, logger?: ModelLogger) => {
+  const model = createEntityModel({runtime: () => runtime, ...(logger ? {logger} : {})});
+  const segment = new SegmentEntity({show: {id: 'Bridge0', type: 'Bridge'}, sc}, model.context);
+  const port = new PortEntity({show: {id: 'Port0', type: 'Port', label: 'eth0'}, sc}, model.context);
+
+  return {segment, port, model};
+};
+const levelQuery = (name: string, data: Record<string, unknown>) => ({
+  path: 'interface',
+  data: {...data, name},
+  extractData: false,
+});
+const collectWarnings = (warnings: string[]): ModelLogger => ({
+  info: () => {},
+  warning: (message) => warnings.push(message),
+  error: () => {},
+});
+
+describe('security level, reading', () => {
+  it.each([
+    {name: 'private', sc: {'security-level': {private: true}}, level: 'private'},
+    {name: 'public', sc: {'security-level': {public: true}}, level: 'public'},
+    {name: 'protected', sc: {'security-level': {protected: true}}, level: 'protected'},
+    {name: 'nothing saved', sc: {}, level: null},
+    {name: 'a level set to false', sc: {'security-level': {private: false}}, level: null},
+    {name: 'a level set to a text', sc: {'security-level': {private: 'no'}}, level: null},
+    {name: 'two levels', sc: {'security-level': {private: true, public: true}}, level: null},
+    {name: 'an unknown level', sc: {'security-level': {secret: true}}, level: null},
+    {name: 'a command to clear', sc: {'security-level': {no: true}}, level: null},
+    {name: 'a text', sc: {'security-level': 'private'}, level: null},
+    {name: 'null', sc: {'security-level': null}, level: null},
+  ])('reads $name as $level on a segment and on a port', ({sc, level}) => {
+    const {segment, port} = makeLevelEntities(sc);
+
+    expect(segment.securityLevel.readConfig()).toBe(level);
+    expect(port.securityLevel.readConfig()).toBe(level);
+  });
+
+  it('keeps the saved level apart from the state that isPublic() reads', () => {
+    const model = createEntityModel({runtime: () => runtime});
+    const show = {id: 'Port0', type: 'Port', ...{'security-level': 'public'}};
+    const port = new PortEntity({show, sc: {'security-level': {private: true}}}, model.context);
+
+    expect(port.isPublic()).toBe(true);
+    expect(port.securityLevel.readConfig()).toBe('private');
+  });
+});
+
+describe('security level, writing', () => {
+  it('writes the level as one key with true, and nothing when it is saved already', () => {
+    const {segment, port} = makeLevelEntities({'security-level': {private: true}});
+
+    expect(segment.securityLevel.writeConfig('private')).toEqual([]);
+    expect(segment.securityLevel.writeConfig('public')).toEqual([
+      levelQuery('Bridge0', {'security-level': {public: true}}),
+    ]);
+    expect(port.securityLevel.writeConfig('protected')).toEqual([
+      levelQuery('Port0', {'security-level': {protected: true}}),
+    ]);
+  });
+
+  it('writes the level when none is saved', () => {
+    const {segment} = makeLevelEntities({});
+
+    expect(segment.securityLevel.writeConfig('private')).toEqual([
+      levelQuery('Bridge0', {'security-level': {private: true}}),
+    ]);
+  });
+
+  it.each(['secret', '', 'Private', null, undefined, 5, {private: true}])('refuses %j with a warning', (level) => {
+    const warnings: string[] = [];
+    const {segment} = makeLevelEntities({'security-level': {private: true}}, collectWarnings(warnings));
+
+    expect(segment.securityLevel.writeConfig(level as never)).toEqual([]);
+    expect(warnings).toEqual(['Bridge0: the security level is not private, protected or public; no queries returned']);
+  });
+
+  it('returns no queries for writeConfig(readConfig()), and warns when no level is saved', () => {
+    const warnings: string[] = [];
+    const logger = collectWarnings(warnings);
+    const saved = makeLevelEntities({'security-level': {protected: true}}, logger).segment;
+    const none = makeLevelEntities({}, logger).segment;
+
+    expect(saved.securityLevel.writeConfig(saved.securityLevel.readConfig() as never)).toEqual([]);
+    expect(warnings).toEqual([]);
+    expect(none.securityLevel.writeConfig(none.securityLevel.readConfig() as never)).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('reads null on a draft, and writes a level on it', () => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({show: {}, sc: {}});
+    const draft = collection.create(VlanEntity);
+
+    expect(draft.securityLevel.readConfig()).toBeNull();
+    expect(draft.securityLevel.writeConfig('private')).toEqual([
+      levelQuery('Vlan1', {'security-level': {private: true}}),
+    ]);
+  });
+});

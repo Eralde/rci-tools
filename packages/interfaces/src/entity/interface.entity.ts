@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import {BooleanField, StringField} from '../fields';
+import {BooleanField, SecurityLevelField, StringField} from '../fields';
 import type {ModelContext} from '../context';
 import {type InterfaceCollection, deviceEntitiesFor, findDeviceEntity} from '../collection';
 import {
@@ -34,6 +34,8 @@ export abstract class InterfaceEntity implements EntityCore {
   public readonly rename: StringField;
   public readonly description: StringField;
   public readonly up: BooleanField;
+  /** The saved security level. `isPublic()` only tells whether the present level is `public`. */
+  public readonly securityLevel: SecurityLevelField;
   public readonly schedule: StringField;
   public readonly index: number | null;
   public abstract readonly roles: Roles;
@@ -69,6 +71,7 @@ export abstract class InterfaceEntity implements EntityCore {
     this.rename = new StringField(this, 'rename');
     this.description = new StringField(this, 'description');
     this.up = new BooleanField(this, 'up');
+    this.securityLevel = new SecurityLevelField(this);
     this.schedule = new StringField(this, 'schedule');
     this.index = toNumber(show?.index);
 

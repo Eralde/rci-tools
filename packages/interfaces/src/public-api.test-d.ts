@@ -156,6 +156,8 @@ import type {
   RoleItem,
   RoleListField,
   Roles,
+  SecurityLevel,
+  SecurityLevelField,
   SegmentEntity,
   SfpDdmi,
   SfpModule,
@@ -350,6 +352,8 @@ export type PublicTypes = [
   RoleListField,
   Roles,
   DeviceProfile,
+  SecurityLevel,
+  SecurityLevelField,
   SfpDdmi,
   SfpModule,
   SegmentEntity,
@@ -586,6 +590,21 @@ declare const VlanEntityConstructor: typeof import('./index').VlanEntity;
 declare const port: PortEntity;
 declare const vlan: VlanEntity;
 declare const collection: InterfaceCollection;
+
+expectTypeOf<InterfaceEntity['securityLevel']>().toEqualTypeOf<SecurityLevelField>();
+expectTypeOf<SecurityLevelField['readConfig']>().toEqualTypeOf<() => SecurityLevel | null>();
+expectTypeOf<Parameters<SecurityLevelField['writeConfig']>[0]>().toEqualTypeOf<SecurityLevel>();
+expectTypeOf<SecurityLevel>().toEqualTypeOf<'public' | 'protected' | 'private'>();
+port.securityLevel.writeConfig('private');
+// @ts-expect-error the level is one of three words
+port.securityLevel.writeConfig('secret');
+// @ts-expect-error readConfig() is null when no level is saved
+port.securityLevel.writeConfig(port.securityLevel.readConfig());
+
+expectTypeOf<WireguardEntity['lifecycle']>().toEqualTypeOf<Creatable>();
+expectTypeOf<Extract<DeletableOnlyEntityType, {wireguard: unknown}>>().toEqualTypeOf<never>();
+expectTypeOf<Extract<CreatableEntityType, {wireguard: unknown}>>().toEqualTypeOf<WireguardEntity>();
+expectTypeOf(collection.create(WireguardEntityClass)).toEqualTypeOf<WireguardEntity>();
 
 class AppVlanEntity extends VlanEntityConstructor {
   public readonly appVlanOnly = true;

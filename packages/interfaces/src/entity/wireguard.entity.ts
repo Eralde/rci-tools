@@ -1,4 +1,4 @@
-import {Deletable, Igmp, Ipv4, Ipv6, Isp, Roles, Wireguard} from '../capabilities';
+import {Creatable, Igmp, Ipv4, Ipv6, Isp, Roles, Wireguard} from '../capabilities';
 import type {ModelContext} from '../context';
 import type {InterfaceCollection} from '../collection';
 import {type EntityDto, DEVICE_INTERFACE_TYPE} from '../entity-model.types';
@@ -15,7 +15,7 @@ export class WireguardEntity extends InterfaceEntity {
   public readonly ip: Ipv4 = this.use(new Ipv4(this));
   public readonly isp: Isp | undefined = this.hasTrait('Ip') ? this.use(new Isp(this, {ip: this.ip})) : undefined;
   public readonly igmp: Igmp = this.use(new Igmp(this));
-  public readonly lifecycle: Deletable = this.use(new Deletable(this));
+  public readonly lifecycle: Creatable = this.use(new Creatable(this));
   public readonly ipv6: Ipv6 = this.use(new Ipv6(this));
   public readonly wireguard: Wireguard = this.use(new Wireguard(this));
 
