@@ -37,9 +37,27 @@ export abstract class TunnelEntity extends InterfaceEntity {
   }
 
   public override getTypeInfo(): EntityTypeInfo {
+    return this.getTypeInfoWithVisited(new Set());
+  }
+
+  private getTypeInfoWithVisited(visited: Set<string>): EntityTypeInfo {
+    const nextVisited = new Set(visited);
+
+    nextVisited.add(this.name);
+
     const parts: EntityTypeInfo['parts'] = [];
 
-    if (this.isComplexIspPart()) { parts.push(...this.getViaEntity()?.getTypeInfo().parts ?? []); }
+    if (this.isComplexIspPart()) {
+      const via = this.getViaEntity();
+
+      if (via && !nextVisited.has(via.name)) {
+        const viaInfo = via instanceof TunnelEntity
+          ? via.getTypeInfoWithVisited(nextVisited)
+          : via.getTypeInfo();
+
+        parts.push(...viaInfo.parts);
+      }
+    }
 
     parts.push(...super.getTypeInfo().parts);
 

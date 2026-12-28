@@ -1176,6 +1176,31 @@ describe('via setting', () => {
   });
 });
 
+describe('tunnel type info', () => {
+  it.each([
+    {name: 'self target', via: 'PPTP0', otherVia: '', expected: ['PPTP']},
+    {name: 'mutual targets', via: 'L2TP1', otherVia: 'PPTP0', expected: ['L2TP', 'PPTP']},
+  ])('stops at a visited interface for $name', ({via, otherVia, expected}) => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {
+        PPTP0: {id: 'PPTP0', type: 'PPTP'},
+        L2TP1: {id: 'L2TP1', type: 'L2TP'},
+      },
+      sc: {
+        PPTP0: {role: [{role: 'inet'}], connect: {via}},
+        L2TP1: {role: [{role: 'inet'}], connect: {via: otherVia}},
+      },
+    });
+    const tunnel = collection.get('PPTP0');
+
+    if (!(tunnel instanceof PptpEntity)) {
+      throw new Error('Inline fixture is missing PPTP0');
+    }
+
+    expect(tunnel.getTypeInfo().parts).toEqual(expected);
+  });
+});
+
 describe('DSL interface links', () => {
   it('resolves DSL links only to DSL entities and stops writes when parent is absent', () => {
     const fixture = loadScenario('all-types');
