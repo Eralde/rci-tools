@@ -103,6 +103,8 @@ export {
 export type {
   InterlayerCreation,
   WireguardAllowedAddress,
+  WireguardNewPeer,
+  WireguardPeerChanges,
 } from './capabilities';
 
 // Fields reachable from entities and the field requirement API.

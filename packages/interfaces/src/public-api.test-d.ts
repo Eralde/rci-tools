@@ -187,8 +187,11 @@ import type {
   Wireguard,
   WireguardAllowedAddress,
   WireguardEntity,
+  WireguardNewPeer,
   WireguardPeer,
+  WireguardPeerChanges,
   With,
+  WrappedStringField,
   WritableField,
   XGigabitEthernetEntity,
   YotaEntity,
@@ -374,8 +377,11 @@ export type PublicTypes = [
   Wireguard,
   WireguardAllowedAddress,
   WireguardEntity,
+  WireguardNewPeer,
   WireguardPeer,
+  WireguardPeerChanges,
   With<typeof Ipv4>,
+  WrappedStringField,
   WritableField<unknown>,
   XGigabitEthernetEntity,
   YotaEntity,
@@ -399,6 +405,27 @@ expectTypeOf<WireguardPeer['publicKey']>().toEqualTypeOf<string>();
 expectTypeOf<WireguardPeer['description']>().toEqualTypeOf<StringField>();
 expectTypeOf<Wireguard['getCurrentPublicKey']>().toEqualTypeOf<() => string | null>();
 expectTypeOf<Wireguard['getCurrentListenPort']>().toEqualTypeOf<() => number | null>();
+expectTypeOf<Wireguard['makeAddPeerQueries']>().toEqualTypeOf<(peer: WireguardNewPeer) => RciQuery[]>();
+expectTypeOf<Wireguard['makePrivateKeyQueries']>().toEqualTypeOf<(options?: {privateKey?: string}) => RciQuery[]>();
+expectTypeOf<WireguardPeer['makeChangeQueries']>().toEqualTypeOf<(changes: WireguardPeerChanges) => RciQuery[]>();
+expectTypeOf<WireguardPeer['makeDeletionQueries']>().toEqualTypeOf<() => RciQuery[]>();
+expectTypeOf<WireguardPeer['endpoint']>().toEqualTypeOf<WrappedStringField>();
+expectTypeOf<WireguardPeer['keepalive']>().toEqualTypeOf<NumberField>();
+expectTypeOf<WireguardPeer['allowedAddresses']>().toEqualTypeOf<ObjectListField<WireguardAllowedAddress, string>>();
+expectTypeOf<WireguardNewPeer['publicKey']>().toEqualTypeOf<string>();
+expectTypeOf<WireguardNewPeer['allowedAddresses']>().toEqualTypeOf<WireguardAllowedAddress[] | undefined>();
+expectTypeOf<WireguardPeerChanges['sharedKey']>().toEqualTypeOf<string | null | undefined>();
+expectTypeOf<WireguardPeerChanges['keepalive']>().toEqualTypeOf<number | undefined>();
+
+declare const wireguardPeer: WireguardPeer;
+declare const vpnWireguard: Wireguard;
+wireguardPeer.makeChangeQueries({description: 'Laptop', sharedKey: null});
+// @ts-expect-error the keepalive is a number of seconds
+wireguardPeer.makeChangeQueries({keepalive: '25'});
+// @ts-expect-error only the shared key is cleared with null
+wireguardPeer.makeChangeQueries({endpoint: null});
+// @ts-expect-error a new peer needs its public key
+vpnWireguard.makeAddPeerQueries({description: 'Laptop'});
 
 const readWireguardExample = (collection: InterfaceCollection): void => {
   const vpn = collection.get('Wireguard0');
