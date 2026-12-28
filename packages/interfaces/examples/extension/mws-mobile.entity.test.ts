@@ -30,7 +30,27 @@ describe('MwsMobile extension example', () => {
     expect(mwsMobile && has(mwsMobile, Mws)).toBe(true);
 
     if (mwsMobile && has(mwsMobile, Mws)) {
-      expect(mwsMobile.mws.interfaceName).toBe('UsbLte0');
+      expect(mwsMobile.mws.getCurrentInterfaceName()).toBe('UsbLte0');
+    }
+
+    const repliesWithoutInterface = {
+      ...mwsMobileReplies,
+      show: {
+        ...mwsMobileReplies.show,
+        MwsMobile11: {
+          ...mwsMobileReplies.show['MwsMobile11'],
+          mws: {interface: ''},
+        },
+      },
+    };
+    const withoutInterface = createEntityModel({plugins: [appPlugin], runtime: () => routerRuntime})
+      .fromResponses(repliesWithoutInterface)
+      .get('MwsMobile11');
+
+    expect(withoutInterface && has(withoutInterface, Mws)).toBe(true);
+
+    if (withoutInterface && has(withoutInterface, Mws)) {
+      expect(withoutInterface.mws.getCurrentInterfaceName()).toBe(null);
     }
 
     const core = createEntityModel({runtime: () => routerRuntime}).fromResponses(vlanReplies)

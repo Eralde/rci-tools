@@ -35,7 +35,7 @@ import {
 const readMac = async (
     rci: RciManager,
     runtime: DeviceProfile,
-): Promise<string | undefined> => {
+): Promise<string | null | undefined> => {
     // `rci` is a core RciManager: https://github.com/Eralde/rci-tools/tree/master/packages/core#readme
     // `runtime` comes from the device profile.
     const model = createEntityModel({ runtime: () => runtime });
@@ -64,14 +64,23 @@ by `src/public-api.test.ts` and `src/public-api.test-d.ts`.
 ## Interface model
 
 Each entity in a collection represents one network interface on the device.
-Properties common to all interfaces, such as `name`, `description`, `status`,
-and `collection`, live in `InterfaceEntity` and its subclasses. Settings
-specific to an entity stay on the entity itself, for example `vlan.mac`.
+Properties common to all interfaces, such as `name`, `description`, and
+`collection`, live in `InterfaceEntity` and its subclasses. Read live state
+with methods such as `getCurrentMac()` and `getStatus()`. Entity settings stay
+on the entity, for example `ap.hideSsid`.
+
+Every interface has the settings `up` and `securityLevel`.
+`securityLevel.readConfig()` returns `'private'`, `'protected'`, `'public'`, or
+`null` when no level is saved. A level can be replaced but not cleared.
+`isPublic()` tells whether the present level is `public`. Take care: `public` on
+the home network can lock you out of the device, and `private` on an internet
+connection can open the device to the internet.
 
 Resolver priority decides which class is built. Current built-in types have
 priority 100 or higher, so use `replaceEntityClass()` to customize them. Built-in
-types added later use a priority between 0 and 1: a matching plugin rule wins,
-and without one the package class is used.
+types added later use a priority between 0 and 1. A matching plugin class wins
+over a later built-in class; without a matching plugin rule, the package class
+is used.
 
 <a name="device-profile"></a>
 
@@ -98,43 +107,50 @@ GHz Wi-Fi radio and `Bridge0` for the home segment.
 
 Shared behavior is provided by capabilities stored under their key:
 
-| Capability                | Entity property | Examples                                        |
-| ------------------------- | --------------- | ----------------------------------------------- |
-| `Ipv4`                    | `ip`            | `address`, `mtu`, `dns`, `gateway`              |
-| `Isp`                     | `isp`           | `global`, `getPriority()`, `isDefaultGateway()` |
-| `Igmp`                    | `igmp`          | `upstream`, `downstream`                        |
-| `Ipv6`                    | `ipv6`          | `address`, `prefix`, `dns`                      |
-| `Roles`                   | `roles`         | `hasRole()`, `getRoles()`                       |
-| `Wifi`                    | `wifi`          | `ssid`, encryption settings                     |
-| `Mobile`                  | `mobile`        | APN, connection and modem information           |
-| `DslLink`                 | `dsl`           | related DSL / IPVC operations                   |
-| `Include`                 | `include`       | included entities and queries                   |
-| `Deletable` / `Creatable` | `lifecycle`     | creation and deletion queries                   |
-| `Wireguard`               | `wireguard`     | `publicKey`, `listenPort`, `peers`              |
+| Capability                | Entity property | Examples                                                          |
+| ------------------------- | --------------- | ----------------------------------------------------------------- |
+| `Ipv4`                    | `ip`            | `address`, `mtu`, `dns`, `gateway`                                |
+| `Isp`                     | `isp`           | `global`, `standby`, `getCurrentPriority()`, `isDefaultGateway()` |
+| `Igmp`                    | `igmp`          | `upstream`, `downstream`                                          |
+| `Ipv6`                    | `ipv6`          | `address`, `prefix`, `dns`                                        |
+| `Roles`                   | `roles`         | `own`, `getRoles()`, `getRoleOwner()`, `hasRole()`                |
+| `Wifi`                    | `wifi`          | `band`, `ssid`, `encryption`, `psk`, `getEncryptionMode()`        |
+| `Mobile`                  | `mobile`        | `apn`, `cellularMode`, live modem and SIM state                   |
+| `DslLink`                 | `dsl`           | related DSL / IPVC operations                                     |
+| `Include`                 | `include`       | list fields and `getIncludedEntities()`                           |
+| `Mac`                     | `mac`           | saved `address`, `makeCloneQueries()`                             |
+| `Deletable` / `Creatable` | `lifecycle`     | creation and deletion queries                                     |
+| `Wireguard`               | `wireguard`     | `getCurrentPublicKey()`, `listenPort`, `peers`                    |
+
+The saved roaming flag is the entity's `roaming` field.
+
+`roles.own` is the saved list of `{role, ifor?}` entries. `getRoles()`,
+`hasRole()`, `hasAnyRole()`, `getRoleOwner()` and `hasRoleOwner()` describe the
+roles an interface serves. A port can read roles from its `ipoe` and `ipvc`
+settings; DSL and IPVC read their own saved `ipvc.role`. `getRoleOwner()` uses
+the first entry with `ifor`.
 
 Not every entity has every capability. Use `has()` before accessing an optional
 capability.
 
 `Isp` requires `Ipv4`. On `CommonEntity` (unmodelled types such as `MwsMobile`),
-`isp` exists only when the device reports the `Ip` trait for the interface;
-check it with `has()`. `isp` does not mean that the interface is an internet
-connection: `isp.global.isEnabled` says that.
+`isp` exists only when the device reports the `Ip` trait; check it with `has()`.
+`isp` alone does not mean that an interface is an internet connection. Read the
+saved setting with `isp.global.readConfig().isEnabled`.
 
 For `type: 'Wireguard'`, the model builds `WireguardEntity`. It keeps `roles`,
 `ip`, `isp`, `igmp` and `lifecycle` from `CommonEntity` and adds `ipv6`, a
-writable `ip.mtu` and the `wireguard` capability. `wireguard.publicKey` reads
-the public key. `wireguard.listenPort` is a field for the saved port;
-`wireguard.getCurrentListenPort()` returns the live port. `wireguard.peers`
-joins the live peer list from `show interface` with the saved peer settings
-from `show sc interface` by key. Each peer has `publicKey`, `name` (live
-description, then saved comment; `null` when empty), `endpoint` (configured
-`host:port` from settings), `online`, `enabled`, `rxBytes`, `txBytes`,
-`keepalive` (seconds, from settings), `allowedAddresses` (mask is dotted for
-IPv4 and a prefix length for IPv6), `via` and `hasSharedKey`. A peer present in
-only one reply has `null` for fields from the missing side. `hasSharedKey` is
-only a boolean; the capability does not return the key (the saved reply still
-holds it in `entity.dto.sc`). `isp` keeps the type `Isp | undefined` and is
-present only with the `Ip` trait.
+writable `ip.mtu` and the `wireguard` capability. `getCurrentPublicKey()` and
+`getCurrentListenPort()` read live state; `listenPort` is the saved port.
+`wireguard.peers` joins live peers with saved settings by public key. Peer
+settings are fields: `description`, `endpoint`, `keepalive` and
+`allowedAddresses`. They and `listenPort` have `writeConfig()`; `''` in
+`description` or `endpoint` and `0` in `keepalive` clear the setting, and
+`listenPort` takes a number from 1 to 65535. Peer state uses `isOnline()`, `isEnabled()`,
+`getCurrentDescription()`, `getCurrentRxBytes()`, `getCurrentTxBytes()` and
+`getCurrentVia()`. Missing text or numbers are `null`; missing yes/no state is
+`false`. `hasSavedSettings()` and `hasLiveState()` show which reply contains a
+peer. `hasSharedKey()` returns only a boolean; never log a whole peer or entity.
 
 ```typescript
 import { WireguardEntity } from "@rci-tools/interfaces";
@@ -143,10 +159,62 @@ const vpn = collection.get("Wireguard0");
 
 if (vpn instanceof WireguardEntity) {
     for (const peer of vpn.wireguard.peers) {
-        console.log(peer.name, peer.online, peer.rxBytes, peer.txBytes);
+        console.log(
+            peer.getCurrentDescription() ?? peer.description.readConfig(),
+            peer.isOnline(),
+            peer.getCurrentRxBytes(),
+            peer.getCurrentTxBytes(),
+        );
     }
 }
 ```
+
+Change several settings of a peer with one call:
+
+```typescript
+peer.makeChangeQueries({ description: "Laptop", endpoint: "vpn.example.net:51820", keepalive: 25 });
+peer.allowedAddresses.addOne({ address: "10.0.0.3", mask: "32" });
+peer.makeDeletionQueries();
+```
+
+- The device clears a peer's description when a change leaves it out, so every
+  query for a change also contains the present one. If you put separate field
+  changes into one request, put `description.writeConfig()` last.
+- `allowedAddresses.setAll()` and `allowedAddresses` in `makeChangeQueries()`
+  replace the whole list. A mask is `255.255.255.0` or `24` for IPv4 and a prefix
+  length for IPv6.
+- `sharedKey` in `makeChangeQueries()` sets the shared key, `null` removes it,
+  and `''` is refused.
+- `wireguard.makePrivateKeyQueries({ privateKey })` sets the private key; without
+  arguments the device generates one. The old key cannot be read back, and the
+  other ends of the tunnel need the new public key.
+- If any value is wrong, the method returns no queries and logs a warning.
+- Read the settings again before a change. A change of a peer that was deleted
+  meanwhile creates it again, with only the changed settings.
+- Never log these queries: they can contain keys.
+
+To create an interface, send these queries in one request:
+
+```typescript
+import { WireguardEntity } from "@rci-tools/interfaces";
+
+const vpn = collection.create(WireguardEntity);
+const queries = [
+    ...vpn.lifecycle.makeCreationQueries(),
+    ...vpn.wireguard.listenPort.writeConfig(51820),
+    ...vpn.securityLevel.writeConfig("private"),
+    ...vpn.ip.address.writeConfig({ address: "10.0.0.1", mask: "255.255.255.0", dhcp: false }),
+    ...vpn.wireguard.makeAddPeerQueries({ publicKey, allowedAddresses: [{ address: "10.0.0.2", mask: "32" }] }),
+    ...vpn.up.writeConfig(true),
+];
+```
+
+A new interface is off and has the level `public`, its own private key and a
+random port. Write `up` last, so that it starts with all its settings. A draft
+has no `isp`: to use the VPN as an internet connection, save the configuration,
+read the data again and set `isp.global`.
+
+Not tried on a device yet: changes of a peer that is connected.
 
 ### Traits
 
@@ -404,9 +472,104 @@ const hostname = new StringField(entity, "hostname", {
     requires: [feature("hostname")],
 });
 if (hostname.isAvailable()) {
-    hostname.writeConfig("router");
+    hostname.writeConfig("device");
 }
 ```
+
+## Writing settings
+
+The package builds queries and never sends them: every method that changes a
+setting returns `RciQuery[]`, and you send the queries with your own client. A
+method that refuses its input returns `[]` and logs a warning.
+
+**Warning:** `wifi.encryption.writeConfig()` replaces the whole setting. It needs
+`enable`: a call without it returns `[]` and logs a warning, and TypeScript
+rejects it. Every other member you leave out is turned off, and every saved WEP
+key you leave out is deleted. So `{enable: true, wpa3: true}` over WPA2 leaves
+only WPA3. With `enable: true` and none of `wpa`, `wpa2`, `wpa3`, `owe` or a real
+`key`, `writeConfig()` returns `[]` and logs a warning unless that exact object
+is what is saved; `patchConfig()` returns `[]` and logs the same warning when its
+merged value has this state and differs from the saved value. Only
+`enable: false` opens the network. `readConfig()` may have no `enable`, which
+means off; to write back what you read, pass
+`{...saved, enable: saved.enable === true}`. Change single members with
+`wifi.encryption.patchConfig()`, or the mode with `makeEncryptionModeQueries()`.
+
+```typescript
+import type { GigabitEthernetEntity } from "@rci-tools/interfaces";
+
+declare const entity: GigabitEthernetEntity;
+
+const savedAddress = entity.ip.address.readConfig();
+const partialQueries = entity.ip.address.patchConfig({dhcp: true});
+const completeQueries = entity.ip.address.writeConfig({
+    address: '192.0.2.10',
+    mask: '255.255.255.0',
+    dhcp: true,
+});
+```
+
+`writeConfig()` replaces the whole setting. Composite writes need every required
+member, including `dhcp` for an IP address, `comment` for an APN, and `profile`
+for a DSL ISP profile. A missing required member returns `[]` and logs a
+warning. `patchConfig()` is available on composite fields and keeps omitted
+members; `undefined` and `null` count as omitted. Give all changes of one
+setting to one `patchConfig()` call. A second call starts again from the saved
+value and returns it again, so in one request the later call wins. Only
+`wifi.encryption` returns each changed member as its own query. Unknown keys are ignored with
+a warning. `AuthModel.types` contains saved authentication types; an empty list
+means automatic authentication.
+
+`ip.address` turns DHCP on only on an interface with the `EthernetIp` trait. On
+others (tunnels), `dhcp: true` in `patchConfig()` or `writeConfig()` returns `[]`
+and logs a warning, with or without an address; `dhcp: false` and changes
+without `dhcp` give queries as before. Traits come from `show interface`, so an
+interface made with `collection.create()` has none until the device reply is read
+again, and its `dhcp: true` is refused too.
+
+List fields expose `readConfig()`, `getAll()`, `setAll()`, `addOne()` and
+`deleteOne()`. `include` has no `deleteAll()`; `setAll([])` removes its members
+one at a time. `getAll()` returns the values as texts (for `include` the
+interface names, for `roles.own` the roles without `ifor`). For `include` and
+`roles.own`, `setAll(texts)` returns queries only for what comes and goes; the
+other list fields replace the whole list.
+
+```typescript
+import {AccessPointEntity, WIFI_ENCRYPTION} from '@rci-tools/interfaces';
+
+declare const ap: AccessPointEntity;
+
+const mode = ap.wifi.getEncryptionMode();
+const queries = ap.wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2});
+```
+
+`getEncryptionMode()` returns `none` when encryption is off and `null` when it
+is on without a known mode or key. `makeEncryptionModeQueries()` keeps the saved
+key when you give none. It returns `[]` and logs a warning when the mode needs a
+key, a feature or a component that is missing, or when you pass a key that the
+mode does not use. Moving to `none`, `owe`, `wep` or an EAP mode clears the saved
+key. Send all the queries it returns in one request.
+
+`wifi.encryption.writeConfig()` and `patchConfig()` do not check the `wpa3`
+feature: `{enable: true, wpa3: true}` on a device without WPA3 gives queries that
+turn WPA2 off and WPA3 on; `makeEncryptionModeQueries()` refuses a WPA3 mode
+without the feature.
+
+`via.writeConfig(name)` accepts a string target; `''` clears it. Other values
+return `[]` with a warning.
+
+## Device limits
+
+| Setting | Limit |
+| --- | --- |
+| `roles.own` | Holds `{role, ifor?}` objects. On ports, DSL and IPVC the package keeps it read only: on a port it was not checked, and DSL and IPVC take their role from `ipvc`. Writing was checked on one device (firmware 6.00), on PPTP only. |
+| A role also assigned by another interface | A plain removal would delete both entries, so the package returns no queries and logs a warning. |
+| WEP keys | The package removes them one at a time, by `id`. The device refuses `key: {no: true}`. |
+| `mac.address` | A saved factory address cannot be removed. While both a fixed `mac` and a factory address are saved, the fixed `mac` wins. |
+
+`mac.address` takes the whole saved form: `{mac}`, `{factory}` or `{}`. Writing
+`{}` removes a saved fixed address; a saved factory address stays saved.
+Clearing a factory address alone returns no queries and logs a warning.
 
 <a name="interface-status"></a>
 
@@ -569,6 +732,42 @@ Status processors:
   [`mws.processor.ts`](https://github.com/Eralde/rci-tools/blob/master/packages/interfaces/examples/extension/mws.processor.ts)
   returns `MWS_NO_LINK` when the link layer is pending and has a pending
   Ethernet detail.
+
+### Naming rules
+
+A member's name tells what it returns. Follow the same names in your own
+classes and capabilities.
+
+- **Identifier:** a readonly property that never changes: `entity.name`,
+  `port.label`, `peer.publicKey`.
+- **Setting:** a field. `readConfig()` returns the saved value. `writeConfig(value)`
+  writes all of it and returns `[]` when it is already saved.
+- **Part of a setting:** a field with several members also has
+  `patchConfig(changes)`. A member that is left out, `undefined` or `null` keeps
+  its saved value. Give all changes of one setting to one call.
+- **List setting:** `readConfig()`, `getAll()`, `setAll()`, `addOne()` and
+  `deleteOne()`.
+- **Derived value:** an answer worked out from settings that cannot be turned
+  back into them: `get<What>()`, without `Current`. It is `null` when the package
+  cannot tell. If it can be written, the builder is `make<What>Queries()`.
+- **State:** what the device said in the live reply: `getCurrent<What>()`. Values that belong
+  together come back as one plain object from one method.
+- **Yes/no:** `is…()` for state and for answers about settings; `has…()` asks
+  whether something is there.
+- **Child objects:** a readonly property built once, such as `wireguard.peers`.
+- **Other interfaces:** name the method after what it returns, such as
+  `getViaEntity()` or `getRoleOwner()`. It returns one interface or `null`; a
+  plural name such as `getIncludedEntities()` returns a list or `[]`.
+- **Actions and builders:** `make<What>Queries()`. An action has no saved value
+  to read back, for example `mac.makeCloneQueries()`.
+- **A missing value:** state is `null` and a list is `[]`; a number must parse in
+  full, so `'1 000'` is `null` (port speed, last change and DDMI keep their
+  `parseFloat` reading). A setting returns its field default. A real `0` or
+  `false` stays as it is.
+- **Exceptions:** `getStatus()` and `getTypeInfo()` combine settings and state.
+  `mobile.isPlugged()` is `true` when the reply has no `plugged`, because the
+  device treats only `plugged: no` as unplugged. `peer.hasSharedKey()` stands in
+  for the secret key, which the package never returns.
 
 <a name="plugins"></a>
 
@@ -773,6 +972,70 @@ export const getTypeLabel = (entity: InterfaceEntityType): string => {
     return entity.getTypeInfo().parts.map(getPartLabel).join(" / ");
 };
 ```
+
+## Upgrading from 0.2.x to 0.3.0
+
+The rows come from comparing the exported names and the public members of the
+built 0.2.4 and 0.3.0 declarations.
+
+Three changes touch most code:
+
+- Missing live state is `null`, not `''`, `0`, `-1` or `'undefined'`; a missing
+  list is `[]`.
+- `writeConfig()` takes every member of a setting. To change one member, call
+  `patchConfig()`.
+- A plugin class wins over a later built-in class for the same interface type.
+
+| Old name | New name | What changes |
+| --- | --- | --- |
+| `rename: string` | `rename: StringField` | Read saved text with `readConfig()` and write it with `writeConfig()`. |
+| `status.link`, `status.up`, `status.connected` | `isLinkUp()`, `isUp()`, `getStatus()` | Link and up are live booleans. `getStatus()` returns status details; `status.connected` is removed. |
+| `getIndex()` | `index` | Readonly number or `null`. |
+| `getCurrentMac()`, `getCurrentAddress()`, `getCurrentMask()`, `getCurrentOpmode()`, `getCurrentSource()`, `getCurrentDestination()`, `getCurrentSsid()`, `getCurrentPhone()`, `getCurrentImei()`, `getCurrentModemName()`, `getCurrentStandard()`, `getCurrentApn()`, `getCurrentOperatorName()`, `getCurrentSignalLevel()` | same names | Return `null` instead of `''`, `0` or `-1` when the reply has no value, an empty text or a malformed one. `getCurrentAddresses()` returns `[]`. |
+| `getMasterEntity()`, `getParentDslEntity()` | same names | Return `null` when there is no such interface. |
+| `getGroup()`, `getUptime()`, `usedby` | `getCurrentGroup()`, `getCurrentUptime()`, `getCurrentUsedBy()` | Missing text and numbers are `null`; used-by is always a string list. |
+| Port `link`, `medium`, `sfp` | `getCurrentLink()`, `getCurrentMedium()`, `getCurrentSfp()` | Live data uses method names; a missing SFP module is `null`. |
+| Port `getLabel()`, `getSwitchId()`, `isCablePlugged()` | `label`, `switchId`, `isLinkUp()` | Label and switch ID are readonly properties; link state uses `isLinkUp()`. |
+| DSL `isCableDown()`, `isCableDiagnosticsAvailable()` | `!isCablePlugged()`; removed | `isCableDown()` was the opposite of `isCablePlugged()`. `isCableDiagnosticsAvailable()` always returned `false`. |
+| `IpvcEntity.parentDslId` | `entity.dsl.getParentDslEntity()?.name` | The method returns the parent DSL interface, or `null` when the collection has none. |
+| `roles.getChangeRoleQuery(roles)` | `roles.own.setAll(roles)` | Returns queries only for the roles that come or go, not for the whole list. On a port, DSL and IPVC it returns no queries. |
+| `getIncludeQueries(id)`, `getExcludeQueries(id)` | `include.addOne()`, `deleteOne()`, `setAll()` | List methods add or remove one member; `setAll()` returns queries only for the differences. |
+| `getScalarList()`, `setScalarList()` of list fields | `getAll()`, `setAll()` | Same behavior under shorter names. |
+| `getSubnetString()`, `getSubnetSize()` | `getCurrentSubnet()`, `getCurrentPrefixLength()` | Read live state only; missing or invalid values are `null`. |
+| `hasConflictWith()` | `getConflictEntity()` | Returns the matching IPv4 entity or `null`. |
+| `getPriority()` | `getCurrentPriority()` | Returns `null` for missing or invalid data; numeric zero stays zero. |
+| `mobile.getConnectionInfo()`, `MobileConnectionInfo` | `getCurrentModemName()`, `getCurrentImei()`, `getCurrentStandard()`, `getCurrentOperatorName()`, `getCurrentApn()`, `mobile.apn.readConfig().apn`, `entity.auth.readConfig()` | Read each value by its own method. The `Mobile` constructor no longer takes `{auth}`. |
+| `getSimState()`, `getPinAttemptsCount()` | `getCurrentSimState()`, `getCurrentPinAttempts()` | Missing values are `null`; `0` attempts stays `0`. |
+| `getSetPinCodeQueries()`, `rebootUsbDevice()` | `makeSetPinCodeQueries()`, `makeUsbPowerCycleQueries()` | Action builders reject invalid input and return no queries. |
+| `isPlugged()` | same | Only exact `plugged: 'no'` means unplugged; missing or unknown values mean plugged. |
+| `getWebAddress()`, entity `isInternalModem()` | `getCurrentWebAddress()`, `mobile.isInternalModem()` | Web address may be `null`; modem answer belongs to `mobile`. |
+| `isRoamingEnabled` | `roaming` | Use the saved `BooleanField`. |
+| `band()`, `getBand()` | `band` | Wi-Fi band is a property. |
+| `encryption()`, `getEncryptionQueries()` | `encryption`, `getEncryptionMode()`, `makeEncryptionModeQueries()` | Saved flags and WEP keys are in a field; mode can be `null` when unknown. EAP modes are known only when `DeviceProfile.components` has `wpa-eap`; the argument is gone. |
+| `passkeyToShow()`, `wepKeys()`, `defaultWepKey()`, `WepKey`, `WepKeys` | `psk.readConfig()`, `encryption.readConfig().key` | Use saved fields; the old helper types and methods are removed. |
+| `getRemainingDfsCheckDuration()` | `getCurrentRemainingDfsCheckDuration()` | Missing or malformed state is `null`, not `0`. |
+| `getCurrentVlanId()` | `getBoundVlanId()` | Returns the VLAN number (`0` for `Vlan0`) or `null` when the name is missing or has no number. 0.2.x returned the text after `Vlan`, `''` when missing. |
+| `mac.readConfig()`, `mac.writeConfig({mode, address})` | `mac.address.readConfig()`, `mac.address.writeConfig()` | `entity.mac` is now an object with the field `address`. The saved form is `{mac}`, `{factory}` or `{}` instead of `{mode, address}`: `MANUAL` becomes `{mac: address}`, `DEFAULT` becomes `{}`, `CLONE` becomes `mac.makeCloneQueries()`. `getDefaultValue()` returns `{}`. |
+| `mac.getCurrentAddress()`, `mac.getCurrentMac()` | `entity.getCurrentMac()` | The address the interface uses now, from the live reply; `null` when the reply has none. |
+| `mac.setAddress(mac)`, `mac.setDefaultAddress()`, `mac.cloneAddress()` | `mac.address.writeConfig({mac})`, `mac.address.writeConfig({})`, `mac.makeCloneQueries()` | Writing the saved value returns no queries. |
+| `MAC_ADDRESS_MODE`, `MacAddressConfiguration` | removed; `MacAddress` added | A factory address cannot be removed; a fixed `mac` wins while both are saved. |
+| `ViaField.setEntity()` | `via.writeConfig(name)` | Pass the target name or `''`; an unchanged target returns no query. |
+| `writeConfig(Partial<T>)` | `writeConfig(T)` and `patchConfig(Partial<T>)` | Whole writes need required members. Patches keep omitted, `undefined` and `null` members. |
+| Public `getValueChangingQuery()` | protected `BaseField.getValueChangingQuery()` | Removed from `WritableField`; subclasses can override the protected hook. |
+| `AuthModel.type`, `AUTH_TYPE.AUTO` | `AuthModel.types`, `[]` | Store all enabled authentication types; empty list means automatic. |
+| Optional IP/APN/DSL profile members | required `dhcp`, `comment`, `profile` | `writeConfig()` needs them. |
+| `IpoeField.writeConfig(MinimalIpoeModel)` | `writeConfig(NetworkIpoeModel)` | Supply `inet`, `iptv` and `voip`; creation still accepts `MinimalIpoeModel`. |
+| `isp.global.order`, `isp.global.isEnabled` | `isp.global.readConfig()` | Default `isEnabled` is `false` (was `true`). `{isEnabled: true, order: -1}` gives the automatic order. |
+| USB modem `connect.readConfig()` | same | Reads the saved setting: `false` when `connect no` is saved. In 0.2.x it read a wrong path and was always `true`. Writing the saved value returns no query; 0.2.x always returned one. |
+| `AdjustMssField.getDefaultValue()` | same | Returns `false` (was `true`). `readConfig()` did not change. |
+| Public `entity` on setting fields, `IpvcField.ipvcConfiguration` | protected members | Read through each field's public methods. |
+| `STANDARD_UNKNOWN`, `SIM_CARD_STATE.UNKNOWN` | removed | Missing state is `null`, not an empty-string enum value. |
+| `getInetIpvc(): IpvcEntity \| null` | same name with `IpvcEntity \| DslEntity \| null` | A DSL root can be the saved internet IPVC. |
+| `collection.create(Class)` | same | Throws when the class has no static `DEVICE_TYPE` or its `lifecycle` has no `makeCreationQueries()`. It also accepts such classes that a plugin registered. |
+| `CommonEntity` for a WireGuard interface | `WireguardEntity` | Code that checks for `CommonEntity` no longer finds WireGuard interfaces. |
+| Own member `securityLevel` in a class of your application | rename it | Every interface now has the field `securityLevel`, so such a class no longer compiles. |
+| `EntityTypePart`, `EntityStatus` | + `'Wireguard'`, + `'NO_HANDSHAKE'` | A complete `Record<EntityTypePart, string>` or `Record<EntityStatus, string>` needs the two new keys. |
+| Port `roles.getRoles()`, `roles.hasRole()`, `getRoleOwner()`, `isWanPort()` | same names | A port in an IPTV or VoIP list answers `iptv` or `voip`, not `inet`, so `isWanPort()` is `false` for it (it was `true`). A port of an IPVC connection with the roles `inet,iptv` is a WAN port. A port in several lists has several roles. `getRoleOwner()` finds the `ipoe` interface for IPTV and VoIP ports; it returned `null`. |
 
 ## Tests
 

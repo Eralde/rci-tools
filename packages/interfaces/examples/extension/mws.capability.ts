@@ -10,9 +10,9 @@ export class Mws extends Capability<'mws'> {
     this.entity = entity;
   }
 
-  public get interfaceName(): string {
+  public getCurrentInterfaceName(): string | null {
     const mws = this.entity.dto.show['mws'] as {interface?: unknown} | undefined;
 
-    return typeof mws?.interface === 'string' ? mws.interface : '';
+    return typeof mws?.interface === 'string' && mws.interface.length > 0 ? mws.interface : null;
   }
 }
