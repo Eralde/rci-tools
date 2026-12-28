@@ -1,7 +1,7 @@
 import * as _ from 'lodash-es';
 import type {ModelContext} from '../../context';
 import {type InterfaceCollection, interlayerLists} from '../../collection';
-import {Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Roles, ipoeCreation} from '../../capabilities';
+import {Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Mac, Roles, ipoeCreation} from '../../capabilities';
 import {
   type EntityDto,
   type EntityTypeInfo,
@@ -9,7 +9,7 @@ import {
   type InterfaceEntityType,
   type IpoeListItem,
 } from '../../entity-model.types';
-import {IpoeField, MacAddressField} from '../../fields';
+import {IpoeField} from '../../fields';
 import {EthernetProcessor} from '../../entity-status';
 import {type PortEntity, isPortEntity} from '../port.entity';
 import {InterfaceEntity} from '../interface.entity';
@@ -24,7 +24,7 @@ export class IpoeEntity extends InterfaceEntity {
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly ipoe = new IpoeField(this);
   private readonly ipoeConfiguration: IpoeListItem | undefined = _.find(
     interlayerLists(this).ipoe,

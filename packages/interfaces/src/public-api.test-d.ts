@@ -123,7 +123,8 @@ import type {
   LayerProcessorConf,
   LayerStatus,
   ListenPortField,
-  MacAddressConfiguration,
+  Mac,
+  MacAddress,
   MacAddressField,
   MaptEntity,
   MinimalIpoeModel,
@@ -303,7 +304,8 @@ export type PublicTypes = [
   L2tpEntity,
   LayerProcessor,
   LayerProcessorConf,
-  MacAddressConfiguration,
+  Mac,
+  MacAddress,
   MacAddressField,
   MaptEntity,
   MinimalIpoeModel,
@@ -385,6 +387,13 @@ expectTypeOf<InterfaceEntity['ctx']>().toEqualTypeOf<ModelContext>();
 expectTypeOf<CommonEntity['isp']>().toEqualTypeOf<Isp | undefined>();
 expectTypeOf<WireguardEntity['isp']>().toEqualTypeOf<Isp | undefined>();
 expectTypeOf<Wireguard['listenPort']>().toEqualTypeOf<ListenPortField>();
+expectTypeOf<Mac['address']>().toEqualTypeOf<MacAddressField>();
+expectTypeOf<AssertNever<Extract<keyof Mac, 'getCurrentMac'>>>().toEqualTypeOf<never>();
+expectTypeOf<MacAddressField['readConfig']>().toEqualTypeOf<() => MacAddress>();
+expectTypeOf<Parameters<MacAddressField['writeConfig']>[0]>().toEqualTypeOf<MacAddress>();
+expectTypeOf<DslLink['getParentDslEntity']>().toEqualTypeOf<() => DslEntity | null>();
+expectTypeOf<DslLink['getInetIpvc']>().toEqualTypeOf<() => IpvcEntity | DslEntity | null>();
+expectTypeOf<SegmentEntity['iseg']['getBoundVlanId']>().toEqualTypeOf<() => string | null>();
 expectTypeOf<Wireguard['peers']>().toEqualTypeOf<readonly WireguardPeer[]>();
 expectTypeOf<WireguardPeer['publicKey']>().toEqualTypeOf<string>();
 expectTypeOf<WireguardPeer['description']>().toEqualTypeOf<StringField>();
@@ -404,6 +413,16 @@ const readWireguardExample = (collection: InterfaceCollection): void => {
 };
 
 void readWireguardExample;
+
+const validMacAddressForms: MacAddress[] = [{mac: '02:00:00:00:00:11'}, {factory: {lan: true}}, {}];
+
+void validMacAddressForms;
+
+// @ts-expect-error a saved MAC address has one form at a time
+const conflictingMacAddress: MacAddress = {mac: '02:00:00:00:00:11', factory: {lan: true}};
+
+void conflictingMacAddress;
+
 expectTypeOf<EntityCore['type']>().toEqualTypeOf<DeviceInterfaceType | (string & {})>();
 expectTypeOf<EntityTypeInfo['parts']>().toEqualTypeOf<Array<EntityTypePart | (string & {})>>();
 expectTypeOf<EntityStatus>().toEqualTypeOf<CoreEntityStatus>();

@@ -1,101 +1,119 @@
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../entity-core';
-import {showData} from '../entity-model.types';
 import {makeConfigurationQueries} from '../helpers/query.helper';
-import {BaseField} from './_base.field';
 import {NO_COMMAND} from '../rci';
+import {BaseField} from './_base.field';
 
-export enum MAC_ADDRESS_MODE {
-  DEFAULT = 'DEFAULT',
-  MANUAL = 'MANUAL',
-  CLONE = 'CLONE', // can't be "read" from the configuration, added for convenience
-}
+/**
+ * The address in effect. The device may keep a factory address beside {mac}; it takes over when {mac} is cleared,
+ * and it cannot be cleared itself.
+ */
+export type MacAddress =
+  | {mac: string; factory?: never}
+  | {factory: {lan: true} | {wan: true}; mac?: never}
+  | {mac?: never; factory?: never};
 
-export interface MacAddressConfiguration {
-  mode: MAC_ADDRESS_MODE;
-  address: string;
-}
+const isFactoryAddress = (value: unknown): value is {lan: true} | {wan: true} => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
 
-export const MAC_ADDRESS = 'mac.address';
+  const keys = Object.keys(value);
+  const factory = value as {lan?: unknown; wan?: unknown};
 
-export class MacAddressField extends BaseField<MacAddressConfiguration> {
+  return keys.length === 1 && (factory.lan === true || factory.wan === true);
+};
+
+const readAddressForm = (model: unknown): MacAddress | null => {
+  if (!_.isPlainObject(model)) {
+    return null;
+  }
+
+  const given = _.omitBy(model as object, _.isNil) as {mac?: unknown; factory?: unknown};
+
+  if (_.isEmpty(model) || _.isEqual(given, {mac: ''})) {
+    return {};
+  }
+
+  if (Object.keys(given).length !== 1) {
+    return null;
+  }
+
+  if (typeof given.mac === 'string') {
+    return {mac: given.mac};
+  }
+
+  return isFactoryAddress(given.factory) ? {factory: given.factory} : null;
+};
+
+export class MacAddressField extends BaseField<MacAddress> {
   constructor(
     protected override entity: EntityCore,
   ) {
-    super(entity, MAC_ADDRESS);
+    super(entity, 'mac.address');
   }
 
-  // Overloads
-  public getDefaultValue(): MacAddressConfiguration {
-    return {
-      mode: MAC_ADDRESS_MODE.DEFAULT,
-      address: '',
-    };
+  public getDefaultValue(): MacAddress {
+    return {};
   }
 
-  public override readConfig(): MacAddressConfiguration {
-    const configuration = this.entity.dto.sc;
-    const macConfiguration = configuration['mac'] as {address?: {mac?: unknown} | null} | null | undefined;
-    const macData: {mac?: unknown} = macConfiguration?.address ?? {};
+  public override readConfig(): MacAddress {
+    const macConfiguration = this.entity.dto.sc['mac'] as {address?: unknown} | null | undefined;
+    const address = macConfiguration?.address;
 
-    if (!_.has(macData, 'mac')) {
-      return this.getDefaultValue();
+    if (typeof address !== 'object' || address === null || Array.isArray(address)) {
+      return {};
     }
 
-    return {
-      mode: MAC_ADDRESS_MODE.MANUAL,
-      address: (macData.mac ?? '') as string,
-    };
-  }
+    const saved = address as {mac?: unknown; factory?: unknown};
 
-  protected override getValueChangingQuery(model: Partial<MacAddressConfiguration>): RciQuery[] {
-    if (model?.mode === MAC_ADDRESS_MODE.CLONE) {
-      return this.cloneAddress();
+    if (typeof saved.mac === 'string') {
+      return {mac: saved.mac};
     }
 
-    if (model?.mode === MAC_ADDRESS_MODE.MANUAL && model?.address) {
-      return this.setAddress(model?.address ?? '');
+    if (isFactoryAddress(saved.factory)) {
+      return {factory: saved.factory};
     }
 
-    return this.setDefaultAddress();
+    return {};
   }
 
-  // "Extra" methods
-  public getCurrentAddress(): MacAddressConfiguration['address'] {
-    return String((showData(this.entity.dto)?.mac ?? '') as string);
-  }
+  public override writeConfig(model: MacAddress): RciQuery[] {
+    const address = readAddressForm(model);
 
-  public getCurrentMac(): string {
-    return this.getCurrentAddress();
-  }
+    if (!address) {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}: mac.address.writeConfig() needs {mac}, {factory} or {}; nothing is sent`,
+      );
 
-  public setAddress(mac: string): RciQuery[] {
-    return makeConfigurationQueries(this.entity.name, MAC_ADDRESS, mac ? {mac} : NO_COMMAND);
-  }
-
-  public cloneAddress(): RciQuery[] {
-    return makeConfigurationQueries(this.entity.name, 'mac', {clone: {}});
-  }
-
-  public setDefaultAddress(): RciQuery[] {
-    return makeConfigurationQueries(this.entity.name, MAC_ADDRESS, NO_COMMAND);
-  }
-
-  protected override areValuesEqual(
-    value1: Partial<MacAddressConfiguration>,
-    value2: Partial<MacAddressConfiguration>,
-  ): boolean {
-    if (value1?.mode !== value2?.mode) {
-      return false;
+      return [];
     }
 
-    // `mode` values are equal;
-    // for DEFAULT and CLONE modes `address` value is irrelevant
-    if (value1?.mode !== MAC_ADDRESS_MODE.MANUAL) {
-      return true;
+    return super.writeConfig(address);
+  }
+
+  protected override getValueChangingQuery(address: MacAddress): RciQuery[] {
+    const saved = this.readConfig();
+
+    if (address.factory && saved.mac !== undefined) {
+      // Clear the manual address first because the device keeps factory and manual values side by side.
+      return makeConfigurationQueries(this.entity.name, 'mac.address', [NO_COMMAND, address]);
     }
 
-    return value1?.address === value2?.address;
+    if (address.mac !== undefined || address.factory) {
+      return makeConfigurationQueries(this.entity.name, 'mac.address', address);
+    }
+
+    if (saved.factory) {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}: mac.address has no command for clearing a factory address; nothing is sent`,
+      );
+
+      return [];
+    }
+
+    // Clearing a manual value leaves any saved factory address in effect.
+    return makeConfigurationQueries(this.entity.name, 'mac.address', NO_COMMAND);
   }
 }

@@ -1,17 +1,19 @@
 import {describe, expect, it} from 'vitest';
 import {createEntityModel} from './entity-model';
-import type {DeviceProfile} from './context';
+import type {DeviceProfile, ModelLogger} from './context';
+import {InterfaceCollection} from './collection';
 import {VlanEntity} from './entity/ethernet/vlan.entity';
 import {IpoeEntity} from './entity/ethernet/ipoe.entity';
 import {DslEntity} from './entity/dsl/dsl.entity';
 import {IpvcEntity} from './entity/dsl/ipvc.entity';
+import {PvcEntity} from './entity/dsl/pvc.entity';
 import {CommonEntity} from './entity/common.entity';
 import {SegmentEntity} from './entity/segment/segment.entity';
 import {BridgeEntity} from './entity/bridge.entity';
 import {PortEntity} from './entity/port.entity';
 import {AccessPointEntity} from './entity/wifi/access-point.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
-import {Include, Ipv4, Isp, Wifi} from './capabilities';
+import {Include, Ipv4, Isp, Mac, Wifi} from './capabilities';
 import {NO_COMMAND} from './rci';
 import {ENTITY_STATUS} from './entity-status';
 import {type SnapshotResults, fromResults} from './snapshot-recipe';
@@ -23,6 +25,7 @@ import {UsbLteEntity} from './entity/mobile/usb-lte.entity';
 import {ClatEntity} from './entity/ip46/clat.entity';
 import {YotaEntity} from './entity/mobile/yota.entity';
 import {WifiMasterEntity} from './entity/wifi/wifi-master.entity';
+import {PptpEntity} from './entity/tunnel/pptp.entity';
 
 const runtime: DeviceProfile = {
   mode: 'router',
@@ -456,6 +459,27 @@ describe('EntityModel immutable replies', () => {
   });
 });
 
+describe('MAC capability entity coverage', () => {
+  it('registers the MAC capability on every address-bearing entity in all-types', () => {
+    const {collection} = createAllTypesCollection();
+    const macEntities = collection.entities.filter((entity) =>
+      entity instanceof AccessPointEntity
+      || entity instanceof BridgeEntity
+      || entity instanceof DslEntity
+      || entity instanceof IpoeEntity
+      || entity instanceof IpvcEntity
+      || (entity instanceof PortEntity && entity.constructor.name !== 'PortEntity')
+      || entity instanceof PvcEntity
+      || entity instanceof SegmentEntity
+      || entity instanceof VlanEntity
+      || entity instanceof WifiStationEntity
+    );
+
+    expect(macEntities.length).toBeGreaterThan(0);
+    expect(macEntities.every((entity) => has(entity, Mac))).toBe(true);
+  });
+});
+
 describe('EntityModel identifiers and status', () => {
   it('reads and writes rename using the saved rename path', () => {
     const bridge = createEntityModel({runtime: () => runtime})
@@ -860,5 +884,353 @@ describe('CommonEntity Isp requirements', () => {
 
     expect(entity.isp.standby.isAvailable()).toBe(false);
     expect(entity.isp.standby.writeConfig({isEnabled: true, timeout: 600})).toEqual([]);
+  });
+});
+
+const macAddressQuery = (address: unknown) => ({
+  path: 'interface',
+  data: {mac: {address}, name: 'Bridge0'},
+  extractData: false,
+});
+
+const macCloneQuery = () => ({
+  path: 'interface',
+  data: {mac: {clone: {}}, name: 'Bridge0'},
+  extractData: false,
+});
+
+const makeMacBridge = (sc: Record<string, unknown> = {}, logger?: ModelLogger): BridgeEntity => {
+  const model = createEntityModel({runtime: () => runtime, ...(logger ? {logger} : {})});
+  const collection = model.fromResponses({
+    show: {Bridge0: {id: 'Bridge0', type: 'Bridge'}},
+    sc: {Bridge0: sc},
+  });
+  const bridge = collection.get('Bridge0');
+
+  if (!(bridge instanceof BridgeEntity)) {
+    throw new Error('Inline fixture is missing Bridge0');
+  }
+
+  return bridge;
+};
+
+describe('MAC capability', () => {
+  it('exposes saved address forms and keeps live MAC state on the entity', () => {
+    const bridge = makeMacBridge({mac: {address: {mac: '02:00:00:00:00:11'}}});
+
+    expect(has(bridge, Mac)).toBe(true);
+    expect(bridge.mac.address.readConfig()).toEqual({mac: '02:00:00:00:00:11'});
+    expect(bridge.mac.address.writeConfig(bridge.mac.address.readConfig())).toEqual([]);
+    expect(bridge.getCurrentMac()).toBeNull();
+  });
+});
+
+describe('MAC address writes', () => {
+  it('writes saved, factory, default, clone, and malformed address forms', () => {
+    const manual = makeMacBridge({mac: {address: {mac: '02:00:00:00:00:11'}}});
+    const factory = makeMacBridge({mac: {address: {factory: {lan: true}}}});
+    const malformedSaved = makeMacBridge({mac: {address: {mac: 3}}});
+    const empty = makeMacBridge();
+
+    expect(factory.mac.address.readConfig()).toEqual({factory: {lan: true}});
+    expect(factory.mac.address.writeConfig(factory.mac.address.readConfig())).toEqual([]);
+    expect(factory.mac.address.writeConfig({factory: {wan: true}})).toEqual([
+      macAddressQuery({factory: {wan: true}}),
+    ]);
+    expect(factory.mac.address.writeConfig({mac: '02:00:00:00:00:12'})).toEqual([
+      macAddressQuery({mac: '02:00:00:00:00:12'}),
+    ]);
+    expect(manual.mac.address.writeConfig({factory: {wan: true}})).toEqual([
+      macAddressQuery([NO_COMMAND, {factory: {wan: true}}]),
+    ]);
+    expect(manual.mac.address.writeConfig({mac: '02:00:00:00:00:1g'})).toEqual([
+      macAddressQuery({mac: '02:00:00:00:00:1g'}),
+    ]);
+    expect(manual.mac.address.writeConfig({})).toEqual([
+      macAddressQuery(NO_COMMAND),
+    ]);
+    expect(factory.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
+    expect(empty.mac.address.readConfig()).toEqual({});
+    expect(empty.mac.address.writeConfig({})).toEqual([]);
+    expect(empty.mac.address.writeConfig({address: '02:00:00:00:00:12'} as never)).toEqual([]);
+    expect(empty.mac.address.writeConfig({mac: '02:00:00:00:00:12'})).toEqual([
+      macAddressQuery({mac: '02:00:00:00:00:12'}),
+    ]);
+    expect(malformedSaved.mac.address.readConfig()).toEqual({});
+    expect(malformedSaved.mac.address.writeConfig(malformedSaved.mac.address.readConfig())).toEqual([]);
+    expect(manual.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
+  });
+});
+
+describe('MAC address precedence and missing values', () => {
+  it('uses the saved manual MAC when both address forms exist', () => {
+    const bridge = makeMacBridge({mac: {address: {mac: '02:00:00:00:00:11', factory: {lan: true}}}});
+
+    expect(bridge.mac.address.readConfig()).toEqual({mac: '02:00:00:00:00:11'});
+    expect(bridge.mac.address.writeConfig({mac: '02:00:00:00:00:12'}))
+      .toEqual([macAddressQuery({mac: '02:00:00:00:00:12'})]);
+    expect(bridge.mac.address.writeConfig({factory: {lan: true}})).toEqual([
+      macAddressQuery([NO_COMMAND, {factory: {lan: true}}]),
+    ]);
+    expect(bridge.mac.address.writeConfig({})).toEqual([
+      macAddressQuery(NO_COMMAND),
+    ]);
+    expect(bridge.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
+  });
+
+  it('warns and sends nothing when a factory-only address is cleared', () => {
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const bridge = makeMacBridge({mac: {address: {factory: {lan: true}}}}, logger);
+
+    expect(bridge.mac.address.writeConfig({})).toEqual([]);
+    expect(bridge.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
+    expect(warnings).toEqual([
+      'Bridge0: mac.address has no command for clearing a factory address; nothing is sent',
+    ]);
+  });
+
+  it('does not clear a saved MAC for the old partial address shape', () => {
+    const bridge = makeMacBridge({mac: {address: {mac: '02:00:00:00:00:11'}}});
+
+    expect(bridge.mac.address.writeConfig({address: '02:00:00:00:00:12'} as never)).toEqual([]);
+  });
+});
+
+describe('MAC address input validation', () => {
+  it('clears for empty MAC text', () => {
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const manual = makeMacBridge({mac: {address: {mac: '02:00:00:00:00:11'}}});
+    const empty = makeMacBridge();
+    const factory = makeMacBridge({mac: {address: {factory: {wan: true}}}}, logger);
+
+    expect(manual.mac.address.writeConfig({mac: ''})).toEqual([macAddressQuery(NO_COMMAND)]);
+    expect(empty.mac.address.writeConfig({mac: ''})).toEqual([]);
+    expect(factory.mac.address.writeConfig({mac: ''})).toEqual([]);
+    expect(warnings).toEqual([
+      'Bridge0: mac.address has no command for clearing a factory address; nothing is sent',
+    ]);
+  });
+
+  it.each([
+    {name: 'false factory selector', address: {factory: {wan: false}}},
+    {name: 'both factory selectors', address: {factory: {lan: true, wan: true}}},
+    {name: 'non-string manual address', address: {mac: 3}},
+    {name: 'undefined manual address', address: {mac: undefined}},
+    {name: 'both address forms', address: {mac: '02:00:00:00:00:11', factory: {wan: true}}},
+  ])('warns and sends nothing for $name', ({address}) => {
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const bridge = makeMacBridge({}, logger);
+
+    expect(bridge.mac.address.writeConfig(address as never)).toEqual([]);
+    expect(warnings).toEqual([
+      'Bridge0: mac.address.writeConfig() needs {mac}, {factory} or {}; nothing is sent',
+    ]);
+  });
+});
+
+const makeViaTunnel = (via: unknown): PptpEntity => {
+  const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+    show: {
+      PPTP0: {id: 'PPTP0', type: 'PPTP'},
+      Bridge0: {id: 'Bridge0', type: 'Bridge'},
+    },
+    sc: {PPTP0: via === undefined ? {} : {connect: {via}}},
+  });
+  const tunnel = collection.get('PPTP0');
+
+  if (!(tunnel instanceof PptpEntity)) {
+    throw new Error('Inline fixture is missing PPTP0');
+  }
+
+  return tunnel;
+};
+
+describe('via setting', () => {
+  it('finds an existing saved target', () => {
+    expect(makeViaTunnel('Bridge0').getViaEntity()?.name).toBe('Bridge0');
+  });
+
+  it('writes via only when the saved setting changes', () => {
+    const savedVia = makeViaTunnel('Bridge0');
+    const missingVia = makeViaTunnel(undefined);
+
+    expect(savedVia.via.readConfig()).toBe('Bridge0');
+    expect(savedVia.via.writeConfig('Bridge0')).toEqual([]);
+    expect(savedVia.via.writeConfig('Bridge1')).toEqual([
+      {
+        path: 'interface',
+        data: {connect: {via: 'Bridge1'}, name: 'PPTP0'},
+        extractData: false,
+      },
+    ]);
+    expect(savedVia.via.writeConfig('')).toEqual([
+      {
+        path: 'interface',
+        data: {connect: {via: ''}, name: 'PPTP0'},
+        extractData: false,
+      },
+    ]);
+    expect(missingVia.via.writeConfig(missingVia.via.readConfig())).toEqual([]);
+    expect(missingVia.via.writeConfig('')).toEqual([]);
+  });
+
+  it.each([
+    {name: 'missing', via: undefined},
+    {name: 'empty', via: ''},
+    {name: 'unknown', via: 'Missing0'},
+    {name: 'malformed', via: 3},
+  ])('returns null for a $name via interface', ({via}) => {
+    expect(makeViaTunnel(via).getViaEntity()).toBeNull();
+  });
+});
+
+describe('DSL interface links', () => {
+  it('resolves DSL links only to DSL entities and stops writes when parent is absent', () => {
+    const fixture = loadScenario('all-types');
+    const collection = scenarioModel('all-types', fixture.runtime).fromResponses(fixture.responses);
+    const dsl = collection.get('Dsl0');
+
+    if (!(dsl instanceof DslEntity)) {
+      throw new Error('All-types fixture is missing Dsl0');
+    }
+
+    expect(dsl.dsl.getParentDslEntity()).toBe(dsl);
+    expect(dsl.dsl.getInetIpvc()?.name).toBe('Dsl0/Ipvc0');
+
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const missingParentRuntime: DeviceProfile = {...runtime, components: {usbdsl: true}};
+    const missingParentCollection = createEntityModel({runtime: () => missingParentRuntime, logger}).fromResponses({
+      show: {
+        'Dsl0': {id: 'Dsl0', type: 'Dsl'},
+        'Dsl0/Ipvc0': {id: 'Dsl0/Ipvc0', type: 'Dsl'},
+      },
+      sc: {},
+      ipvc: {'Dsl0/Ipvc0': {role: 'inet'} as never},
+    });
+    const ipvc = missingParentCollection.get('Dsl0/Ipvc0');
+
+    if (!(ipvc instanceof IpvcEntity)) {
+      throw new Error('Inline fixture is missing Dsl0/Ipvc0');
+    }
+
+    expect(ipvc.dsl.getParentDslEntity()).toBeNull();
+    expect(ipvc.dsl.makeIpvcQueries({} as never)).toEqual([]);
+    expect(warnings).toEqual([
+      'DslLink.makeIpvcQueries: parent DSL entity for "Dsl0/Ipvc0" is missing',
+    ]);
+
+    const wrongTypeParentCollection = createEntityModel({runtime: () => missingParentRuntime}).fromResponses({
+      show: {
+        'Dsl0': {id: 'Dsl0', type: 'Dsl'},
+        'Dsl0/Ipvc0': {id: 'Dsl0/Ipvc0', type: 'Dsl'},
+        'UsbDsl0': {id: 'UsbDsl0', type: 'Bridge'},
+      },
+      sc: {},
+      ipvc: {'Dsl0/Ipvc0': {role: 'inet'} as never},
+    });
+    const wrongTypeIpvc = wrongTypeParentCollection.get('Dsl0/Ipvc0');
+
+    if (!(wrongTypeIpvc instanceof IpvcEntity)) {
+      throw new Error('Inline fixture is missing Dsl0/Ipvc0 with a wrong-type parent');
+    }
+
+    expect(wrongTypeIpvc.dsl.getParentDslEntity()).toBeNull();
+  });
+});
+
+describe('DSL inet IPVC relation', () => {
+  it('returns a DSL entity when it is the saved inet IPVC', () => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {Dsl0: {id: 'Dsl0', type: 'Dsl'}},
+      sc: {},
+      ipvc: {Dsl0: {role: 'inet'} as never},
+    });
+    const dsl = collection.get('Dsl0');
+
+    if (!(dsl instanceof DslEntity)) {
+      throw new Error('Inline fixture is missing Dsl0');
+    }
+
+    expect(dsl.dsl.getInetIpvc()).toBe(dsl);
+  });
+
+  it('returns null when the saved inet IPVC points to a different entity type', () => {
+    const model = createEntityModel({runtime: () => runtime});
+    const collection = new InterfaceCollection(
+      {ctx: model.context, ipvc: [{id: 'Bridge0', role: 'inet'} as never]},
+      (sharedCollection) => [
+        new DslEntity({show: {id: 'Dsl0', type: 'Dsl'}, sc: {}}, model.context, sharedCollection),
+        new BridgeEntity({show: {id: 'Bridge0', type: 'Bridge'}, sc: {}}, model.context, sharedCollection),
+      ],
+    );
+    const dsl = collection.get('Dsl0');
+    const bridge = collection.get('Bridge0');
+
+    if (!(dsl instanceof DslEntity) || !(bridge instanceof BridgeEntity)) {
+      throw new Error('Inline fixture is missing the DSL or bridge entity');
+    }
+
+    expect(dsl.dsl.getInetIpvc()).toBeNull();
+  });
+  it.each([
+    {name: 'missing', ipvc: undefined},
+    {name: 'unknown', ipvc: {Missing0: {role: 'inet'} as never}},
+  ])('returns null when the saved inet IPVC is $name', ({ipvc}) => {
+    const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+      show: {Dsl0: {id: 'Dsl0', type: 'Dsl'}},
+      sc: {},
+      ...(ipvc ? {ipvc} : {}),
+    });
+    const dsl = collection.get('Dsl0');
+
+    if (!(dsl instanceof DslEntity)) {
+      throw new Error('Inline fixture is missing Dsl0');
+    }
+
+    expect(dsl.dsl.getInetIpvc()).toBeNull();
+  });
+});
+
+describe('bound VLAN id', () => {
+  const makeSegment = (sc: Record<string, unknown>) => {
+    const model = createEntityModel({runtime: () => runtime});
+
+    return new SegmentEntity({show: {id: 'Bridge0', type: 'Bridge'}, sc}, model.context);
+  };
+
+  it.each([
+    {name: 'saved inherited VLAN', sc: {inherit: {interface: 'Bridge0/Vlan8'}}, newValue: '8'},
+    {name: 'saved included VLAN', sc: {include: [{interface: 'Bridge0/Vlan9'}]}, newValue: '9'},
+    {name: 'unknown saved VLAN name', sc: {inherit: {interface: 'Missing0/Vlan10'}}, newValue: '10'},
+    {name: 'missing VLAN', sc: {}, newValue: null},
+    {name: 'malformed VLAN name', sc: {inherit: {interface: 'Bridge0/Vlanx'}}, newValue: null},
+    {name: 'malformed include name', sc: {include: [{interface: 'Bridge0/Vlan9extra'}]}, newValue: null},
+    {
+      name: 'first valid VLAN in a later include',
+      sc: {include: [{interface: 'Bridge0/Vlanx'}, {interface: 'Bridge0/Vlan11'}]},
+      newValue: '11',
+    },
+  ])('reads $name as $newValue', ({sc, newValue}) => {
+    expect(makeSegment(sc).iseg.getBoundVlanId()).toBe(newValue);
   });
 });

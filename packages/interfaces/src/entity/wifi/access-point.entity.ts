@@ -1,7 +1,7 @@
-import {Igmp, Ipv4, Ipv6, Roles, Wifi} from '../../capabilities';
+import {Igmp, Ipv4, Ipv6, Mac, Roles, Wifi} from '../../capabilities';
 import {KNOWN_FEATURE, type ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {BooleanField, feature, MacAddressField, StringField} from '../../fields';
+import {BooleanField, feature, StringField} from '../../fields';
 import type {EntityDto, InterfaceEntityType} from '../../entity-model.types';
 import {ENTITY_STATUS, type EntityStatusInfo, WifiProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
@@ -11,7 +11,7 @@ export class AccessPointEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly ip = this.use(new Ipv4(this, {unavailable: ['dns']}));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly wifi = this.use(new Wifi(this));
   public readonly follow = new StringField(this, 'follow.access-point');
   public readonly hideSsid = new BooleanField(this, 'hide-ssid');

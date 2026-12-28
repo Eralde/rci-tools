@@ -1,7 +1,7 @@
-import {DslLink, Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Roles, ipvcCreation} from '../../capabilities';
+import {DslLink, Igmp, InterlayerDeletable, Ipv4, Ipv6, Isp, Mac, Roles, ipvcCreation} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {IpvcField, type IpvcModel, MacAddressField} from '../../fields';
+import {IpvcField, type IpvcModel} from '../../fields';
 import {
   type EntityDto,
   type EntityTypeInfo,
@@ -54,7 +54,7 @@ export class IpvcEntity extends InterfaceEntity {
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly lifecycle = this.use(new InterlayerDeletable(this, IpvcEntity.DEVICE_INTERLAYER));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {

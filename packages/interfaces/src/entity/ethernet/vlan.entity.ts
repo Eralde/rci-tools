@@ -1,6 +1,6 @@
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {Creatable, Igmp, Ipv4, Ipv6, Isp, Roles} from '../../capabilities';
+import {Creatable, Igmp, Ipv4, Ipv6, Isp, Mac, Roles} from '../../capabilities';
 import {
   DEVICE_INTERFACE_TYPE,
   type EntityDto,
@@ -8,7 +8,6 @@ import {
   type InterfaceEntityType,
 } from '../../entity-model.types';
 import {EthernetProcessor} from '../../entity-status';
-import {MacAddressField} from '../../fields';
 import {IpoeEntity} from './ipoe.entity';
 import {InterfaceEntity} from '../interface.entity';
 
@@ -21,7 +20,7 @@ export class VlanEntity extends InterfaceEntity {
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);

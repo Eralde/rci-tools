@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import {Creatable, Igmp, Include, Ipv4, Ipv6, Isp, Roles} from '../capabilities';
+import {Creatable, Igmp, Include, Ipv4, Ipv6, Isp, Mac, Roles} from '../capabilities';
 import {
   type EntityDto,
   type EntityTypeInfo,
@@ -9,7 +9,6 @@ import {
 } from '../entity-model.types';
 import type {ModelContext} from '../context';
 import {findDeviceEntity, interlayerLists, type InterfaceCollection} from '../collection';
-import {MacAddressField} from '../fields';
 import {NETWORK_ROLE} from '../rci';
 import {InterfaceEntity} from './interface.entity';
 import {DslEntity} from './dsl/dsl.entity';
@@ -24,7 +23,7 @@ export class BridgeEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly include = this.use(new Include(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
 
   constructor(dto: EntityDto, ctx: ModelContext, collection: InterfaceCollection | null = null) {
     super(dto, ctx, collection);

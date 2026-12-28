@@ -1,8 +1,8 @@
 import * as _ from 'lodash-es';
-import {DslLink, Igmp, Ipv4, Ipv6, IpvcDeletable, Isp, Roles} from '../../capabilities';
+import {DslLink, Igmp, Ipv4, Ipv6, IpvcDeletable, Isp, Mac, Roles} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import {interlayerLists, type InterfaceCollection} from '../../collection';
-import {DslIspProfileField, IpvcField, MacAddressField, OpmodeField, StringField} from '../../fields';
+import {DslIspProfileField, IpvcField, OpmodeField, StringField} from '../../fields';
 import {
   type EntityDto,
   type EntityTypeInfo,
@@ -53,7 +53,7 @@ export class DslEntity extends InterfaceEntity {
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly operatingMode = new OpmodeField(this);
   public readonly ispProfile = new DslIspProfileField(this);
   public readonly carrier = new StringField(this, 'vdsl.carrier');

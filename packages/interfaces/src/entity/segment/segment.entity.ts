@@ -1,5 +1,5 @@
 import * as _ from 'lodash-es';
-import {Igmp, Include, InterlayerDeletable, Ipv4, Ipv6, Roles, segmentCreation} from '../../capabilities';
+import {Igmp, Include, InterlayerDeletable, Ipv4, Ipv6, Mac, Roles, segmentCreation} from '../../capabilities';
 import {
   type EntityDto,
   type InterfaceEntityType,
@@ -7,7 +7,7 @@ import {
 } from '../../entity-model.types';
 import {KNOWN_COMPONENT, KNOWN_FEATURE, type ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {component, feature, IsegField, MacAddressField, StringField} from '../../fields';
+import {component, feature, IsegField, StringField} from '../../fields';
 import {type AccessPointEntity, isAccessPointEntity} from '../wifi/access-point.entity';
 import {EthernetProcessor} from '../../entity-status';
 import {InterfaceEntity} from '../interface.entity';
@@ -28,7 +28,7 @@ export class SegmentEntity extends InterfaceEntity {
   public readonly igmp = this.use(new Igmp(this));
   public readonly ipv6 = this.use(new Ipv6(this));
   public readonly include = this.use(new Include(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly iseg = new IsegField(this);
   public readonly iappKey = new StringField(this, 'iapp.key', {requires: [feature(KNOWN_FEATURE.WIFI_FT)]});
   public readonly radiusServerAddress = new StringField(

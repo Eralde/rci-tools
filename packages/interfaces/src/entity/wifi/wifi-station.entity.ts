@@ -1,8 +1,8 @@
 import * as _ from 'lodash-es';
-import {Igmp, Ipv4, Ipv6, Isp, Roles, Wifi} from '../../capabilities';
+import {Igmp, Ipv4, Ipv6, Isp, Mac, Roles, Wifi} from '../../capabilities';
 import type {ModelContext} from '../../context';
 import type {InterfaceCollection} from '../../collection';
-import {BooleanField, MacAddressField, StringField} from '../../fields';
+import {BooleanField, StringField} from '../../fields';
 import type {
   EntityDto,
   InterfaceEntityType,
@@ -18,7 +18,7 @@ export class WifiStationEntity extends InterfaceEntity {
   public readonly ip = this.use(new Ipv4(this));
   public readonly isp = this.use(new Isp(this, {ip: this.ip}));
   public readonly ipv6 = this.use(new Ipv6(this));
-  public readonly mac = new MacAddressField(this);
+  public readonly mac = this.use(new Mac(this));
   public readonly wifi = this.use(new Wifi(this));
   public readonly bssid = new StringField(this, 'mac.bssid');
   public readonly backhaul = new BooleanField(this, 'backhaul');

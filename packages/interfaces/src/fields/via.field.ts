@@ -1,5 +1,4 @@
 import type {RciQuery} from '@rci-tools/core';
-import type {InterfaceEntityType} from '../entity-model.types';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 import type {EntityCore} from '../entity-core';
 import {BaseField} from './_base.field';
@@ -44,9 +43,5 @@ export class ViaField extends BaseField<string> {
         via: via || '',
       },
     );
-  }
-
-  public setEntity(target: InterfaceEntityType | null): RciQuery[] {
-    return this.makeQueries(target ? target.name : '');
   }
 }

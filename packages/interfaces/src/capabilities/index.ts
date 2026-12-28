@@ -4,6 +4,7 @@ export * from './igmp';
 export * from './ipv6';
 export * from './roles';
 export * from './lifecycle';
+export * from './mac';
 export * from './dsl-link';
 export * from './mobile';
 export * from './wifi';

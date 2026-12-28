@@ -3,7 +3,6 @@ import type {IsegModel} from './iseg.types';
 import * as _ from 'lodash-es';
 import type {RciQuery} from '@rci-tools/core';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {VLAN_SUFFIX} from '../../entity-model.constants';
 import {type PortEntity, isPortEntity} from '../../entity/port.entity';
 import {INTERLAYER_NAME} from '../../entity-model.types';
 import {CompositeField} from '../_composite.field';
@@ -86,7 +85,7 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
     return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.ISEG, isegData);
   }
 
-  public getCurrentVlanId(): string {
+  public getBoundVlanId(): string | null {
     // Each segment created with `interface iseg` will have a `Vlan` interface bound to it.
     // But the `include` field in the `iseg` configuration will not contain this `Vlan` interface.
     // To get its index (VLAN id), we need to read the configuration of the segment entity itself.
@@ -96,9 +95,8 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
 
     if (_.has(configuration, 'inherit')) {
       const inherit = configuration.inherit as {interface?: unknown} | null | undefined;
-      const chunks = String((inherit?.interface ?? '') as string).split(VLAN_SUFFIX);
 
-      return chunks[1] ?? '';
+      return this.readBoundVlanId(inherit?.interface);
     }
 
     const includeItems = (configuration['include'] ?? []) as InterfaceIncludeType[];
@@ -108,14 +106,18 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
       })
       .filter(Boolean);
 
-    const includedVlanId = _.find(includeList, (id) => id.includes(VLAN_SUFFIX));
+    for (const includedInterface of includeList) {
+      const vlanId = this.readBoundVlanId(includedInterface);
 
-    if (!includedVlanId) {
-      return '';
+      if (vlanId !== null) {
+        return vlanId;
+      }
     }
 
-    const chunks = String(includedVlanId).split(VLAN_SUFFIX);
+    return null;
+  }
 
-    return chunks[1] ?? '';
+  private readBoundVlanId(name: unknown): string | null {
+    return typeof name === 'string' ? /\/Vlan(\d+)$/.exec(name)?.[1] ?? null : null;
   }
 }

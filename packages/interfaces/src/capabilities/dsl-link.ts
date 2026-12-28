@@ -4,8 +4,8 @@ import type {IpvcField, IpvcModel} from '../fields';
 import {NETWORK_ROLE} from '../rci';
 import {Capability} from '../capability';
 import type {InterfaceEntity} from '../entity/interface.entity';
-import type {DslEntity} from '../entity/dsl/dsl.entity';
-import type {IpvcEntity} from '../entity/dsl/ipvc.entity';
+import {DslEntity} from '../entity/dsl/dsl.entity';
+import {IpvcEntity} from '../entity/dsl/ipvc.entity';
 
 export class DslLink extends Capability<'dsl'> {
   public static readonly key = 'dsl';
@@ -19,13 +19,14 @@ export class DslLink extends Capability<'dsl'> {
     this.deps = deps;
   }
 
-  public getParentDslEntity(): DslEntity {
+  public getParentDslEntity(): DslEntity | null {
     const id = this.entity.ctx.getParentDslInterface();
+    const parent = findDeviceEntity(this.entity, id);
 
-    return findDeviceEntity(this.entity, id) as DslEntity;
+    return parent instanceof DslEntity ? parent : null;
   }
 
-  public getInetIpvc(): IpvcEntity | null {
+  public getInetIpvc(): IpvcEntity | DslEntity | null {
     const ipvcList = interlayerLists(this.entity).ipvc;
     const inetIpvc = ipvcList.find((item) => item.role === String(NETWORK_ROLE.INET));
 
@@ -35,7 +36,9 @@ export class DslLink extends Capability<'dsl'> {
       return null;
     }
 
-    return findDeviceEntity(this.entity, inetIpvc.id) as IpvcEntity | null;
+    const entity = findDeviceEntity(this.entity, inetIpvc.id);
+
+    return entity instanceof IpvcEntity || entity instanceof DslEntity ? entity : null;
   }
 
   public makeIpvcQueries(ipvcModel: IpvcModel): RciQuery[] {
@@ -45,6 +48,14 @@ export class DslLink extends Capability<'dsl'> {
       return [];
     }
 
-    return this.deps.ipvc.makeIpvcQueries(this.getParentDslEntity().name, ipvcModel);
+    const parent = this.getParentDslEntity();
+
+    if (!parent) {
+      this.entity.ctx.logger.warning(`DslLink.makeIpvcQueries: parent DSL entity for "${this.entity.name}" is missing`);
+
+      return [];
+    }
+
+    return this.deps.ipvc.makeIpvcQueries(parent.name, ipvcModel);
   }
 }
