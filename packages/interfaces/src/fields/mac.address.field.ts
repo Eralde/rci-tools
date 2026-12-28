@@ -84,7 +84,7 @@ export class MacAddressField extends BaseField<MacAddress> {
 
     if (!address) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}: mac.address.writeConfig() needs {mac}, {factory} or {}; nothing is sent`,
+        `${this.entity.name}: mac.address.writeConfig() needs {mac}, {factory} or {}; no queries returned`,
       );
 
       return [];
@@ -107,7 +107,7 @@ export class MacAddressField extends BaseField<MacAddress> {
 
     if (saved.factory) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}: mac.address has no command for clearing a factory address; nothing is sent`,
+        `${this.entity.name}: mac.address has no command for clearing a factory address; no queries returned`,
       );
 
       return [];

@@ -88,7 +88,7 @@ export class AuthField extends CompositeField<AuthModel> {
 
     if (!isComplete(saved) && !isComplete(merged)) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}: auth.patchConfig() needs both identity and password; nothing is sent`,
+        `${this.entity.name}: auth.patchConfig() needs both identity and password; no queries returned`,
       );
 
       return [];

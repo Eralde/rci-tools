@@ -83,7 +83,7 @@ export class IpoeField extends CompositeField<NetworkIpoeModel, IpoeEntity> {
   protected override getValueChangingQuery(ipoe: NetworkIpoeModel): RciQuery[] {
     if ([ipoe.inet, ipoe.iptv, ipoe.voip].some((role) => _.some(role.vlans, _.isNaN))) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}: ipoe has a VLAN range the package cannot write; nothing is sent`,
+        `${this.entity.name}: ipoe has a VLAN range the package cannot write; no queries returned`,
       );
 
       return [];

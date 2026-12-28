@@ -12,7 +12,7 @@ const toItem = (name: string): IncludeItem => ({interface: name});
 const toName = (item: IncludeItem): string => item.interface;
 
 /**
- * The device takes one member per `include` command, so every member is sent as its own query.
+ * The device takes one member per `include` command, so every member is its own query.
  */
 export class IncludeListField extends ObjectListField<IncludeItem> {
   constructor(entity: EntityCore, options: FieldOptions<RciListType<IncludeItem>> = {}) {

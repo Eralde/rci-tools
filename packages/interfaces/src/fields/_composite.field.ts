@@ -12,7 +12,7 @@ export abstract class CompositeField<T extends object, E extends EntityCore = En
 
     if (missing.length > 0) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs ${missing.join(', ')}; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs ${missing.join(', ')}; no queries returned`,
       );
 
       return [];
@@ -41,7 +41,7 @@ export abstract class CompositeField<T extends object, E extends EntityCore = En
   }
 
   /**
-   * Members that may be sent; others are dropped with a warning. `getDefaultValue()` must list the optional members too,
+   * Members that may be in a query; others are dropped with a warning. `getDefaultValue()` must list the optional members too,
    * or override this method. `null` means a raw device object, whose keys are not known in advance.
    */
   protected getMemberKeys(): readonly string[] | null {
@@ -60,7 +60,7 @@ export abstract class CompositeField<T extends object, E extends EntityCore = En
 
     if (unknown.length > 0) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: unknown members are not sent: ${unknown.join(', ')}`,
+        `${this.entity.name}, ${this.constructor.name}: unknown members are left out: ${unknown.join(', ')}`,
       );
     }
 

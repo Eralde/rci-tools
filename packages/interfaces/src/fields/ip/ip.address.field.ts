@@ -126,7 +126,7 @@ export class Ipv4AddressField extends CompositeField<AddressConfigModel> {
 
   private warnNoDhcp(): void {
     this.entity.ctx.logger.warning(
-      `${this.entity.name}, ${this.constructor.name}: dhcp needs the EthernetIp trait; nothing is sent`,
+      `${this.entity.name}, ${this.constructor.name}: dhcp needs the EthernetIp trait; no queries returned`,
     );
   }
 }

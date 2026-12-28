@@ -84,7 +84,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
   public override writeConfig(model: WifiEncryptionConfiguration & {enable: boolean}): RciQuery[] {
     if (!_.isPlainObject(model)) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs an object; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs an object; no queries returned`,
       );
 
       return [];
@@ -96,7 +96,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
 
     if (_.isNil(model.enable)) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs enable; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs enable; no queries returned`,
       );
 
       return [];
@@ -106,7 +106,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
       return _.isPlainObject(item) && typeof item.id === 'number';
     }))) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs key as a list of {id, hex}; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs key as a list of {id, hex}; no queries returned`,
       );
 
       return [];
@@ -128,7 +128,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
 
     if (!_.isPlainObject(changes)) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: patchConfig() needs an object; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: patchConfig() needs an object; no queries returned`,
       );
 
       return [];
@@ -139,7 +139,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
 
     if (unknown.length > 0) {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: unknown members are not sent: ${unknown.join(', ')}`,
+        `${this.entity.name}, ${this.constructor.name}: unknown members are left out: ${unknown.join(', ')}`,
       );
     }
 
@@ -165,7 +165,7 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
 
   private warnEnabledWithoutMethod(): void {
     this.entity.ctx.logger.warning(
-      `${this.entity.name}, ${this.constructor.name}: an encryption method is needed when enable is true; nothing is sent`,
+      `${this.entity.name}, ${this.constructor.name}: an encryption method is needed when enable is true; no queries returned`,
     );
   }
 

@@ -62,7 +62,7 @@ export class Wifi extends Capability<'wifi'> {
     const wepKey = unsafeTarget.wepKey ?? undefined;
 
     if (!WifiEncryptionHelper.isKnownMode(mode)) {
-      this.entity.ctx.logger.warning(`${this.entity.name}: unknown Wi-Fi encryption mode; nothing is sent`);
+      this.entity.ctx.logger.warning(`${this.entity.name}: unknown Wi-Fi encryption mode; no queries returned`);
 
       return [];
     }
@@ -171,7 +171,7 @@ export class Wifi extends Capability<'wifi'> {
 
   private warnEncryptionMode(mode: WifiEncryption, reason: string): void {
     this.entity.ctx.logger.warning(
-      `${this.entity.name}: Wi-Fi encryption mode ${mode} ${reason}; nothing is sent`,
+      `${this.entity.name}: Wi-Fi encryption mode ${mode} ${reason}; no queries returned`,
     );
   }
 }

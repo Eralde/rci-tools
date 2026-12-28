@@ -22,13 +22,13 @@ import {NO_COMMAND} from '../../rci';
  *   }
  * }
  * ```
- * We need to send the JSON above to set the `<name>` interface PLMN value to `<PLMN_VALUE>`.
+ * The query must carry the JSON above to set the `<name>` interface PLMN value to `<PLMN_VALUE>`.
  * To read current PLMN value we would use something like this:
  * ```
  * const plmn = _.get(interfaceConfiguration, 'mobile.operator.plmn', ''); // defaults to '' if no PLMN is set
  * ```
  *
- * However, to clear the configured PLMN value we must send a slightly different JSON:
+ * However, to clear the configured PLMN value the query must carry a slightly different JSON:
  * ```
  * {
  *   interface: {

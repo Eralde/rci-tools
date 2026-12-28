@@ -38,7 +38,7 @@ export class ViaField extends BaseField<string> {
   public override writeConfig(via: string): RciQuery[] {
     if (typeof via !== 'string') {
       this.entity.ctx.logger.warning(
-        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs text; nothing is sent`,
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs text; no queries returned`,
       );
 
       return [];

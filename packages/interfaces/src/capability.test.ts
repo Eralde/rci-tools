@@ -134,22 +134,22 @@ describe('include list', () => {
     expect(createEntity({}).include.readConfig()).toEqual([]);
   });
 
-  it('sends one object query to add a member', () => {
+  it('returns one object query to add a member', () => {
     expect(createEntity().include.addOne(vlanC)).toEqual([includeQuery(vlanC)]);
   });
 
-  it('sends one object query with `no` to remove a member', () => {
+  it('returns one object query with `no` to remove a member', () => {
     expect(createEntity().include.deleteOne(vlanA)).toEqual([includeQuery({...vlanA, no: true})]);
   });
 
-  it('sends nothing to add a member that is there or remove one that is not', () => {
+  it('returns no queries to add a member that is there or remove one that is not', () => {
     const {include} = createEntity();
 
     expect(include.addOne(vlanA)).toEqual([]);
     expect(include.deleteOne(vlanC)).toEqual([]);
   });
 
-  it('sends only the difference to set the list', () => {
+  it('returns only the difference to set the list', () => {
     const {include} = createEntity();
 
     expect(include.setAll([vlanB.interface, vlanC.interface])).toEqual([
@@ -171,7 +171,7 @@ describe('include list', () => {
     expect(createEntity({}).include.setAll([])).toEqual([]);
   });
 
-  it('sends nothing when the field is not available', () => {
+  it('returns no queries when the field is not available', () => {
     const field = new IncludeListField(createEntity(), {requires: [unavailable()]});
 
     expect(field.addOne(vlanC)).toEqual([]);

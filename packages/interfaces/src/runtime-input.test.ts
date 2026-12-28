@@ -493,7 +493,7 @@ const registerPskGateTests = (): void => {
 
     expect(wifi.makeEncryptionModeQueries({mode})).toEqual([]);
     expect(warnings).toEqual([
-      'WifiMasterTest/AccessPointTest: Wi-Fi encryption mode ' + mode + ' needs a saved or supplied PSK; nothing is sent',
+      'WifiMasterTest/AccessPointTest: Wi-Fi encryption mode ' + mode + ' needs a saved or supplied PSK; no queries returned',
     ]);
   });
 };
@@ -571,7 +571,7 @@ const registerWepRefusalTests = (): void => {
 
     expect(wifi.makeEncryptionModeQueries({mode: 'wpa4'} as never)).toEqual([]);
     expect(warnings).toEqual([
-      'WifiMasterTest/AccessPointTest: unknown Wi-Fi encryption mode; nothing is sent',
+      'WifiMasterTest/AccessPointTest: unknown Wi-Fi encryption mode; no queries returned',
     ]);
   });
 };
@@ -822,14 +822,14 @@ const registerWepInputShapeTests = (): void => {
     {name: 'a string', key: 'abc'},
     {name: 'a null entry', key: [null]},
     {name: 'a nonnumeric id', key: [{id: '1', hex: 'synthetic-wep'}]},
-  ])('refuses a WEP replacement with $name without sending its value', ({key}) => {
+  ])('refuses a WEP replacement with $name without putting its value into a query', ({key}) => {
     const {wifi, warnings} = makeWifiScenario({
       encryption: {enable: true, key: [{id: 1, hex: 'synthetic-wep'}]},
     });
 
     expect(wifi.encryption.writeConfig({enable: true, key} as never)).toEqual([]);
     expect(warnings).toEqual([
-      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs key as a list of {id, hex}; nothing is sent',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs key as a list of {id, hex}; no queries returned',
     ]);
   });
 
@@ -846,7 +846,7 @@ const registerWepInputShapeTests = (): void => {
 
 
 const registerFieldPatchTests = (): void => {
-  it('does not send an already-off left-out member when another value changes', () => {
+  it('does not put an already-off left-out member into a query when another value changes', () => {
     const {wifi} = makeWifiScenario({
       encryption: {enable: true, wpa2: true, wpa3: {enabled: false}},
     });
@@ -856,7 +856,7 @@ const registerFieldPatchTests = (): void => {
     }));
   });
 
-  it('patches only the changed flag and never sends sae or tkip', () => {
+  it('patches only the changed flag and never returns sae or tkip', () => {
     const {wifi} = makeWifiScenario({
       encryption: {enable: true, wpa2: true, wpa3: {enabled: false}, sae: true, tkip: true},
     });
@@ -885,8 +885,8 @@ const registerEncryptionEnableTests = (): void => {
     expect(wifi.encryption.writeConfig({wpa3: true} as never)).toEqual([]);
     expect(wifi.encryption.writeConfig({enable: null, wpa2: true} as never)).toEqual([]);
     expect(warnings).toEqual([
-      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; nothing is sent',
-      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; nothing is sent',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; no queries returned',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; no queries returned',
     ]);
   });
 
@@ -907,8 +907,8 @@ const registerEncryptionEnableTests = (): void => {
     expect(wifi.encryption.writeConfig({enable: true})).toEqual([]);
     expect(wifi.encryption.writeConfig({enable: true, wpa2: false, key: []})).toEqual([]);
     expect(warnings).toEqual([
-      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent',
-      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; no queries returned',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; no queries returned',
     ]);
 
     const savedWifi = makeWifiScenario({encryption: {enable: true}});
@@ -921,7 +921,7 @@ const registerEncryptionEnableTests = (): void => {
 
 const registerEncryptionPatchMethodTests = (): void => {
   const warning =
-    'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent';
+    'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; no queries returned';
 
   it('refuses a patch whose merged value enables encryption without a method', () => {
     const {wifi, warnings} = makeWifiScenario({
@@ -971,7 +971,7 @@ const registerEncryptionPatchMethodTests = (): void => {
 
 
 const registerWifiStateTests = (): void => {
-  it('does not send null as a request to clear the whole encryption setting', () => {
+  it('does not turn null into a query that clears the whole encryption setting', () => {
     const {wifi, warnings} = makeWifiScenario({encryption: {enable: true, wpa2: true}});
 
     expect(wifi.encryption.writeConfig(null as never)).toEqual([]);

@@ -969,7 +969,7 @@ describe('MAC address precedence and missing values', () => {
     expect(bridge.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
   });
 
-  it('warns and sends nothing when a factory-only address is cleared', () => {
+  it('warns and returns no queries when a factory-only address is cleared', () => {
     const warnings: string[] = [];
     const logger: ModelLogger = {
       info: () => {},
@@ -981,7 +981,7 @@ describe('MAC address precedence and missing values', () => {
     expect(bridge.mac.address.writeConfig({})).toEqual([]);
     expect(bridge.mac.makeCloneQueries()).toEqual([macCloneQuery()]);
     expect(warnings).toEqual([
-      'Bridge0: mac.address has no command for clearing a factory address; nothing is sent',
+      'Bridge0: mac.address has no command for clearing a factory address; no queries returned',
     ]);
   });
 
@@ -1008,7 +1008,7 @@ describe('MAC address input validation', () => {
     expect(empty.mac.address.writeConfig({mac: ''})).toEqual([]);
     expect(factory.mac.address.writeConfig({mac: ''})).toEqual([]);
     expect(warnings).toEqual([
-      'Bridge0: mac.address has no command for clearing a factory address; nothing is sent',
+      'Bridge0: mac.address has no command for clearing a factory address; no queries returned',
     ]);
   });
 
@@ -1018,7 +1018,7 @@ describe('MAC address input validation', () => {
     {name: 'non-string manual address', address: {mac: 3}},
     {name: 'undefined manual address', address: {mac: undefined}},
     {name: 'both address forms', address: {mac: '02:00:00:00:00:11', factory: {wan: true}}},
-  ])('warns and sends nothing for $name', ({address}) => {
+  ])('warns and returns no queries for $name', ({address}) => {
     const warnings: string[] = [];
     const logger: ModelLogger = {
       info: () => {},
@@ -1029,7 +1029,7 @@ describe('MAC address input validation', () => {
 
     expect(bridge.mac.address.writeConfig(address as never)).toEqual([]);
     expect(warnings).toEqual([
-      'Bridge0: mac.address.writeConfig() needs {mac}, {factory} or {}; nothing is sent',
+      'Bridge0: mac.address.writeConfig() needs {mac}, {factory} or {}; no queries returned',
     ]);
   });
 });
@@ -1147,7 +1147,7 @@ describe('via setting', () => {
     const tunnel = makeViaTunnel('Bridge0', logger);
 
     expect(tunnel.via.writeConfig(3 as never)).toEqual([]);
-    expect(warnings).toEqual(['PPTP0, ViaField: writeConfig() needs text; nothing is sent']);
+    expect(warnings).toEqual(['PPTP0, ViaField: writeConfig() needs text; no queries returned']);
     expect(tunnel.via.writeConfig('')).toEqual([
       {
         path: 'interface',

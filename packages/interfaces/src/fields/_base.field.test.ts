@@ -245,7 +245,7 @@ describe('CompositeField validation', () => {
     expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.0'} as never)).toEqual([]);
     expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.0', dhcp: null} as never)).toEqual([]);
     expect(logger.warning).toHaveBeenCalledWith(
-      'Test0, Ipv4AddressField: writeConfig() needs dhcp; nothing is sent',
+      'Test0, Ipv4AddressField: writeConfig() needs dhcp; no queries returned',
     );
 
     const unknownField = new TestCompositeField(entity);
@@ -254,7 +254,7 @@ describe('CompositeField validation', () => {
       interfaceQuery({test: {value: 'new'}}),
     );
     expect(logger.warning).toHaveBeenCalledWith(
-      'Test0, TestCompositeField: unknown members are not sent: unknown',
+      'Test0, TestCompositeField: unknown members are left out: unknown',
     );
   });
 
@@ -265,7 +265,7 @@ describe('CompositeField validation', () => {
     expect(field.writeConfig(null as never)).toEqual([]);
     expect(field.patchConfig(null as never)).toEqual([]);
     expect(logger.warning).toHaveBeenCalledWith(
-      'Test0, Ipv4AddressField: writeConfig() needs address, mask, dhcp; nothing is sent',
+      'Test0, Ipv4AddressField: writeConfig() needs address, mask, dhcp; no queries returned',
     );
   });
 });
@@ -323,7 +323,7 @@ describe('CompositeField domain edge cases', () => {
     expect(field.patchConfig({order: 5})).toEqual([]);
   });
 
-  it('does not send an IPOE patch that contains an unwriteable VLAN range', () => {
+  it('returns no query for an IPOE patch that contains an unwriteable VLAN range', () => {
     const {entity, logger} = makeEntity(
       {},
       {
@@ -343,7 +343,7 @@ describe('CompositeField domain edge cases', () => {
 });
 
 describe('Ipv4AddressField on interfaces without EthernetIp', () => {
-  const warning = 'Test0, Ipv4AddressField: dhcp needs the EthernetIp trait; nothing is sent';
+  const warning = 'Test0, Ipv4AddressField: dhcp needs the EthernetIp trait; no queries returned';
 
   it('keeps dhcp: true writes on an interface with EthernetIp', () => {
     const {entity, logger} = makeEntity({}, {}, true);
@@ -434,7 +434,7 @@ describe('CompositeField required members', () => {
     ['operatingMode', (entity: EntityCore) => new OpmodeField(entity), {annex: 'b'}],
     ['ipoe', (entity: EntityCore) => new IpoeField(entity as IpoeEntity), {inet: {ports: ['new'], vlans: []}}],
     ['iseg', (entity: EntityCore) => new IsegField(entity as SegmentEntity), {vlan: '20'}],
-  ])('%s sends nothing for a partial write', (_name, makeField, partial) => {
+  ])('%s returns no queries for a partial write', (_name, makeField, partial) => {
     const {entity, logger} = makeEntity({
       'ip': {global: {order: 2}},
       'standby': {enable: true, timeout: {seconds: 30}},
@@ -456,7 +456,7 @@ describe('CompositeField required members', () => {
     );
   });
 
-  it('patchConfig() sends nothing when the field is not available', () => {
+  it('patchConfig() returns no queries when the field is not available', () => {
     const {entity} = makeEntity({standby: {enable: true, timeout: {seconds: 30}}});
 
     Object.assign(entity.ctx, {isInRouterMode: () => false});
@@ -521,7 +521,7 @@ describe('Single-field read repairs', () => {
     expect(Ipv6AddressField.ipv6AddressItemToStr({block: '', address: '2001:db8::1'} as never)).toBe('2001:db8::1');
   });
 
-  it('does not send an APN update when no APN is configured', () => {
+  it('returns no APN update when no APN is configured', () => {
     const {entity} = makeEntity();
 
     expect(new ApnField(entity).patchConfig({comment: 'carrier'})).toEqual([]);
