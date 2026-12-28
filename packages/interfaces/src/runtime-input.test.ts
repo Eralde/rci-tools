@@ -10,7 +10,7 @@ import {WIFI_BAND, WIFI_ENCRYPTION, type WifiEncryption, WifiEncryptionHelper} f
 import {FIXTURE_SCENARIOS, loadScenario} from './__fixtures__/loader';
 import {ENTITY_STATUS} from './entity-status';
 
-// A WAN connected only over IPv6, with DS-Lite on top (the owner's device reply, `age` dropped)
+// A WAN connected only over IPv6, with DS-Lite on top; `age` is omitted from the status details.
 const IPV6_ONLY_LAYER = {conf: 'running', link: 'running', ctrl: 'running', ipv4: 'pending', ipv6: 'running'};
 const IPV6_ONLY_DETAILS = {
   'base': {layer: 'conf', status: 'running'},
@@ -765,13 +765,13 @@ const registerFieldReplaceTests = (): void => {
     {
       name: 'one saved key',
       saved: [{id: 1, hex: 'synthetic-wep-one'}],
-      target: {enable: true},
+      target: {enable: true, wpa2: true},
       keys: [{id: 1, no: true}],
     },
     {
       name: 'several saved keys',
       saved: [{id: 1, hex: 'synthetic-wep-one'}, {id: 2, hex: 'synthetic-wep-two'}],
-      target: {enable: true},
+      target: {enable: true, wpa2: true},
       keys: [{id: 1, no: true}, {id: 2, no: true}],
     },
     {
@@ -783,6 +783,7 @@ const registerFieldReplaceTests = (): void => {
       ],
       target: {
         enable: true,
+        wpa2: true,
         key: [
           {id: 1, hex: 'synthetic-wep-new', default: true},
           {id: 3, hex: 'synthetic-wep-unchanged', default: true},
@@ -791,7 +792,7 @@ const registerFieldReplaceTests = (): void => {
       keys: [{id: 2, no: true}, {id: 1, hex: 'synthetic-wep-new', default: true}],
     },
   ])('removes WEP keys with per-id commands for $name', ({saved, target, keys}) => {
-    const {wifi} = makeWifiScenario({encryption: {enable: true, key: saved}});
+    const {wifi} = makeWifiScenario({encryption: {enable: true, wpa2: true, key: saved}});
 
     expect(wifi.encryption.writeConfig(target)).toEqual(expectedWifiQuery({encryption: {key: keys}}));
   });
@@ -803,11 +804,12 @@ const registerFieldReplaceTests = (): void => {
     const {wifi} = makeWifiScenario({
       encryption: {
         enable: true,
+        wpa2: true,
         key: [{id: 1, hex: 'synthetic-wep-one'}, {id: 2, hex: 'synthetic-wep-two'}],
       },
     });
 
-    expect(wifi.encryption.writeConfig({enable: true, key})).toEqual(expectedWifiQuery({
+    expect(wifi.encryption.writeConfig({enable: true, wpa2: true, key})).toEqual(expectedWifiQuery({
       encryption: {key: [{id: 1, no: true}, {id: 2, no: true}]},
     }));
   });
@@ -874,6 +876,100 @@ const registerFieldPatchTests = (): void => {
 };
 
 
+const registerEncryptionEnableTests = (): void => {
+  it('refuses a whole encryption write without enable', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+    });
+
+    expect(wifi.encryption.writeConfig({wpa3: true} as never)).toEqual([]);
+    expect(wifi.encryption.writeConfig({enable: null, wpa2: true} as never)).toEqual([]);
+    expect(warnings).toEqual([
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; nothing is sent',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs enable; nothing is sent',
+    ]);
+  });
+
+  it('keeps a saved encryption object without enable unchanged', () => {
+    const saved = {wpa2: true, key: [{id: 1, hex: 'synthetic-wep'}]};
+    const {wifi, warnings} = makeWifiScenario({encryption: saved});
+
+    expect(wifi.encryption.readConfig()).toEqual(saved);
+    expect(wifi.encryption.writeConfig(saved as never)).toEqual([]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('refuses enable: true without a method unless it is the saved value', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true})).toEqual([]);
+    expect(wifi.encryption.writeConfig({enable: true, wpa2: false, key: []})).toEqual([]);
+    expect(warnings).toEqual([
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent',
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent',
+    ]);
+
+    const savedWifi = makeWifiScenario({encryption: {enable: true}});
+
+    expect(savedWifi.wifi.encryption.writeConfig(savedWifi.wifi.encryption.readConfig() as never)).toEqual([]);
+    expect(savedWifi.warnings).toEqual([]);
+  });
+};
+
+
+const registerEncryptionPatchMethodTests = (): void => {
+  const warning =
+    'WifiMasterTest/AccessPointTest, WifiEncryptionField: an encryption method is needed when enable is true; nothing is sent';
+
+  it('refuses a patch whose merged value enables encryption without a method', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+    });
+
+    expect(wifi.encryption.patchConfig({wpa2: false})).toEqual([]);
+    expect(warnings).toEqual([warning]);
+  });
+
+  it('keeps an equal patch of saved encryption without a warning', () => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: true}});
+
+    expect(wifi.encryption.patchConfig({enable: true})).toEqual([]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('lets patchConfig() turn encryption off', () => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true},
+    });
+
+    expect(wifi.encryption.patchConfig({enable: false})).toEqual(expectedWifiQuery({
+      encryption: {enable: {no: true}},
+    }));
+    expect(warnings).toEqual([]);
+
+    const brokenWifi = makeWifiScenario({encryption: {enable: true}});
+
+    expect(brokenWifi.wifi.encryption.patchConfig({enable: false})).toEqual(expectedWifiQuery({
+      encryption: {enable: {no: true}},
+    }));
+    expect(brokenWifi.warnings).toEqual([]);
+  });
+
+  it('treats another patch on an already broken saved value by the merged value', () => {
+    const {wifi, warnings} = makeWifiScenario({encryption: {enable: true}});
+
+    expect(wifi.encryption.patchConfig({wpa2: false})).toEqual([]);
+    expect(warnings).toEqual([warning]);
+    expect(wifi.encryption.patchConfig({wpa2: true})).toEqual(expectedWifiQuery({
+      encryption: {wpa2: {no: false}},
+    }));
+    expect(warnings).toEqual([warning]);
+  });
+};
+
+
 const registerWifiStateTests = (): void => {
   it('does not send null as a request to clear the whole encryption setting', () => {
     const {wifi, warnings} = makeWifiScenario({encryption: {enable: true, wpa2: true}});
@@ -927,10 +1023,12 @@ describe('runtime input', () => {
   registerFieldReplaceTests();
   registerWepInputShapeTests();
   registerFieldPatchTests();
+  registerEncryptionEnableTests();
+  registerEncryptionPatchMethodTests();
   registerWifiStateTests();
 });
 
-describe('device-captured status details', () => {
+describe('status details', () => {
   const loadStatusDetails = () => {
     const {responses, runtime} = loadScenario('status-details');
 
@@ -953,7 +1051,7 @@ describe('device-captured status details', () => {
     });
   });
 
-  it('maps a captured mobile SIM removal reason', () => {
+  it('maps a mobile SIM removal reason', () => {
     const mobile = loadStatusDetails().get('MwsMobile10');
 
     expect(mobile?.getStatus().status).toBe(ENTITY_STATUS.SIM_NOT_INSERTED);

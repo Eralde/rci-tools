@@ -113,8 +113,8 @@ describe('field requirements', () => {
     const field = new ConnectField(mobile, {requires: [unavailable()]});
 
     expect(field.isAvailable()).toBe(false);
-    expect(field.writeConfig(true)).toEqual([]);
-    expect(new ConnectField(mobile).writeConfig(true)).not.toEqual([]);
+    expect(field.writeConfig(false)).toEqual([]);
+    expect(new ConnectField(mobile).writeConfig(false)).not.toEqual([]);
   });
 
   it('fields without requirements are available', () => {

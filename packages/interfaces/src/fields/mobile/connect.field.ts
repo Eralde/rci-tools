@@ -29,11 +29,7 @@ export class ConnectField extends BooleanField {
     return !_.get(this.entity.dto, this.readPath);
   }
 
-  public override writeConfig(model: boolean): RciQuery[] {
-    if (!this.isAvailable()) {
-      return [];
-    }
-
+  protected override getValueChangingQuery(model: boolean): RciQuery[] {
     return makeConfigurationQueries(
       this.entity.name,
       this.writePath,

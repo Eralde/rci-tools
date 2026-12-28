@@ -3,6 +3,7 @@
     "iseg": {}
   },
   "WifiMaster0/AccessPoint0": {
+    "encryption": {"enable": true, "wpa2": true},
     "authentication": {"wpa-psk": {"psk": "REDACTED"}}
   }
 }

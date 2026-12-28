@@ -256,6 +256,17 @@ describe('CompositeField validation', () => {
       'Test0, TestCompositeField: unknown members are not sent: unknown',
     );
   });
+
+  it('handles null writeConfig() and patchConfig() of ip.address without throwing', () => {
+    const {entity, logger} = makeEntity();
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.writeConfig(null as never)).toEqual([]);
+    expect(field.patchConfig(null as never)).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledWith(
+      'Test0, Ipv4AddressField: writeConfig() needs address, mask, dhcp; nothing is sent',
+    );
+  });
 });
 
 describe('CompositeField domain edge cases', () => {
@@ -330,6 +341,88 @@ describe('CompositeField domain edge cases', () => {
   });
 });
 
+describe('Ipv4AddressField on interfaces without EthernetIp', () => {
+  const warning = 'Test0, Ipv4AddressField: dhcp needs the EthernetIp trait; nothing is sent';
+
+  it('keeps dhcp: true writes on an interface with EthernetIp', () => {
+    const {entity, logger} = makeEntity({}, {}, true);
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.0', dhcp: true})).toEqual(interfaceQuery({
+      ip: {address: {dhcp: true, address: '192.0.2.2', mask: '255.255.255.0'}},
+    }));
+    expect(field.writeConfig({address: '', mask: '', dhcp: true})).toEqual(interfaceQuery({
+      ip: {address: {no: true, dhcp: true}},
+    }));
+    expect(logger.warning).not.toHaveBeenCalled();
+  });
+
+  it('refuses dhcp: true from patchConfig with and without an address', () => {
+    const {entity, logger} = makeEntity(
+      {ip: {address: {address: '192.0.2.2', mask: '255.255.255.255'}}},
+      {},
+      false,
+    );
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.patchConfig({dhcp: true})).toEqual([]);
+    expect(field.patchConfig({address: '192.0.2.3', dhcp: true})).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledTimes(2);
+    expect(logger.warning).toHaveBeenCalledWith(warning);
+  });
+
+  it('refuses dhcp: true from writeConfig with and without an address', () => {
+    const {entity, logger} = makeEntity({}, {}, false);
+    const field = new Ipv4AddressField(entity);
+
+    expect(field.writeConfig({address: '192.0.2.2', mask: '255.255.255.255', dhcp: true})).toEqual([]);
+    expect(field.writeConfig({address: '', mask: '', dhcp: true})).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledTimes(2);
+    expect(logger.warning).toHaveBeenCalledWith(warning);
+  });
+
+  it('does not treat a saved dhcp key as a caller request', () => {
+    const {entity, logger} = makeEntity(
+      {ip: {address: {address: '192.0.2.2', mask: '255.255.255.255', dhcp: true}}},
+      {},
+      false,
+    );
+    const field = new Ipv4AddressField(entity);
+    const expected = interfaceQuery({
+      ip: {address: [{no: true}, {address: '192.0.2.3', mask: '255.255.255.255'}]},
+    });
+
+    expect(field.readConfig().dhcp).toBe(true);
+    expect(field.patchConfig({address: '192.0.2.3'})).toEqual(expected);
+    expect(field.writeConfig({address: '192.0.2.3', mask: '', dhcp: false})).toEqual(expected);
+    expect(field.writeConfig(field.readConfig())).toEqual([]);
+    expect(field.patchConfig({dhcp: true})).toEqual([]);
+    expect(logger.warning).not.toHaveBeenCalled();
+
+    expect(field.patchConfig({address: '192.0.2.3', dhcp: true})).toEqual([]);
+    expect(logger.warning).toHaveBeenCalledWith(warning);
+  });
+});
+
+describe('Ipv4AddressField tunnel writes without dhcp', () => {
+  it('keeps dhcp: false and changes without dhcp working on a tunnel', () => {
+    const {entity, logger} = makeEntity(
+      {ip: {address: {address: '192.0.2.2', mask: '255.255.255.255', dhcp: false}}},
+      {},
+      false,
+    );
+    const field = new Ipv4AddressField(entity);
+    const expected = interfaceQuery({
+      ip: {address: [{no: true}, {address: '192.0.2.3', mask: '255.255.255.255'}]},
+    });
+
+    expect(field.patchConfig({address: '192.0.2.3'})).toEqual(expected);
+    expect(field.patchConfig({address: '192.0.2.3', dhcp: false})).toEqual(expected);
+    expect(field.writeConfig({address: '192.0.2.3', mask: '', dhcp: false})).toEqual(expected);
+    expect(logger.warning).not.toHaveBeenCalled();
+  });
+});
+
 describe('CompositeField required members', () => {
   it.each([
     ['isp.global', (entity: EntityCore) => new IpGlobalField(entity), {order: 5}],
@@ -397,17 +490,27 @@ describe('Single-field read repairs', () => {
     expect(missingEnable.readConfig()).toEqual({isEnabled: false, timeout: 30});
   });
 
-  it('reads connect.no from the saved configuration and always sends explicit writes', () => {
+  it('reads connect.no and skips a write of the saved value', () => {
     const {entity: disabledEntity} = makeEntity({connect: {no: true}});
     const {entity: enabledEntity} = makeEntity({connect: {no: false}});
     const disabledField = new ConnectField(disabledEntity);
     const enabledField = new ConnectField(enabledEntity);
-    const expected = interfaceQuery({connect: {no: false}});
 
     expect(disabledField.readConfig()).toBe(false);
     expect(enabledField.readConfig()).toBe(true);
-    expect(enabledField.writeConfig(true)).toEqual(expected);
-    expect(enabledField.writeConfig(true)).toEqual(expected);
+    expect(disabledField.writeConfig(false)).toEqual([]);
+    expect(enabledField.writeConfig(true)).toEqual([]);
+    expect(disabledField.writeConfig(true)).toEqual(interfaceQuery({connect: {no: false}}));
+    expect(enabledField.writeConfig(false)).toEqual(interfaceQuery({connect: {no: true}}));
+  });
+
+  it('reads a missing connect as enabled and skips writing it back', () => {
+    const {entity} = makeEntity({});
+    const field = new ConnectField(entity);
+
+    expect(field.readConfig()).toBe(true);
+    expect(field.writeConfig(true)).toEqual([]);
+    expect(field.writeConfig(false)).toEqual(interfaceQuery({connect: {no: true}}));
   });
 
   it('reads plain IPv6 addresses without stringifying a missing block', () => {

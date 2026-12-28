@@ -43,6 +43,38 @@ export class Ipv4AddressField extends CompositeField<AddressConfigModel> {
     };
   }
 
+  public override writeConfig(model: AddressConfigModel): RciQuery[] {
+    if (this.areValuesEqual(this.configValue, model)) {
+      return [];
+    }
+
+    if (model?.dhcp === true && !this.entity.hasTrait('EthernetIp')) {
+      this.warnNoDhcp();
+
+      return [];
+    }
+
+    return super.writeConfig(model);
+  }
+
+  public override patchConfig(changes: Partial<AddressConfigModel>): RciQuery[] {
+    if (changes?.dhcp === true && !this.entity.hasTrait('EthernetIp')) {
+      const saved = this.configValue;
+      const given = _.pick(_.omitBy(changes, _.isNil), ['address', 'mask', 'dhcp']);
+      const merged = {...saved, ...given} as AddressConfigModel;
+
+      if (this.areValuesEqual(saved, merged)) {
+        return [];
+      }
+
+      this.warnNoDhcp();
+
+      return [];
+    }
+
+    return super.patchConfig(changes);
+  }
+
   protected override getValueChangingQuery(model: AddressConfigModel): RciQuery[] {
     const address = model.address;
     const mask = model.mask || IP_SUBNET_MASK_CLASS_C;
@@ -89,6 +121,12 @@ export class Ipv4AddressField extends CompositeField<AddressConfigModel> {
     return makeConfigurationQueries(
       this.entity.name,
       [addressQuery],
+    );
+  }
+
+  private warnNoDhcp(): void {
+    this.entity.ctx.logger.warning(
+      `${this.entity.name}, ${this.constructor.name}: dhcp needs the EthernetIp trait; nothing is sent`,
     );
   }
 }

@@ -20,7 +20,6 @@ import {type SnapshotResults, fromResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
 import {BaseField} from './fields';
 import {FIXTURE_SCENARIOS, loadScenario, scenarioModel} from './__fixtures__/loader';
-import {UsbModemEntity} from './entity/mobile/usb-modem.entity';
 import {UsbLteEntity} from './entity/mobile/usb-lte.entity';
 import {ClatEntity} from './entity/ip46/clat.entity';
 import {YotaEntity} from './entity/mobile/yota.entity';
@@ -169,15 +168,7 @@ const readAndWriteEveryField = (entity: object): void => {
       const current = value.readConfig();
       const queries = value.writeConfig(current as never);
 
-      if (entity instanceof UsbModemEntity && value.writePath === entity.connect.writePath) {
-        expect(queries).toEqual([{
-          path: 'interface',
-          data: {connect: {no: false}, name: entity.name},
-          extractData: false,
-        }]);
-      } else {
-        expect(queries).toEqual([]);
-      }
+      expect(queries).toEqual([]);
 
       return;
     }
@@ -1075,7 +1066,7 @@ const makePortRolesEntity = (): PortEntity => {
 };
 
 describe('port own roles', () => {
-  it('keeps role writes unavailable because the device check covered PPTP only', () => {
+  it('keeps role writes unavailable on a port', () => {
     const port = makePortRolesEntity();
 
     expect(port.roles.own.readConfig()).toEqual([{role: NETWORK_ROLE.INET}]);

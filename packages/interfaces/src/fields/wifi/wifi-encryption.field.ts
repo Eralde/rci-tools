@@ -3,7 +3,7 @@ import type {RciQuery} from '@rci-tools/core';
 import type {EntityCore} from '../../entity-core';
 import {BaseField} from '../_base.field';
 import {makeConfigurationQueries} from '../../helpers/query.helper';
-import {NO_COMMAND, readWpa3} from '../../rci';
+import {NO_COMMAND, readWpa3, WifiEncryptionHelper} from '../../rci';
 
 export interface WifiEncryptionConfiguration {
   enable?: boolean | null;
@@ -81,10 +81,22 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
     return {};
   }
 
-  public override writeConfig(model: WifiEncryptionConfiguration): RciQuery[] {
+  public override writeConfig(model: WifiEncryptionConfiguration & {enable: boolean}): RciQuery[] {
     if (!_.isPlainObject(model)) {
       this.entity.ctx.logger.warning(
         `${this.entity.name}, ${this.constructor.name}: writeConfig() needs an object; nothing is sent`,
+      );
+
+      return [];
+    }
+
+    if (this.areValuesEqual(this.configValue, model)) {
+      return [];
+    }
+
+    if (_.isNil(model.enable)) {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs enable; nothing is sent`,
       );
 
       return [];
@@ -96,6 +108,12 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
       this.entity.ctx.logger.warning(
         `${this.entity.name}, ${this.constructor.name}: writeConfig() needs key as a list of {id, hex}; nothing is sent`,
       );
+
+      return [];
+    }
+
+    if (model.enable === true && !this.hasEnabledMethod(model)) {
+      this.warnEnabledWithoutMethod();
 
       return [];
     }
@@ -128,11 +146,35 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
     const saved = this.readConfig();
     const merged = {...saved, ..._.pick(patch, WRITABLE_MEMBERS)};
 
+    if (this.areValuesEqual(saved, merged)) {
+      return [];
+    }
+
+    if (merged.enable === true && !this.hasEnabledMethod(merged)) {
+      this.warnEnabledWithoutMethod();
+
+      return [];
+    }
+
     return this.getChangedMemberQueries(saved, merged);
   }
 
   protected override getValueChangingQuery(model: WifiEncryptionConfiguration): RciQuery[] {
     return this.getChangedMemberQueries(this.readConfig(), model, true);
+  }
+
+  private warnEnabledWithoutMethod(): void {
+    this.entity.ctx.logger.warning(
+      `${this.entity.name}, ${this.constructor.name}: an encryption method is needed when enable is true; nothing is sent`,
+    );
+  }
+
+  private hasEnabledMethod(model: WifiEncryptionConfiguration): boolean {
+    return model.wpa === true
+      || model.wpa2 === true
+      || model.owe === true
+      || readWpa3(model.wpa3).enabled
+      || WifiEncryptionHelper.hasWepKey(model.key);
   }
 
   private getChangedMemberQueries(
