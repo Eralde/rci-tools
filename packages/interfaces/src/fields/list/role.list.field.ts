@@ -5,7 +5,7 @@ import {NO_COMMAND, type NetworkRole} from '../../rci';
 import type {FieldOptions} from '../_base.field';
 import {ObjectListField} from './object.list.field';
 import type {RciListType} from './list.types';
-import {scalarListDifference} from './scalar-list-difference';
+import {listDifference} from './list-difference';
 
 export interface RoleItem {
   role: NetworkRole;
@@ -20,18 +20,18 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
     super(entity, toItem, toRole, 'role', options);
   }
 
-  public override getScalarList(): NetworkRole[] {
+  public override getAll(): NetworkRole[] {
     return this.readConfig()
       .filter((item) => item.ifor === undefined)
       .map(toRole);
   }
 
-  public override setScalarList(roles: NetworkRole[]): RciQuery[] {
+  public override setAll(roles: NetworkRole[]): RciQuery[] {
     if (!this.isAvailable()) {
       return [];
     }
 
-    const {leaving, coming} = scalarListDifference(this.getScalarList(), roles);
+    const {leaving, coming} = listDifference(this.getAll(), roles);
     const assignedRoles = this.readConfig()
       .filter((item) => item.ifor !== undefined)
       .map(toRole);
@@ -77,7 +77,7 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
       return [];
     }
 
-    return this.setScalarList(this.getScalarList().filter((role) => role !== item.role));
+    return this.setAll(this.getAll().filter((role) => role !== item.role));
   }
 
   public override writeConfig(items: RoleItem[]): RciQuery[] {
@@ -94,11 +94,11 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
       return [];
     }
 
-    return this.setScalarList(items.filter((item) => item.ifor === undefined).map(toRole));
+    return this.setAll(items.filter((item) => item.ifor === undefined).map(toRole));
   }
 
   public override deleteAll(): RciQuery[] {
-    return this.setScalarList([]);
+    return this.setAll([]);
   }
 
   private warnProtectedRoleWrite(role?: NetworkRole): void {

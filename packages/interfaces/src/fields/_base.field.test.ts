@@ -7,6 +7,7 @@ import type {SegmentEntity} from '../entity/segment/segment.entity';
 import type {VlanEntity} from '../entity/ethernet/vlan.entity';
 import {AuthField} from './auth.field';
 import {Ipv6AddressField} from './ipv6/ipv6.address.field';
+import {Ipv6PrefixField} from './ipv6/ipv6.prefix.field';
 import {Ipv4AddressField} from './ip/ip.address.field';
 import {IpGlobalField} from './ip/ip.global.field';
 import {AdjustMssField} from './ip/adjust-mss.field';
@@ -516,7 +517,7 @@ describe('Single-field read repairs', () => {
   it('reads plain IPv6 addresses without stringifying a missing block', () => {
     const {entity} = makeEntity({ipv6: {address: [{address: '2001:db8::1'}]}});
 
-    expect(new Ipv6AddressField(entity).getScalarList()).toEqual(['2001:db8::1']);
+    expect(new Ipv6AddressField(entity).getAll()).toEqual(['2001:db8::1']);
     expect(Ipv6AddressField.ipv6AddressItemToStr({block: '', address: '2001:db8::1'} as never)).toBe('2001:db8::1');
   });
 
@@ -569,7 +570,7 @@ describe('BaseField baseline', () => {
 
   it('ObjectListField deletion queries do not change list state', () => {
     const vlan = model.fromResponses(loadScenario('ethernet').responses).get('GigabitEthernet0/Vlan1') as VlanEntity;
-    const original = vlan.ip.dns.getScalarList();
+    const original = vlan.ip.dns.getAll();
     const firstRecord = vlan.ip.dns.readConfig()[0];
 
     if (original[0] === undefined || original[1] === undefined || firstRecord === undefined) {
@@ -577,13 +578,27 @@ describe('BaseField baseline', () => {
     }
 
     expect(vlan.ip.dns.deleteOne(firstRecord)).not.toEqual([]);
-    expect(vlan.ip.dns.getScalarList()).toEqual(original);
+    expect(vlan.ip.dns.getAll()).toEqual(original);
 
     const deleteAllQueries = vlan.ip.dns.deleteAll();
 
     expect(deleteAllQueries).not.toEqual([]);
-    expect(vlan.ip.dns.getScalarList()).toEqual(original);
+    expect(vlan.ip.dns.getAll()).toEqual(original);
     expect(vlan.ip.dns.deleteAll()).toEqual(deleteAllQueries);
+  });
+});
+
+describe('IPv6 getAll', () => {
+  it('filters the disabled auto marker from IPv6 getAll()', () => {
+    const {entity} = makeEntity({
+      ipv6: {
+        address: [{auto: false}, {address: '2001:db8::1'}],
+        prefix: [{auto: false}, {prefix: '2001:db8::/64'}],
+      },
+    });
+
+    expect(new Ipv6AddressField(entity).getAll()).toEqual(['2001:db8::1']);
+    expect(new Ipv6PrefixField(entity).getAll()).toEqual(['2001:db8::/64']);
   });
 });
 

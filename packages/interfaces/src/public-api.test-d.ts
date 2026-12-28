@@ -393,7 +393,7 @@ expectTypeOf<MacAddressField['readConfig']>().toEqualTypeOf<() => MacAddress>();
 expectTypeOf<Parameters<MacAddressField['writeConfig']>[0]>().toEqualTypeOf<MacAddress>();
 expectTypeOf<DslLink['getParentDslEntity']>().toEqualTypeOf<() => DslEntity | null>();
 expectTypeOf<DslLink['getInetIpvc']>().toEqualTypeOf<() => IpvcEntity | DslEntity | null>();
-expectTypeOf<SegmentEntity['iseg']['getBoundVlanId']>().toEqualTypeOf<() => string | null>();
+expectTypeOf<SegmentEntity['iseg']['getBoundVlanId']>().toEqualTypeOf<() => number | null>();
 expectTypeOf<Wireguard['peers']>().toEqualTypeOf<readonly WireguardPeer[]>();
 expectTypeOf<WireguardPeer['publicKey']>().toEqualTypeOf<string>();
 expectTypeOf<WireguardPeer['description']>().toEqualTypeOf<StringField>();

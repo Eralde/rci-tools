@@ -1,11 +1,11 @@
 import * as _ from 'lodash-es';
 
-export interface ScalarListDifference<Value> {
+export interface ListDifference<Value> {
   leaving: Value[];
   coming: Value[];
 }
 
-export const scalarListDifference = <Value>(current: Value[], target: Value[]): ScalarListDifference<Value> => ({
+export const listDifference = <Value>(current: Value[], target: Value[]): ListDifference<Value> => ({
   leaving: _.difference(current, target),
   coming: _.difference(_.uniq(target), current),
 });

@@ -130,7 +130,7 @@ describe('include list', () => {
     const {include} = createEntity();
 
     expect(include.readConfig()).toEqual([vlanA, vlanB]);
-    expect(include.getScalarList()).toEqual([vlanA.interface, vlanB.interface]);
+    expect(include.getAll()).toEqual([vlanA.interface, vlanB.interface]);
     expect(createEntity({}).include.readConfig()).toEqual([]);
   });
 
@@ -152,23 +152,23 @@ describe('include list', () => {
   it('sends only the difference to set the list', () => {
     const {include} = createEntity();
 
-    expect(include.setScalarList([vlanB.interface, vlanC.interface])).toEqual([
+    expect(include.setAll([vlanB.interface, vlanC.interface])).toEqual([
       includeQuery({...vlanA, no: true}),
       includeQuery(vlanC),
     ]);
-    expect(include.setScalarList([vlanB.interface, vlanA.interface, vlanA.interface])).toEqual([]);
-    expect(include.setScalarList([vlanA.interface, vlanC.interface, vlanC.interface])).toEqual([
+    expect(include.setAll([vlanB.interface, vlanA.interface, vlanA.interface])).toEqual([]);
+    expect(include.setAll([vlanA.interface, vlanC.interface, vlanC.interface])).toEqual([
       includeQuery({...vlanB, no: true}),
       includeQuery(vlanC),
     ]);
   });
 
   it('removes every member without clearing the list', () => {
-    expect(createEntity().include.setScalarList([])).toEqual([
+    expect(createEntity().include.setAll([])).toEqual([
       includeQuery({...vlanA, no: true}),
       includeQuery({...vlanB, no: true}),
     ]);
-    expect(createEntity({}).include.setScalarList([])).toEqual([]);
+    expect(createEntity({}).include.setAll([])).toEqual([]);
   });
 
   it('sends nothing when the field is not available', () => {
@@ -176,7 +176,7 @@ describe('include list', () => {
 
     expect(field.addOne(vlanC)).toEqual([]);
     expect(field.deleteOne(vlanA)).toEqual([]);
-    expect(field.setScalarList([vlanC.interface])).toEqual([]);
+    expect(field.setAll([vlanC.interface])).toEqual([]);
   });
 });
 
@@ -190,17 +190,17 @@ describe('owned role list', () => {
     return new RoleListField(entity);
   };
 
-  it('reads all saved entries and exposes only entries without an owner as scalars', () => {
+  it('reads all saved entries and returns only roles without an owner from getAll()', () => {
     const field = createField();
 
     expect(field.readConfig()).toEqual([ownRole, assignedRole]);
-    expect(field.getScalarList()).toEqual([NETWORK_ROLE.INET]);
+    expect(field.getAll()).toEqual([NETWORK_ROLE.INET]);
   });
 
   it('sets only the difference among roles without an owner', () => {
     const field = createField();
 
-    expect(field.setScalarList([NETWORK_ROLE.VOIP])).toEqual(
+    expect(field.setAll([NETWORK_ROLE.VOIP])).toEqual(
       roleQuery({role: NETWORK_ROLE.INET, no: true}, {role: NETWORK_ROLE.VOIP}),
     );
   });
@@ -267,7 +267,7 @@ describe('owned role writes', () => {
     const warningMessage =
       'Test0: RoleListField cannot remove role inet: the device would also remove the entry assigned by another interface';
 
-    expect(field.setScalarList([NETWORK_ROLE.VOIP])).toEqual([]);
+    expect(field.setAll([NETWORK_ROLE.VOIP])).toEqual([]);
     expect(field.deleteOne(plainInet)).toEqual([]);
     expect(field.deleteOne({role: NETWORK_ROLE.VOIP})).toEqual(roleQuery({role: NETWORK_ROLE.VOIP, no: true}));
     expect(field.addOne({role: NETWORK_ROLE.IPTV})).toEqual(roleQuery({role: NETWORK_ROLE.IPTV}));

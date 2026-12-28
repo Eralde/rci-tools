@@ -6,6 +6,7 @@ import {makeConfigurationQueries} from '../../helpers/query.helper';
 import {type PortEntity, isPortEntity} from '../../entity/port.entity';
 import {INTERLAYER_NAME} from '../../entity-model.types';
 import {CompositeField} from '../_composite.field';
+import {toNumber} from '../../reads/reply.utils';
 import {
   type InterfaceIncludeType,
   type InterfaceIsegConfiguration,
@@ -85,7 +86,7 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
     return makeConfigurationQueries(this.entity.name, INTERLAYER_NAME.ISEG, isegData);
   }
 
-  public getBoundVlanId(): string | null {
+  public getBoundVlanId(): number | null {
     // Each segment created with `interface iseg` will have a `Vlan` interface bound to it.
     // But the `include` field in the `iseg` configuration will not contain this `Vlan` interface.
     // To get its index (VLAN id), we need to read the configuration of the segment entity itself.
@@ -117,7 +118,13 @@ export class IsegField extends CompositeField<IsegModel, SegmentEntity> {
     return null;
   }
 
-  private readBoundVlanId(name: unknown): string | null {
-    return typeof name === 'string' ? /\/Vlan(\d+)$/.exec(name)?.[1] ?? null : null;
+  private readBoundVlanId(name: unknown): number | null {
+    if (typeof name !== 'string') {
+      return null;
+    }
+
+    const suffix = /\/Vlan(\d+)$/.exec(name)?.[1];
+
+    return suffix === undefined ? null : toNumber(suffix);
   }
 }

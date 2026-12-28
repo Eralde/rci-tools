@@ -20,7 +20,7 @@ describe('ObjectListField query builders', () => {
   it('builds delete-all query without changing the configured list', () => {
     const field = vlanEntity().ip.dns;
     const original = field.readConfig();
-    const originalScalars = field.getScalarList();
+    const originalValues = field.getAll();
     const originalWriteQueries = field.writeConfig(original);
 
     expect(originalWriteQueries).toEqual([]);
@@ -31,7 +31,7 @@ describe('ObjectListField query builders', () => {
         extractData: false,
       },
     ]);
-    expect(field.getScalarList()).toEqual(originalScalars);
+    expect(field.getAll()).toEqual(originalValues);
     expect(field.readConfig()).toEqual(original);
     expect(field.writeConfig(original)).toEqual(originalWriteQueries);
   });
@@ -39,7 +39,7 @@ describe('ObjectListField query builders', () => {
   it('builds delete-one query without changing the configured list', () => {
     const field = vlanEntity().ip.dns;
     const original = field.readConfig();
-    const originalScalars = field.getScalarList();
+    const originalValues = field.getAll();
     const first = original[0];
 
     if (!first) {
@@ -58,7 +58,7 @@ describe('ObjectListField query builders', () => {
         extractData: false,
       },
     ]);
-    expect(field.getScalarList()).toEqual(originalScalars);
+    expect(field.getAll()).toEqual(originalValues);
     expect(field.readConfig()).toEqual(original);
     expect(field.writeConfig(original)).toEqual(originalWriteQueries);
   });
@@ -91,6 +91,6 @@ describe('ObjectListField addOne', () => {
 
     expect(field.deleteAll()).toEqual([]);
     expect(field.deleteOne('missing')).toEqual([]);
-    expect(field.getScalarList()).toEqual([]);
+    expect(field.getAll()).toEqual([]);
   });
 });

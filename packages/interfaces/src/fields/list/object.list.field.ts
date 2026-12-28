@@ -38,11 +38,11 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
     return this.makeQueries(NO_COMMAND);
   }
 
-  public getScalarList(): S[] {
+  public getAll(): S[] {
     return _.map(this.configValue, (item) => this.toScalar(item));
   }
 
-  public setScalarList(list: S[]): RciQuery[] {
+  public setAll(list: S[]): RciQuery[] {
     if (!this.isAvailable()) {
       return [];
     }
@@ -100,7 +100,7 @@ export class ObjectListField<T, S = string> extends BaseField<RciListType<T>> {
   }
 
   protected isListEqual(value: S[]): boolean {
-    const sortedCurrent = _.cloneDeep(this.getScalarList()).sort();
+    const sortedCurrent = _.cloneDeep(this.getAll()).sort();
     const sortedNew = _.cloneDeep(value).sort();
 
     return _.isEqual(sortedCurrent, sortedNew);

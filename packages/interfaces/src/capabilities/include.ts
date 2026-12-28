@@ -24,12 +24,12 @@ export class Include extends Capability<'include'> {
     return this.list.readConfig();
   }
 
-  public getScalarList(): string[] {
-    return this.list.getScalarList();
+  public getAll(): string[] {
+    return this.list.getAll();
   }
 
-  public setScalarList(names: string[]): RciQuery[] {
-    return this.list.setScalarList(names);
+  public setAll(names: string[]): RciQuery[] {
+    return this.list.setAll(names);
   }
 
   public addOne(item: IncludeItem): RciQuery[] {

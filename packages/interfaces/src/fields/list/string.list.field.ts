@@ -15,7 +15,7 @@ export class StringListField extends ObjectListField<string> {
     super(entity, _.identity, _.identity, writePath, options);
   }
 
-  public override setScalarList(list: string[]): RciQuery[] {
+  public override setAll(list: string[]): RciQuery[] {
     if (!this.isAvailable()) {
       return [];
     }

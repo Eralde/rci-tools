@@ -94,7 +94,7 @@ describe('field requirements', () => {
   it('list methods of an unavailable field change nothing', () => {
     const {vlan} = makeEthernet();
     const field = new StringListField(vlan, 'ip.name-server', {requires: [unavailable()]});
-    const before = field.getScalarList();
+    const before = field.getAll();
     const first = field.readConfig()[0];
 
     if (first === undefined) {
@@ -103,8 +103,8 @@ describe('field requirements', () => {
 
     expect(field.deleteAll()).toEqual([]);
     expect(field.deleteOne(first)).toEqual([]);
-    expect(field.setScalarList(['1.1.1.1'])).toEqual([]);
-    expect(field.getScalarList()).toEqual(before);
+    expect(field.setAll(['1.1.1.1'])).toEqual([]);
+    expect(field.getAll()).toEqual(before);
   });
 
   it('ConnectField respects requirements', () => {

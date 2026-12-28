@@ -1103,7 +1103,7 @@ describe('port own roles', () => {
       throw new Error('Inline fixture is missing Port0');
     }
 
-    expect(port.roles.own.setScalarList([])).toEqual([]);
+    expect(port.roles.own.setAll([])).toEqual([]);
     expect(warnings).toEqual([]);
   });
 });
@@ -1312,18 +1312,27 @@ describe('bound VLAN id', () => {
   };
 
   it.each([
-    {name: 'saved inherited VLAN', sc: {inherit: {interface: 'Bridge0/Vlan8'}}, newValue: '8'},
-    {name: 'saved included VLAN', sc: {include: [{interface: 'Bridge0/Vlan9'}]}, newValue: '9'},
-    {name: 'unknown saved VLAN name', sc: {inherit: {interface: 'Missing0/Vlan10'}}, newValue: '10'},
+    {name: 'saved inherited VLAN', sc: {inherit: {interface: 'Bridge0/Vlan8'}}, newValue: 8},
+    {name: 'saved included VLAN', sc: {include: [{interface: 'Bridge0/Vlan9'}]}, newValue: 9},
+    {name: 'unknown saved VLAN name', sc: {inherit: {interface: 'Missing0/Vlan10'}}, newValue: 10},
     {name: 'missing VLAN', sc: {}, newValue: null},
     {name: 'malformed VLAN name', sc: {inherit: {interface: 'Bridge0/Vlanx'}}, newValue: null},
     {name: 'malformed include name', sc: {include: [{interface: 'Bridge0/Vlan9extra'}]}, newValue: null},
     {
+      name: 'VLAN number beyond the finite range',
+      sc: {inherit: {interface: `Bridge0/Vlan${'9'.repeat(400)}`}},
+      newValue: null,
+    },
+    {
       name: 'first valid VLAN in a later include',
       sc: {include: [{interface: 'Bridge0/Vlanx'}, {interface: 'Bridge0/Vlan11'}]},
-      newValue: '11',
+      newValue: 11,
     },
   ])('reads $name as $newValue', ({sc, newValue}) => {
     expect(makeSegment(sc).iseg.getBoundVlanId()).toBe(newValue);
+  });
+
+  it('reads VLAN zero as 0', () => {
+    expect(makeSegment({inherit: {interface: 'Bridge0/Vlan0'}}).iseg.getBoundVlanId()).toBe(0);
   });
 });

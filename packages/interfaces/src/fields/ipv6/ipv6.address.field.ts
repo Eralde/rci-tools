@@ -39,8 +39,8 @@ export class Ipv6AddressField extends ObjectListField<Ipv6AddressValue> {
     return item.block || item.address || '';
   }
 
-  public override getScalarList(): string[] {
-    return super.getScalarList()
+  public override getAll(): string[] {
+    return super.getAll()
       .filter((item) => item !== AUTO_MODE_IS_DISABLED);
   }
 

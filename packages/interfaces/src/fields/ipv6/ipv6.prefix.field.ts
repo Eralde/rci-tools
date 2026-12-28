@@ -35,8 +35,8 @@ export class Ipv6PrefixField extends ObjectListField<Ipv6PrefixValue> {
     return String(item.prefix);
   }
 
-  public override getScalarList(): string[] {
-    return super.getScalarList()
+  public override getAll(): string[] {
+    return super.getAll()
       .filter((item) => item !== AUTO_MODE_IS_DISABLED);
   }
 

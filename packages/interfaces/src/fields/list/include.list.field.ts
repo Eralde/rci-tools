@@ -6,7 +6,7 @@ import {NO_COMMAND} from '../../rci';
 import type {FieldOptions} from '../_base.field';
 import {ObjectListField} from './object.list.field';
 import type {RciListType} from './list.types';
-import {scalarListDifference} from './scalar-list-difference';
+import {listDifference} from './list-difference';
 
 const toItem = (name: string): IncludeItem => ({interface: name});
 const toName = (item: IncludeItem): string => item.interface;
@@ -19,12 +19,12 @@ export class IncludeListField extends ObjectListField<IncludeItem> {
     super(entity, toItem, toName, 'include', options);
   }
 
-  public override setScalarList(names: string[]): RciQuery[] {
+  public override setAll(names: string[]): RciQuery[] {
     if (!this.isAvailable()) {
       return [];
     }
 
-    const {leaving, coming} = scalarListDifference(this.getScalarList(), names);
+    const {leaving, coming} = listDifference(this.getAll(), names);
 
     return this.makeItemQueries([
       ...leaving.map((name) => ({...toItem(name), ...NO_COMMAND})),
