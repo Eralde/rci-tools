@@ -14,7 +14,7 @@ import {PortEntity} from './entity/port.entity';
 import {AccessPointEntity} from './entity/wifi/access-point.entity';
 import {WifiStationEntity} from './entity/wifi/wifi-station.entity';
 import {Include, Ipv4, Isp, Mac, Wifi} from './capabilities';
-import {NO_COMMAND} from './rci';
+import {NETWORK_ROLE, NO_COMMAND} from './rci';
 import {ENTITY_STATUS} from './entity-status';
 import {type SnapshotResults, fromResults} from './snapshot-recipe';
 import {Capability, has} from './capability';
@@ -1043,8 +1043,8 @@ describe('MAC address input validation', () => {
   });
 });
 
-const makeViaTunnel = (via: unknown): PptpEntity => {
-  const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+const makeViaTunnel = (via: unknown, logger?: ModelLogger): PptpEntity => {
+  const collection = createEntityModel({runtime: () => runtime, ...(logger ? {logger} : {})}).fromResponses({
     show: {
       PPTP0: {id: 'PPTP0', type: 'PPTP'},
       Bridge0: {id: 'Bridge0', type: 'Bridge'},
@@ -1059,6 +1059,63 @@ const makeViaTunnel = (via: unknown): PptpEntity => {
 
   return tunnel;
 };
+
+const makePortRolesEntity = (): PortEntity => {
+  const collection = createEntityModel({runtime: () => runtime}).fromResponses({
+    show: {Port0: {id: 'Port0', type: 'Port', label: 'eth0'}},
+    sc: {Port0: {role: [{role: NETWORK_ROLE.INET}]}},
+  });
+  const port = collection.get('Port0');
+
+  if (!(port instanceof PortEntity)) {
+    throw new Error('Inline fixture is missing Port0');
+  }
+
+  return port;
+};
+
+describe('port own roles', () => {
+  it('keeps role writes unavailable because the device check covered PPTP only', () => {
+    const port = makePortRolesEntity();
+
+    expect(port.roles.own.readConfig()).toEqual([{role: NETWORK_ROLE.INET}]);
+    expect(port.roles.own.writeConfig([{role: NETWORK_ROLE.VOIP}])).toEqual([]);
+  });
+
+  it('keeps DSL and IPVC role writes unavailable', () => {
+    const {collection} = createAllTypesCollection();
+    const dsl = collection.get('Dsl0');
+    const ipvc = collection.get('Dsl0/Ipvc0');
+
+    if (!(dsl instanceof DslEntity) || !(ipvc instanceof IpvcEntity)) {
+      throw new Error('All-types fixture is missing DSL or IPVC entity');
+    }
+
+    expect(dsl.roles.own.writeConfig([{role: NETWORK_ROLE.VOIP}])).toEqual([]);
+    expect(ipvc.roles.own.writeConfig([{role: NETWORK_ROLE.VOIP}])).toEqual([]);
+  });
+
+  it('does not warn when read-only port role writes are unavailable', () => {
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const collection = createEntityModel({runtime: () => runtime, logger}).fromResponses({
+      show: {Port0: {id: 'Port0', type: 'Port', label: 'eth0'}},
+      sc: {Port0: {role: [{role: NETWORK_ROLE.INET}, {role: NETWORK_ROLE.INET, ifor: 'Ipoe0'}]}},
+    });
+    const port = collection.get('Port0');
+
+    if (!(port instanceof PortEntity)) {
+      throw new Error('Inline fixture is missing Port0');
+    }
+
+    expect(port.roles.own.setScalarList([])).toEqual([]);
+    expect(warnings).toEqual([]);
+  });
+});
 
 describe('via setting', () => {
   it('finds an existing saved target', () => {
@@ -1087,6 +1144,26 @@ describe('via setting', () => {
     ]);
     expect(missingVia.via.writeConfig(missingVia.via.readConfig())).toEqual([]);
     expect(missingVia.via.writeConfig('')).toEqual([]);
+  });
+
+  it('rejects non-text values while keeping empty text as the clear value', () => {
+    const warnings: string[] = [];
+    const logger: ModelLogger = {
+      info: () => {},
+      warning: (message) => warnings.push(message),
+      error: () => {},
+    };
+    const tunnel = makeViaTunnel('Bridge0', logger);
+
+    expect(tunnel.via.writeConfig(3 as never)).toEqual([]);
+    expect(warnings).toEqual(['PPTP0, ViaField: writeConfig() needs text; nothing is sent']);
+    expect(tunnel.via.writeConfig('')).toEqual([
+      {
+        path: 'interface',
+        data: {connect: {via: ''}, name: 'PPTP0'},
+        extractData: false,
+      },
+    ]);
   });
 
   it.each([

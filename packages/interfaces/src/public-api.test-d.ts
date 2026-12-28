@@ -466,6 +466,14 @@ expectTypeOf<SfpModule['ddmi']>().toEqualTypeOf<SfpDdmi | null>();
 expectTypeOf<SnapshotQuery['key']>().toEqualTypeOf<SnapshotQueryKey>();
 
 declare const accessPoint: AccessPointEntity;
+expectTypeOf<WifiEncryptionConfiguration['key']>().toEqualTypeOf<
+  Array<{hex: string; id: number; default?: boolean; no?: boolean}> | null | undefined
+>();
+
+// @ts-expect-error WEP key writes require a hex value
+const incompleteWepConfiguration: WifiEncryptionConfiguration = {key: [{id: 1}]};
+
+void incompleteWepConfiguration;
 // @ts-expect-error WEP keys are accepted only with the WEP mode
 accessPoint.wifi.makeEncryptionModeQueries({mode: 'wpa2', wepKey: 'synthetic-wep'});
 expectTypeOf<SnapshotQuery['group']>().toEqualTypeOf<SnapshotQueryGroup>();

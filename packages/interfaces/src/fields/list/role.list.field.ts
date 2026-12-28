@@ -27,7 +27,23 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
   }
 
   public override setScalarList(roles: NetworkRole[]): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     const {leaving, coming} = scalarListDifference(this.getScalarList(), roles);
+    const assignedRoles = this.readConfig()
+      .filter((item) => item.ifor !== undefined)
+      .map(toRole);
+
+    const protectedRole = leaving.find((role) => assignedRoles.includes(role));
+
+    if (protectedRole !== undefined) {
+      this.warnProtectedRoleWrite(protectedRole);
+
+      return [];
+    }
+
     const changed = [
       ...leaving.map((role) => ({...toItem(role), ...NO_COMMAND})),
       ...coming.map(toItem),
@@ -37,6 +53,10 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
   }
 
   public override addOne(item: RoleItem): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     if (item.ifor !== undefined) {
       this.warnProtectedRoleWrite();
 
@@ -47,16 +67,24 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
   }
 
   public override deleteOne(item: RoleItem): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     if (item.ifor !== undefined) {
       this.warnProtectedRoleWrite();
 
       return [];
     }
 
-    return super.deleteOne(item);
+    return this.setScalarList(this.getScalarList().filter((role) => role !== item.role));
   }
 
   public override writeConfig(items: RoleItem[]): RciQuery[] {
+    if (!this.isAvailable()) {
+      return [];
+    }
+
     const currentAssigned = this.readConfig().filter((item) => item.ifor !== undefined);
     const requestedAssigned = items.filter((item) => item.ifor !== undefined);
 
@@ -73,9 +101,11 @@ export class RoleListField extends ObjectListField<RoleItem, NetworkRole> {
     return this.setScalarList([]);
   }
 
-  private warnProtectedRoleWrite(): void {
+  private warnProtectedRoleWrite(role?: NetworkRole): void {
     this.entity.ctx.logger.warning(
-      `${this.entity.name}: RoleListField cannot change role entries assigned by another interface`,
+      role === undefined
+        ? `${this.entity.name}: RoleListField cannot change role entries assigned by another interface`
+        : `${this.entity.name}: RoleListField cannot remove role ${role}: the device would also remove the entry assigned by another interface`,
     );
   }
 }

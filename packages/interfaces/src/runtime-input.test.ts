@@ -719,6 +719,26 @@ const registerWepWriteTests = (): void => {
       expectedWifiQuery({encryption: {enable: {no: false}}}),
     );
   });
+
+  it('removes saved WEP keys by id when changing encryption mode', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, key: [{id: 1, hex: 'synthetic-wep-one'}, {id: 2, hex: 'synthetic-wep-two'}]},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2})).toEqual(expectedWifiQuery({
+      encryption: {wpa2: {no: false}, key: [{id: 1, no: true}, {id: 2, no: true}]},
+    }));
+  });
+
+  it('does not remove saved WEP keys when WPA2 stays selected', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true, key: [{id: 1, hex: 'synthetic-wep'}]},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2})).toEqual([]);
+  });
 };
 
 
@@ -739,6 +759,86 @@ const registerFieldReplaceTests = (): void => {
     expect(wifi.encryption.writeConfig({enable: true, wpa: true})).toEqual(expectedWifiQuery({
       encryption: {wpa2: {no: true}, wpa3: {no: true}},
     }));
+  });
+
+  it.each([
+    {
+      name: 'one saved key',
+      saved: [{id: 1, hex: 'synthetic-wep-one'}],
+      target: {enable: true},
+      keys: [{id: 1, no: true}],
+    },
+    {
+      name: 'several saved keys',
+      saved: [{id: 1, hex: 'synthetic-wep-one'}, {id: 2, hex: 'synthetic-wep-two'}],
+      target: {enable: true},
+      keys: [{id: 1, no: true}, {id: 2, no: true}],
+    },
+    {
+      name: 'a changed key beside a removed key',
+      saved: [
+        {id: 1, hex: 'synthetic-wep-old'},
+        {id: 2, hex: 'synthetic-wep-removed'},
+        {id: 3, hex: 'synthetic-wep-unchanged', default: true},
+      ],
+      target: {
+        enable: true,
+        key: [
+          {id: 1, hex: 'synthetic-wep-new', default: true},
+          {id: 3, hex: 'synthetic-wep-unchanged', default: true},
+        ],
+      },
+      keys: [{id: 2, no: true}, {id: 1, hex: 'synthetic-wep-new', default: true}],
+    },
+  ])('removes WEP keys with per-id commands for $name', ({saved, target, keys}) => {
+    const {wifi} = makeWifiScenario({encryption: {enable: true, key: saved}});
+
+    expect(wifi.encryption.writeConfig(target)).toEqual(expectedWifiQuery({encryption: {key: keys}}));
+  });
+
+  it.each([
+    {name: 'an empty list', key: []},
+    {name: 'null', key: null},
+  ])('removes all saved WEP keys when replacement key is $name', ({key}) => {
+    const {wifi} = makeWifiScenario({
+      encryption: {
+        enable: true,
+        key: [{id: 1, hex: 'synthetic-wep-one'}, {id: 2, hex: 'synthetic-wep-two'}],
+      },
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true, key})).toEqual(expectedWifiQuery({
+      encryption: {key: [{id: 1, no: true}, {id: 2, no: true}]},
+    }));
+  });
+
+};
+
+
+const registerWepInputShapeTests = (): void => {
+  it.each([
+    {name: 'a string', key: 'abc'},
+    {name: 'a null entry', key: [null]},
+    {name: 'a nonnumeric id', key: [{id: '1', hex: 'synthetic-wep'}]},
+  ])('refuses a WEP replacement with $name without sending its value', ({key}) => {
+    const {wifi, warnings} = makeWifiScenario({
+      encryption: {enable: true, key: [{id: 1, hex: 'synthetic-wep'}]},
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true, key} as never)).toEqual([]);
+    expect(warnings).toEqual([
+      'WifiMasterTest/AccessPointTest, WifiEncryptionField: writeConfig() needs key as a list of {id, hex}; nothing is sent',
+    ]);
+  });
+
+  it('ignores malformed saved WEP entries in replacement and mode reads', () => {
+    const {wifi} = makeWifiScenario({
+      encryption: {enable: true, wpa2: true, key: [null] as never},
+      psk: 'synthetic-psk',
+    });
+
+    expect(wifi.encryption.writeConfig({enable: true, wpa2: true})).toEqual([]);
+    expect(wifi.makeEncryptionModeQueries({mode: WIFI_ENCRYPTION.WPA2})).toEqual([]);
   });
 };
 
@@ -825,6 +925,7 @@ describe('runtime input', () => {
   registerCombinedQueryTests();
   registerWepWriteTests();
   registerFieldReplaceTests();
+  registerWepInputShapeTests();
   registerFieldPatchTests();
   registerWifiStateTests();
 });

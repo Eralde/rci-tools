@@ -35,6 +35,18 @@ export class ViaField extends BaseField<string> {
     return '';
   }
 
+  public override writeConfig(via: string): RciQuery[] {
+    if (typeof via !== 'string') {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs text; nothing is sent`,
+      );
+
+      return [];
+    }
+
+    return super.writeConfig(via);
+  }
+
   protected override getValueChangingQuery(via: string): RciQuery[] {
     return makeConfigurationQueries(
       this.entity.name,

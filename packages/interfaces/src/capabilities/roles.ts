@@ -10,11 +10,11 @@ export class Roles extends Capability<'roles'> {
   public readonly own: RoleListField;
   protected readonly entity: InterfaceEntity;
 
-  constructor(entity: InterfaceEntity) {
+  constructor(entity: InterfaceEntity, readOnly: boolean = false) {
     super();
 
     this.entity = entity;
-    this.own = new RoleListField(entity, {requires: [unavailable()]});
+    this.own = new RoleListField(entity, readOnly ? {requires: [unavailable()]} : {});
   }
 
   public getRoles(): NetworkRole[] {

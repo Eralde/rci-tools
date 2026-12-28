@@ -19,7 +19,7 @@ class DslRoles extends Roles {
   protected readonly ipvc: IpvcField | null;
 
   constructor(entity: InterfaceEntity, deps: {ipvc: IpvcField | null}) {
-    super(entity);
+    super(entity, true);
 
     this.ipvc = deps.ipvc;
   }

@@ -19,6 +19,24 @@ const WRITABLE_MEMBERS = ['enable', 'wpa', 'wpa2', 'wpa3', 'owe', 'key'] as cons
 
 type WritableMember = typeof WRITABLE_MEMBERS[number];
 
+interface SavedWepKey {
+  id: number;
+  [key: string]: unknown;
+}
+
+interface WepKeyRemoval {
+  id: number;
+  no: true;
+}
+
+const isSavedWepKey = (item: unknown): item is SavedWepKey => {
+  return _.isPlainObject(item) && typeof (item as Record<string, unknown>)['id'] === 'number';
+};
+
+const readSavedWepKeys = (value: unknown): SavedWepKey[] => {
+  return Array.isArray(value) ? value.filter(isSavedWepKey) : [];
+};
+
 const areMembersEqual = (member: WritableMember, left: unknown, right: unknown): boolean => {
   if (member === 'wpa3') {
     return _.isEqual(readWpa3(left), readWpa3(right));
@@ -72,6 +90,16 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
       return [];
     }
 
+    if (!_.isNil(model.key) && !(Array.isArray(model.key) && model.key.every((item) => {
+      return _.isPlainObject(item) && typeof item.id === 'number';
+    }))) {
+      this.entity.ctx.logger.warning(
+        `${this.entity.name}, ${this.constructor.name}: writeConfig() needs key as a list of {id, hex}; nothing is sent`,
+      );
+
+      return [];
+    }
+
     return super.writeConfig(model);
   }
 
@@ -115,6 +143,16 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
     const changes: Partial<Record<WritableMember, unknown>> = {};
 
     for (const member of WRITABLE_MEMBERS) {
+      if (member === 'key' && replace) {
+        const keyChanges = this.getKeyReplacementItems(saved.key, model.key);
+
+        if (keyChanges.length > 0) {
+          changes.key = keyChanges;
+        }
+
+        continue;
+      }
+
       const savedHasMember = Object.hasOwn(saved, member);
       const modelHasMember = Object.hasOwn(model, member) && !_.isNil(model[member]);
 
@@ -136,5 +174,24 @@ export class WifiEncryptionField extends BaseField<WifiEncryptionConfiguration> 
     }
 
     return makeConfigurationQueries(this.entity.name, {encryption: changes});
+  }
+
+  // The device refuses key: {no: true}; each key is removed by its id.
+  private getKeyReplacementItems(
+    saved: unknown,
+    target: WifiEncryptionConfiguration['key'],
+  ): Array<NonNullable<WifiEncryptionConfiguration['key']>[number] | WepKeyRemoval> {
+    const savedKeys = readSavedWepKeys(saved);
+    const targetKeys = target ?? [];
+    const removed = savedKeys
+      .filter((savedKey) => !targetKeys.some((targetKey) => targetKey.id === savedKey.id))
+      .map(({id}) => ({id, no: true as const}));
+    const changed = targetKeys.filter((targetKey) => {
+      const savedKey = savedKeys.find((item) => item.id === targetKey.id);
+
+      return savedKey === undefined || !_.isEqual(savedKey, targetKey);
+    });
+
+    return [...removed, ...changed];
   }
 }

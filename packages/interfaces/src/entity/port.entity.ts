@@ -129,7 +129,8 @@ class PortRoles extends Roles {
   protected readonly label: string;
 
   constructor(entity: InterfaceEntity, label: string) {
-    super(entity);
+    // Role writes were checked on PPTP only.
+    super(entity, true);
 
     this.label = label;
   }

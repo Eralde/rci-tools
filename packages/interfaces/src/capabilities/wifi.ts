@@ -18,6 +18,10 @@ import {showData} from '../entity-model.types';
 import type {WifiMasterEntity} from '../entity/wifi';
 import {makeConfigurationQueries} from '../helpers/query.helper';
 
+const isSavedWepKey = (item: unknown): item is {id: number} => {
+  return _.isPlainObject(item) && typeof (item as Record<string, unknown>)['id'] === 'number';
+};
+
 export class Wifi extends Capability<'wifi'> {
   public static readonly key = 'wifi';
   protected readonly entity: InterfaceEntity;
@@ -132,6 +136,9 @@ export class Wifi extends Capability<'wifi'> {
     wepKey: string | undefined,
   ): Record<string, unknown> {
     const settings = WifiEncryptionHelper.getModeSettings(mode);
+    const savedKeys: unknown = this.encryption.readConfig().key;
+    const keyRemovals = (Array.isArray(savedKeys) ? savedKeys.filter(isSavedWepKey) : [])
+      .map(({id}) => ({id, no: true}));
 
     return {
       ...(modeChanged ? {
@@ -143,6 +150,9 @@ export class Wifi extends Capability<'wifi'> {
       } : {}),
       ...(mode === WIFI_ENCRYPTION.WEP && wepKey !== undefined
         ? {key: [{hex: wepKey, id: 1, default: true}]}
+        : {}),
+      ...(modeChanged && mode !== WIFI_ENCRYPTION.WEP && keyRemovals.length > 0
+        ? {key: keyRemovals}
         : {}),
     };
   }

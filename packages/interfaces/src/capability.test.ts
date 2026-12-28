@@ -241,16 +241,41 @@ describe('owned role list', () => {
 
     expect(field.deleteAll()).toEqual(roleQuery({role: NETWORK_ROLE.INET, no: true}));
   });
+});
 
-  it('keeps the capability field read only until role writes are available', () => {
+describe('owned role writes', () => {
+  const assignedRole = {role: NETWORK_ROLE.IPTV, ifor: 'Ipoe0'};
+
+  it('writes own role changes as a list of role objects', () => {
+    const ownRole = {role: NETWORK_ROLE.INET};
     const {own} = new CapabilityEntity(createDto({}, {role: [ownRole, assignedRole]})).roles;
 
-    expect(own.readConfig()).toEqual([ownRole, assignedRole]);
-    expect(own.writeConfig([assignedRole])).toEqual([]);
-    expect(own.setScalarList([])).toEqual([]);
-    expect(own.addOne({role: NETWORK_ROLE.VOIP})).toEqual([]);
-    expect(own.deleteOne(ownRole)).toEqual([]);
-    expect(own.deleteAll()).toEqual([]);
+    expect(own.writeConfig([{role: NETWORK_ROLE.VOIP}, assignedRole])).toEqual(
+      roleQuery({role: NETWORK_ROLE.INET, no: true}, {role: NETWORK_ROLE.VOIP}),
+    );
+  });
+
+  it('warns and refuses removal of a plain role that is also assigned', () => {
+    const warning = vi.fn();
+    const plainInet = {role: NETWORK_ROLE.INET};
+    const assignedInet = {role: NETWORK_ROLE.INET, ifor: 'Ipoe0'};
+    const entity = new CapabilityEntity(
+      createDto({}, {role: [plainInet, assignedInet, {role: NETWORK_ROLE.VOIP}]}),
+      createContext(warning),
+    );
+    const field = entity.roles.own;
+    const warningMessage =
+      'Test0: RoleListField cannot remove role inet: the device would also remove the entry assigned by another interface';
+
+    expect(field.setScalarList([NETWORK_ROLE.VOIP])).toEqual([]);
+    expect(field.deleteOne(plainInet)).toEqual([]);
+    expect(field.deleteOne({role: NETWORK_ROLE.VOIP})).toEqual(roleQuery({role: NETWORK_ROLE.VOIP, no: true}));
+    expect(field.addOne({role: NETWORK_ROLE.IPTV})).toEqual(roleQuery({role: NETWORK_ROLE.IPTV}));
+    expect(warning.mock.calls).toEqual([[warningMessage], [warningMessage]]);
+
+    const assignedOnly = new RoleListField(new CapabilityEntity(createDto({}, {role: [assignedRole]})));
+
+    expect(assignedOnly.addOne({role: assignedRole.role})).toEqual(roleQuery({role: assignedRole.role}));
   });
 });
 
